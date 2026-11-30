@@ -74,6 +74,13 @@ export interface DesignPart {
    * vias brings those down). The board house fills and caps them (via-in-pad), which costs extra.
    */
   viaInPad?: boolean;
+  /**
+   * Fan a BGA out before routing (dogbone fan-out, fanoutBga): the outer two rings of balls leave on
+   * top, the others get a short track to a via between four balls and leave on the layers below,
+   * ground and power balls a via into their plane. The vias are the nets' class's, so a 0.8 mm pitch
+   * wants a net class with a 0.45/0.2 mm via and a clearance under 0.15 mm for all the BGA's nets.
+   */
+  fanout?: boolean;
 }
 
 export interface DesignBoard {
@@ -504,6 +511,7 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
       if (pl.near !== undefined && pl.x !== undefined) problems.push(`${ref}: "place.near" has no effect with a fixed x and y; give one or the other`);
     }
     if (part.viaInPad !== undefined && typeof part.viaInPad !== "boolean") problems.push(`${ref}: "viaInPad" is true or false`);
+    if (part.fanout !== undefined && typeof part.fanout !== "boolean") problems.push(`${ref}: "fanout" is true or false`);
   }
   for (const [net, pins] of netPins) if (pins.length < 2 && !uncounted.has(net)) problems.push(`Net ${net} has only one pin (${pins[0]}): connect it, or leave the pin out`);
   // KiCad holds a net to the last skew rule it matches only: a net in two groups would be held to one.

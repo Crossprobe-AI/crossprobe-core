@@ -1,5 +1,5 @@
 import { Fragment, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { boardFrame, landPatternText, newFootprintText, newSymbolNode, withLibrarySymbol, withUuids } from "@crossprobe/kicad-model";
+import { bgaGrid, boardFrame, landPatternText, newFootprintText, newSymbolNode, withLibrarySymbol, withUuids } from "@crossprobe/kicad-model";
 import { arg as sexprArg, parse as parseSexpr, setArg as setSexprArg, str as sexprStr } from "@crossprobe/kicad-sexpr";
 import { SymbolEditor } from "./ui/SymbolEditor";
 import { ErrorBoundary } from "./ui/ErrorBoundary";
@@ -1500,7 +1500,15 @@ export function App() {
                         const stitch: EditOp[] = poured.size ? [{ op: "refillZones", file: f }, { op: "stitchPours", file: f }, { op: "refillZones", file: f }, { op: "stitchPours", file: f }, { op: "refillZones", file: f }] : [];
                         // Fine-pitch ground pins get their vias first, before signal routes can hem them in.
                         const fanout: EditOp[] = poured.size ? [{ op: "stitchPours", file: f, fanout: true }] : [];
-                        if (todo.length || stitch.length) edit([...fanout, ...(todo.length ? [{ op: "autoroute" as const, file: f, connections: todo.map((u) => ({ from: u.a.at, to: u.b.at, net: u.net })) }] : []), ...stitch]);
+                        // A BGA with balls still to route is fanned out first (dogbones), and what is
+                        // unconnected after that is routed, from the vias and escapes.
+                        const b = project.board!;
+                        const onCopper = (p: { x: number; y: number }) => b.tracks.some((t) => Math.hypot(t.start.x - p.x, t.start.y - p.y) < 1e-3 || Math.hypot(t.end.x - p.x, t.end.y - p.y) < 1e-3);
+                        const bgas = b.footprints.filter((fp) => fp.pads.some((p) => p.net && todo.some((u) => u.net === p.net) && !onCopper(p.at)) && bgaGrid(fp)).map((fp) => fp.reference);
+                        // (Before the ground pins' vias, which would otherwise take the gaps between the balls.)
+                        const bga: EditOp[] = bgas.length ? [{ op: "fanoutBga", file: f, references: bgas }] : [];
+                        const route: EditOp[] = bgas.length ? [{ op: "autoroute", file: f }] : todo.length ? [{ op: "autoroute", file: f, connections: todo.map((u) => ({ from: u.a.at, to: u.b.at, net: u.net })) }] : [];
+                        if (todo.length || stitch.length) edit([...bga, ...fanout, ...route, ...stitch]);
                       }}
                                   title="Route every unrouted connection automatically (nets with a copper pour are left to it); undo if you don't like it"
                                 >

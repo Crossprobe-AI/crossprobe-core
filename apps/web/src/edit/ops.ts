@@ -150,6 +150,8 @@ import {
   STACKUPS,
   exclusionKey,
   fanoutPours,
+  fanoutBga,
+  findUnconnected,
   routeWithVias,
   copperItems,
   netClassOf,
@@ -320,7 +322,10 @@ export type EditOp =
   | { op: "setZoneOutline"; file: string; uuid: string; points: Point[]; label?: string }
   /** Route connections with the grid router, one after another (each sees the ones before); unroutable ones are skipped. */
   /** `deadline` (a `Date.now()` time): connections not started by then are left unrouted. */
-  | { op: "autoroute"; file: string; connections: Array<{ from: Point; to: Point; net: string }>; deadline?: number }
+  /** Without `connections`: what is unconnected when it runs, nets with a copper pour excepted (after a fan-out, say). */
+  | { op: "autoroute"; file: string; connections?: Array<{ from: Point; to: Point; net: string }>; deadline?: number }
+  /** Dogbone fan-out of the BGAs (`references`, else every one): see fanoutBga. */
+  | { op: "fanoutBga"; file: string; references?: string[] }
   /**
    * One route of a net through points chosen by hand, each optionally on a layer (routeThrough);
    * fails if a stretch finds no way, or none by `deadline` (a `Date.now()` time).
@@ -542,7 +547,8 @@ export function describeOp(op: EditOp): string {
     case "addZone": return `Add ${op.zone.net || "no-net"} zone`;
     case "setGraphicPoints": return op.label ?? "Resize shape";
     case "setZoneOutline": return op.label ?? "Edit zone outline";
-    case "autoroute": return op.connections.length === 1 ? `Autoroute ${op.connections[0]!.net}` : `Autoroute ${op.connections.length} connections`;
+    case "autoroute": return !op.connections ? "Autoroute" : op.connections.length === 1 ? `Autoroute ${op.connections[0]!.net}` : `Autoroute ${op.connections.length} connections`;
+    case "fanoutBga": return "Fan out BGA";
     case "setProjectRules": return op.exclude ? "Exclude DRC finding" : op.include ? "Include DRC finding" : op.removeClass ? `Remove net class ${op.removeClass}` : op.classPatterns ? `Nets of ${op.classPatterns.name}` : "Board setup";
     case "setSchematicDrawing": return "Schematic formatting";
     case "setErcExclusions": return op.exclude ? "Exclude ERC finding" : "Include ERC finding";
@@ -1046,13 +1052,26 @@ function applyBoardOp(root: List, op: EditOp, doc: Document, read: (file: string
       const rules = projectDesignRules(read(op.file.replace(/\.kicad_pcb$/, ".kicad_pro")));
       const board = parseBoard(serialize(doc));
       const span: [string, string] = [board.copperLayers[0]!, board.copperLayers[board.copperLayers.length - 1]!];
-      autorouteAll(board, rules, op.connections, op.deadline).forEach((r, i) => {
-        const net = op.connections[i]!.net;
+      const poured = new Set(board.zones.filter((z) => !z.keepout && z.net).map((z) => z.net));
+      const connections = op.connections ?? findUnconnected(board).filter((u) => !poured.has(u.net)).map((u) => ({ from: u.a.at, to: u.b.at, net: u.net }));
+      autorouteAll(board, rules, connections, op.deadline).forEach((r, i) => {
+        const net = connections[i]!.net;
         if (!r) return;
         const cls = netClassOf(rules, net);
         for (const run of r.runs) for (let k = 1; k < run.points.length; k++) addTrack(root, { start: run.points[k - 1]!, end: run.points[k]!, width: run.width ?? cls.trackWidth, layer: run.layer, net });
         for (const v of r.vias) addVia(root, { at: v, size: cls.viaDiameter, drill: cls.viaDrill, layers: span, net });
       });
+      break;
+    }
+    case "fanoutBga": {
+      const rules = projectDesignRules(read(op.file.replace(/\.kicad_pcb$/, ".kicad_pro")));
+      const board = parseBoard(serialize(doc));
+      const span: [string, string] = [board.copperLayers[0]!, board.copperLayers[board.copperLayers.length - 1]!];
+      for (const { net, route } of fanoutBga(board, rules, op.references).fanouts) {
+        const cls = netClassOf(rules, net);
+        for (const run of route.runs) for (let k = 1; k < run.points.length; k++) addTrack(root, { start: run.points[k - 1]!, end: run.points[k]!, width: run.width ?? cls.trackWidth, layer: run.layer, net });
+        for (const v of route.vias) addVia(root, { at: v, size: cls.viaDiameter, drill: cls.viaDrill, layers: span, net });
+      }
       break;
     }
     case "routeThrough": {
