@@ -1910,6 +1910,7 @@ export interface FanoutEvent {
   kind: "escape" | "dogbone" | "via" | "unused";
   reference: string;
   pad: string;
+  /** The board's net name, with its sheet path ("/PB4A", "GND"): a design spec's nets are named without it. */
   net: string;
   ring: number;
   quadrant: BgaQuadrant;
