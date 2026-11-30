@@ -16,6 +16,7 @@ import { copperItems, netClassOf, shapeBox, shapeDistance, slotted, trackConflic
 import type { Point } from "./geometry.js";
 import { boardArea } from "./zone-fill.js";
 import { netIslands, type CopperAnchor } from "./copper.js";
+import { planCleanup } from "./cleanup.js";
 import { textPen, textStrokes } from "./fab.js";
 import { coupledRoute, diffPairSizes, diffPartnerOnBoard, pairEscape, pairObstacles, partnerPads } from "./diff-pair.js";
 
@@ -515,6 +516,10 @@ export interface RouteTrace {
   /** Route all puts down copper for connection `index` (its tracks and vias), or takes it up again. */
   placed?(index: number, copper: CopperItem[]): void;
   lifted?(index: number): void;
+  /** fanoutBga starts on a BGA (its grid: see bgaGrid). */
+  bga?(g: { reference: string; pitch: number; cols: number; rows: number; centre: Point }): void;
+  /** fanoutBga puts down a ball's escape, dogbone or via. */
+  fanout?(e: FanoutEvent): void;
 }
 let trace: RouteTrace | undefined;
 /** The search reporting to `trace` (a route's own search, not the probes around it). */
@@ -1338,10 +1343,12 @@ export function autorouteConnection(board: Board, rules: DesignRules, c: { from:
   };
   const r = between(c.from, c.to);
   if (r || !alternates) return r;
-  // The nearest pads aren't reachable from each other: any other pad of the two pieces joins them as well.
+  // The nearest pads aren't reachable from each other: any other pad of the two pieces joins them as
+  // well, and so do its vias and track ends (a BGA's ball shut in by its neighbours is reached through
+  // its fan-out's via or escape, not its pad).
   const islands = netIslands(board, c.net);
   const islandOf = (p: Point) => islands.find((isl) => isl.some((q) => Math.hypot(q.at.x - p.x, q.at.y - p.y) < 1e-6)) ?? [];
-  const pads = (isl: CopperAnchor[]) => isl.filter((q) => q.kind === "pad").map((q) => q.at);
+  const pads = (isl: CopperAnchor[]) => isl.map((q) => q.at);
   const tries = [...pads(islandOf(c.to)).map((to) => ({ from: c.from, to })), ...pads(islandOf(c.from)).map((from) => ({ from, to: c.to }))]
     .filter((t) => Math.hypot(t.from.x - t.to.x, t.from.y - t.to.y) > 1e-6 && !(t.from === c.from && t.to === c.to))
     .sort((p, q) => Math.hypot(p.from.x - p.to.x, p.from.y - p.to.y) - Math.hypot(q.from.x - q.to.x, q.from.y - q.to.y))
@@ -1823,6 +1830,389 @@ export function fanoutPours(board: Board, rules: DesignRules, net: string): Mult
       placed.push({ shapes: [{ kind: "seg", a: b.via, b: b.via, r }], layers: new Set(board.copperLayers), item: { kind: "via", net, description: `Via [${net}]` }, box: { x0: b.via.x - r, y0: b.via.y - r, x1: b.via.x + r, y1: b.via.y + r } });
       placed.push(itemOf(net, b.layer, b.points, cls.trackWidth));
     }
+  return out;
+}
+
+/** A ball grid array as fanoutBga sees it: its balls on a grid of `cols` × `rows` at `pitch`. */
+export interface BgaGrid {
+  reference: string;
+  pitch: number;
+  cols: number;
+  rows: number;
+  /** The grid's centre, board coordinates. */
+  centre: Point;
+  /** Each ball: its column and row (from the footprint's own top-left), its ring (0 is the outermost) and quadrant. */
+  balls: Array<{ pad: Pad; col: number; row: number; ring: number; quadrant: BgaQuadrant }>;
+  /** A point of the grid in board coordinates (half steps are the gaps between balls). */
+  toBoard(col: number, row: number): Point;
+}
+/** Which of the four triangles a ball is in when the grid is cut along its diagonals: the edge it is nearest. */
+export type BgaQuadrant = "top" | "right" | "bottom" | "left";
+
+/**
+ * A footprint whose pads are round SMD pads on a regular grid (a BGA's balls), at least 4 × 4, or
+ * undefined. Gaps in the grid (depopulated balls) are allowed.
+ */
+export function bgaGrid(fp: Board["footprints"][number]): BgaGrid | undefined {
+  const pads = fp.pads.filter((p) => p.type === "smd");
+  if (pads.length < 16 || pads.length !== fp.pads.filter((p) => p.type !== "np_thru_hole").length) return undefined;
+  if (pads.some((p) => p.shape !== "circle")) return undefined;
+  let pitch = Infinity;
+  for (let i = 0; i < pads.length; i++)
+    for (let j = i + 1; j < pads.length; j++) {
+      const d = Math.hypot(pads[i]!.at.x - pads[j]!.at.x, pads[i]!.at.y - pads[j]!.at.y);
+      if (d > 1e-6 && d < pitch) pitch = d;
+    }
+  if (!Number.isFinite(pitch)) return undefined;
+  // In the footprint's own frame (KiCad's rotation is counter-clockwise, y down).
+  for (const sign of [1, -1]) {
+    const a = (sign * fp.rotation * Math.PI) / 180;
+    const local = pads.map((p) => {
+      const dx = p.at.x - fp.at.x, dy = p.at.y - fp.at.y;
+      return { x: dx * Math.cos(a) - dy * Math.sin(a), y: dx * Math.sin(a) + dy * Math.cos(a) };
+    });
+    const x0 = Math.min(...local.map((p) => p.x)), y0 = Math.min(...local.map((p) => p.y));
+    const idx = local.map((p) => ({ c: (p.x - x0) / pitch, r: (p.y - y0) / pitch }));
+    if (idx.some((q) => Math.abs(q.c - Math.round(q.c)) > 0.02 || Math.abs(q.r - Math.round(q.r)) > 0.02)) continue;
+    const cols = Math.max(...idx.map((q) => Math.round(q.c))) + 1, rows = Math.max(...idx.map((q) => Math.round(q.r))) + 1;
+    if (cols < 4 || rows < 4 || pads.length < 0.5 * cols * rows) return undefined;
+    const toBoard = (c: number, r: number): Point => {
+      const lx = x0 + c * pitch, ly = y0 + r * pitch;
+      return { x: fp.at.x + lx * Math.cos(a) + ly * Math.sin(a), y: fp.at.y - lx * Math.sin(a) + ly * Math.cos(a) };
+    };
+    const balls = pads.map((pad, k) => {
+      const col = Math.round(idx[k]!.c), row = Math.round(idx[k]!.r);
+      // The nearest edge; a tie (a corner, the diagonals) goes to the left or right side.
+      const edges: Array<[BgaQuadrant, number]> = [["left", col], ["right", cols - 1 - col], ["top", row], ["bottom", rows - 1 - row]];
+      const [quadrant, ring] = edges.reduce((m, e) => (e[1] < m[1] ? e : m));
+      return { pad, col, row, ring, quadrant };
+    });
+    return { reference: fp.reference, pitch, cols, rows, centre: toBoard((cols - 1) / 2, (rows - 1) / 2), balls, toBoard };
+  }
+  return undefined;
+}
+
+/**
+ * How far past the outer ring the escapes end, in pitches: past the row of vias one pitch out (an
+ * outer ground ball's, when the gaps round it are taken), which would leave the router's grid no
+ * room to start from an end beside one.
+ */
+const REACH = 2;
+
+/** What fanoutBga reports to traceRouting, ball by ball. */
+export interface FanoutEvent {
+  /**
+   * "escape": a ball of the outer two rings leaves on its own layer, out past the outer ring (no via).
+   * "dogbone": a short 45° track from a ball to the gap between it and three others.
+   * "via": the via at the end of a dogbone: into the net's plane (`plane`), or for a signal routed on from there.
+   * "unused": after routing, fan-out copper the net's route didn't need (unusedFanout), taken up again.
+   */
+  kind: "escape" | "dogbone" | "via" | "unused";
+  reference: string;
+  pad: string;
+  /** The board's net name, with its sheet path ("/PB4A", "GND"): a design spec's nets are named without it. */
+  net: string;
+  ring: number;
+  quadrant: BgaQuadrant;
+  /** The copper layer of the track (escape, dogbone, unused); for a via, the layer it starts on. */
+  layer: string;
+  /** The track, from the ball out (escape, dogbone); for a via, its centre alone. */
+  points: Point[];
+  /** For a via into a plane: the plane's layer. */
+  plane?: string;
+}
+
+/** One net's fan-out copper (tracks from balls, vias), for the caller to put on the board. */
+export interface BgaFanout {
+  net: string;
+  route: MultiLayerRoute;
+}
+
+/**
+ * Before routing, as designers fan a BGA out (dogbone fan-out): for each footprint that is a grid of
+ * round SMD balls (bgaGrid), the balls of the outer two rings leave on their own layer, the outermost
+ * straight out and the second ring between two of the outermost; every other ball gets a short 45°
+ * track to a via in the gap between it and three neighbours (not in a pad), pointing away from the
+ * grid's centre, so the vias line up in rows with room between them for tracks on the layers below.
+ * A ball of a net poured on another layer (ground, a power plane) gets that via whatever its ring:
+ * it lands in the plane and takes no track. Balls of no net, of a net with no other pad, or with
+ * copper on them already are left alone, as is anything that would not clear what is on the board
+ * (it is listed in `skipped`). `references` limits it to those parts.
+ *
+ * The vias are the net class's (a 0.8 mm pitch takes a 0.45/0.2 mm via or smaller, and a clearance
+ * under 0.15 mm). Route all then routes the balls on from the vias and the escapes' ends.
+ */
+export function fanoutBga(board: Board, rules: DesignRules, references?: string[]): { fanouts: BgaFanout[]; skipped: Array<{ reference: string; pad: string; why: string }> } {
+  const items = copperItems(board).filter((it) => it.item.kind !== "zone");
+  const placed: CopperItem[] = [];
+  const made: Point[] = [];
+  const out = new Map<string, MultiLayerRoute>();
+  const skipped: Array<{ reference: string; pad: string; why: string }> = [];
+  const padsOf = new Map<string, number>();
+  for (const fp of board.footprints) for (const p of fp.pads) if (p.net) padsOf.set(p.net, (padsOf.get(p.net) ?? 0) + 1);
+  const used = (net: string, p: Point) =>
+    board.tracks.some((t) => t.net === net && (Math.hypot(t.start.x - p.x, t.start.y - p.y) < 1e-3 || Math.hypot(t.end.x - p.x, t.end.y - p.y) < 1e-3)) ||
+    board.vias.some((v) => v.net === net && Math.hypot(v.at.x - p.x, v.at.y - p.y) < 1e-3);
+  const viaItem = (net: string, v: Point, r: number): CopperItem => ({ shapes: [{ kind: "seg", a: v, b: v, r }], layers: new Set(board.copperLayers), item: { kind: "via", net, description: `Via [${net}]` }, box: { x0: v.x - r, y0: v.y - r, x1: v.x + r, y1: v.y + r } });
+  const trackOk = (net: string, layer: string, pts: Point[], width: number) => {
+    const others = [...items, ...placed];
+    for (let k = 1; k < pts.length; k++) {
+      if (trackConflicts(others, rules, { a: pts[k - 1]!, b: pts[k]!, width, layer, net }).length) return false;
+      if (!trackClearsHoles(board, rules, pts[k - 1]!, pts[k]!, width, net, viaHoles(rules, placed)) || inNoTrackArea(board, pts[k - 1]!, pts[k]!, width, layer)) return false;
+    }
+    return true;
+  };
+  const viaOk = (net: string, v: Point, via: { size: number; drill: number }) => {
+    const others = [...items, ...placed];
+    return (
+      !inNoViaArea(board, v, via.size / 2) &&
+      holesClear(board, rules, v, via, made) &&
+      holeClearOfCopper(others, rules, v, via.drill, net) &&
+      viaOffPads(others, v, via.size / 2) &&
+      !board.copperLayers.some((l) => trackConflicts(others, rules, { a: v, b: v, width: via.size, layer: l, net }).length)
+    );
+  };
+  const add = (net: string, layer: string, pts: Point[], width: number, via?: Point, viaR = 0) => {
+    const r = out.get(net) ?? { runs: [], vias: [] };
+    out.set(net, r);
+    r.runs.push({ layer, points: pts, width });
+    placed.push(itemOf(net, layer, pts, width));
+    if (via) {
+      r.vias.push(via);
+      made.push(via);
+      placed.push(viaItem(net, via, viaR));
+    }
+  };
+  for (const fp of board.footprints) {
+    if (references && !references.includes(fp.reference)) continue;
+    const grid = bgaGrid(fp);
+    if (!grid) continue;
+    const cc = (grid.cols - 1) / 2, rc = (grid.rows - 1) / 2;
+    const plan = grid.balls.flatMap((b) => {
+      const net = b.pad.net;
+      if (!net || (padsOf.get(net) ?? 0) < 2 || used(net, b.pad.at)) return [];
+      const layer = b.pad.layers.find((l) => board.copperLayers.includes(l));
+      if (!layer) return [];
+      // Away from the centre (a ball on a centre line goes the same way as those right of or below it).
+      const sx = b.col < cc ? -1 : 1, sy = b.row < rc ? -1 : 1;
+      const corner = (dx: number, dy: number) => grid.toBoard(b.col + dx / 2, b.row + dy / 2);
+      const plane = board.zones.find((z) => !z.keepout && z.net === net && z.layers.some((l) => l !== layer && board.copperLayers.includes(l)) && insidePolygon(z.outline, corner(sx, sy)));
+      const planeLayer = plane?.layers.find((l) => l !== layer && board.copperLayers.includes(l));
+      // A ball as near (or, under the outer two rings, nearly as near) another edge leaves by the one
+      // that faces where its net goes: the other pads of its net, off this part.
+      let quadrant = b.quadrant;
+      const elsewhere = board.footprints.filter((f) => f !== fp).flatMap((f) => f.pads.filter((p) => p.net === net));
+      if (!planeLayer && elsewhere.length) {
+        const to = { x: elsewhere.reduce((s, p) => s + p.at.x, 0) / elsewhere.length - b.pad.at.x, y: elsewhere.reduce((s, p) => s + p.at.y, 0) / elsewhere.length - b.pad.at.y };
+        const edges: Array<[BgaQuadrant, number, number, number]> = [["left", b.col, -1, 0], ["right", grid.cols - 1 - b.col, 1, 0], ["top", b.row, 0, -1], ["bottom", grid.rows - 1 - b.row, 0, 1]];
+        const near = edges.filter((e) => e[1] <= b.ring + (b.ring >= 2 ? 1 : 0));
+        const facing = (e: (typeof edges)[number]) => {
+          const p = grid.toBoard(b.col + e[2], b.row + e[3]);
+          return (p.x - b.pad.at.x) * to.x + (p.y - b.pad.at.y) * to.y;
+        };
+        if (near.length > 1) quadrant = near.reduce((m, e) => (facing(e) > facing(m) ? e : m))[0];
+      }
+      return [{ ...b, quadrant, net, layer, sx, sy, corner, planeLayer }];
+    });
+    type Ball = (typeof plan)[number];
+    /** Which way a ball of the outer two rings leaves: `along` the edge to its gap, then out. */
+    const outward = (b: Ball) => {
+      const corner = b.ring === 0 && [b.col, grid.cols - 1 - b.col].includes(0) && [b.row, grid.rows - 1 - b.row].includes(0);
+      const o = corner ? { x: b.sx, y: b.sy } : { x: b.quadrant === "left" ? -1 : b.quadrant === "right" ? 1 : 0, y: b.quadrant === "top" ? -1 : b.quadrant === "bottom" ? 1 : 0 };
+      return { ...o, along: o.x && !corner ? { x: 0, y: b.sy } : { x: b.sx, y: 0 } };
+    };
+    /** The track from a ball of the outer two rings out to `end`. */
+    const escapeOf = (b: Ball, end: Point): Point[] => {
+      if (b.ring === 0) return [b.pad.at, end];
+      const o = outward(b);
+      return [b.pad.at, grid.toBoard(b.col + (o.along.x + o.x) / 2, b.row + (o.along.y + o.y) / 2), end];
+    };
+    const emit = (b: Ball, kind: FanoutEvent["kind"], points: Point[], plane?: string, layer = b.layer) =>
+      trace?.fanout?.({ kind, reference: grid.reference, pad: b.pad.number, net: b.net, ring: b.ring, quadrant: b.quadrant, layer, points, ...(plane ? { plane } : {}) });
+    const dogbones: Array<{ b: Ball; via: Point }> = [];
+    trace?.bga?.({ reference: grid.reference, pitch: grid.pitch, cols: grid.cols, rows: grid.rows, centre: grid.centre });
+    // Signals first, outer rings first (their escapes have one way out each), then the planes'
+    // vias, which may take whichever gap round their ball is still free.
+    const order = [...plan].sort((p, q) => (p.planeLayer ? 1 : 0) - (q.planeLayer ? 1 : 0) || p.ring - q.ring);
+    for (const b of order) {
+      const cls = netClassOf(rules, b.net);
+      const via = { size: cls.viaDiameter, drill: cls.viaDrill };
+      const width = Math.min(cls.trackWidth, b.pad.size.x, b.pad.size.y);
+      if (!b.planeLayer && b.ring <= 1) {
+        // Straight out (diagonally at a corner); the second ring first to the gap on its side
+        // between two of the outermost, then out through it.
+        const o = outward(b);
+        const pts = escapeOf(b, b.ring === 0 ? grid.toBoard(b.col + o.x * REACH, b.row + o.y * REACH) : grid.toBoard(b.col + o.along.x / 2 + o.x * (REACH + 1), b.row + o.along.y / 2 + o.y * (REACH + 1)));
+        if (!trackOk(b.net, b.layer, pts, width)) {
+          skipped.push({ reference: grid.reference, pad: b.pad.number, why: "its escape between the outer balls does not clear them with its net class" });
+          continue;
+        }
+        add(b.net, b.layer, pts, width);
+        emit(b, "escape", pts);
+        continue;
+      }
+      const spots = b.planeLayer ? [[b.sx, b.sy], [-b.sx, b.sy], [b.sx, -b.sy], [-b.sx, -b.sy]].map(([dx, dy]) => b.corner(dx!, dy!)) : [b.corner(b.sx, b.sy)];
+      // A plane ball of the outer two rings hemmed in by the escapes round it: out along the way its
+      // own escape would have gone (no signal takes that).
+      if (b.planeLayer && b.ring <= 1) {
+        const o = outward(b);
+        spots.push(b.ring === 0 ? grid.toBoard(b.col + o.x, b.row + o.y) : grid.toBoard(b.col + o.along.x / 2 + o.x * 2, b.row + o.along.y / 2 + o.y * 2));
+      }
+      const pathTo = (v: Point) => (v === spots[4] ? escapeOf(b, v) : [b.pad.at, v]);
+      const spot = spots.find((v) => trackOk(b.net, b.layer, pathTo(v), width) && viaOk(b.net, v, via));
+      if (!spot) {
+        skipped.push({ reference: grid.reference, pad: b.pad.number, why: `a ${via.size}/${via.drill} mm via (its net class) does not fit in the gap between four balls` });
+        continue;
+      }
+      add(b.net, b.layer, pathTo(spot), width, spot, via.size / 2);
+      emit(b, "dogbone", pathTo(spot));
+      emit(b, "via", [spot], b.planeLayer);
+      if (!b.planeLayer) dogbones.push({ b, via: spot });
+    }
+    // Then each signal's via on out past the outer ring, on a layer below (outer rings first, inner
+    // layers before the bottom). The router's grid keeps more room round a via than the exact rules do
+    // and would not find the ways between the vias itself, so this is routed here, on a lattice of half
+    // a pitch: the ball positions, the gaps between them and the points halfway (a track there passes
+    // a via half a pitch away). A track takes a point no via or other track has, and a diagonal step
+    // passes no via and crosses no other diagonal. The way found is checked exactly, as any track is.
+    const Wd = 2 * (grid.cols - 1) + 4 * REACH + 1, Hd = 2 * (grid.rows - 1) + 4 * REACH + 1;
+    const off = 2 * REACH; // doubled grid coordinates start at -2·REACH
+    const key = (X: number, Y: number) => (Y + off) * Wd + (X + off);
+    const inside = (X: number, Y: number) => X >= -off && Y >= -off && X + off < Wd && Y + off < Hd;
+    // Doubled grid coordinates of a board point, when it lies on the lattice.
+    const o0 = grid.toBoard(0, 0), ox = grid.toBoard(1, 0), oy = grid.toBoard(0, 1);
+    const ex = { x: ox.x - o0.x, y: ox.y - o0.y }, ey = { x: oy.x - o0.x, y: oy.y - o0.y };
+    const det = ex.x * ey.y - ex.y * ey.x;
+    const onLattice = (p: Point): [number, number] | undefined => {
+      const dx = p.x - o0.x, dy = p.y - o0.y;
+      const c = (dx * ey.y - dy * ey.x) / det, r = (ex.x * dy - ex.y * dx) / det;
+      const X = Math.round(2 * c), Y = Math.round(2 * r);
+      return Math.abs(2 * c - X) < 0.05 && Math.abs(2 * r - Y) < 0.05 && inside(X, Y) ? [X, Y] : undefined;
+    };
+    const viaAt = new Uint8Array(Wd * Hd);
+    for (const v of made) {
+      const q = onLattice(v);
+      if (q) viaAt[key(q[0], q[1])] = 1;
+    }
+    const taken = new Map<string, { points: Uint8Array; diagonals: Set<number> }>();
+    const takenOn = (layer: string) => {
+      let t = taken.get(layer);
+      if (!t) taken.set(layer, (t = { points: new Uint8Array(Wd * Hd), diagonals: new Set() }));
+      return t;
+    };
+    const DIR8: Array<[number, number]> = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+    const escape = (from: [number, number], quadrant: BgaQuadrant, t: { points: Uint8Array; diagonals: Set<number> }): Array<[number, number]> | undefined => {
+      const goal = (X: number, Y: number) =>
+        quadrant === "top" ? Y === -off : quadrant === "bottom" ? Y === 2 * (grid.rows - 1) + off : quadrant === "left" ? X === -off : X === 2 * (grid.cols - 1) + off;
+      // Dijkstra over (point, direction): length, and a little for each turn.
+      const cost = new Map<number, number>();
+      const prev = new Map<number, number>();
+      const state = (k: number, d: number) => k * 9 + d;
+      const open: Array<[number, number]> = [[0, state(key(from[0], from[1]), 8)]];
+      cost.set(open[0]![1], 0);
+      while (open.length) {
+        let bi = 0;
+        for (let i = 1; i < open.length; i++) if (open[i]![0] < open[bi]![0]) bi = i;
+        const [c, s] = open.splice(bi, 1)[0]!;
+        if (c > (cost.get(s) ?? Infinity)) continue;
+        const k = Math.floor(s / 9), d = s % 9;
+        const X = (k % Wd) - off, Y = Math.floor(k / Wd) - off;
+        if (goal(X, Y)) {
+          const path: Array<[number, number]> = [];
+          for (let at: number | undefined = s; at !== undefined; at = prev.get(at)) {
+            const kk = Math.floor(at / 9);
+            path.unshift([(kk % Wd) - off, Math.floor(kk / Wd) - off]);
+          }
+          return path;
+        }
+        DIR8.forEach(([dx, dy], nd) => {
+          const nX = X + dx, nY = Y + dy;
+          if (!inside(nX, nY)) return;
+          const nk = key(nX, nY);
+          if (viaAt[nk] || t.points[nk]) return;
+          if (dx && dy && (viaAt[key(X + dx, Y)] || viaAt[key(X, Y + dy)] || t.diagonals.has(Math.min(key(X + dx, Y), key(X, Y + dy)) * Wd * Hd + Math.max(key(X + dx, Y), key(X, Y + dy))))) return;
+          const nc = c + (dx && dy ? Math.SQRT2 : 1) + (d !== 8 && d !== nd ? 0.3 : 0);
+          const ns = state(nk, nd);
+          if (nc >= (cost.get(ns) ?? Infinity)) return;
+          cost.set(ns, nc);
+          prev.set(ns, s);
+          open.push([nc, ns]);
+        });
+      }
+      return undefined;
+    };
+    const mark = (path: Array<[number, number]>, t: { points: Uint8Array; diagonals: Set<number> }) => {
+      path.forEach(([X, Y], i) => {
+        if (i) t.points[key(X, Y)] = 1;
+        const p = path[i - 1];
+        if (p && p[0] !== X && p[1] !== Y) {
+          const a = key(X, p[1]), b = key(p[0], Y);
+          t.diagonals.add(Math.min(a, b) * Wd * Hd + Math.max(a, b));
+        }
+      });
+    };
+    for (const { b, via } of dogbones.sort((p, q) => p.b.ring - q.b.ring)) {
+      const cls = netClassOf(rules, b.net);
+      const width = cls.trackWidth;
+      const from = onLattice(via);
+      if (!from) continue;
+      const layers = [...routingLayers(board, b.net)].filter((l) => l !== b.layer).sort((p, q) => (p.startsWith("In") ? 0 : 1) - (q.startsWith("In") ? 0 : 1));
+      for (const layer of layers) {
+        const t = takenOn(layer);
+        const path = escape(from, b.quadrant, t);
+        if (!path) continue;
+        // Its corners, in board coordinates.
+        const corners = path.filter((q, i) => {
+          const p = path[i - 1], n = path[i + 1];
+          return !p || !n || q[0] - p[0] !== n[0] - q[0] || q[1] - p[1] !== n[1] - q[1];
+        });
+        const pts = corners.map(([X, Y], i) => (i ? grid.toBoard(X / 2, Y / 2) : via));
+        if (!trackOk(b.net, layer, pts, width)) continue;
+        mark(path, t);
+        add(b.net, layer, pts, width);
+        emit(b, "escape", pts, undefined, layer);
+        break;
+      }
+    }
+  }
+  return { fanouts: [...out].map(([net, route]) => ({ net, route })), skipped };
+}
+
+/**
+ * After routing: the fan-out copper of the BGAs (`references`, else every one) that its net turned out
+ * not to need, because the route went another way when the escape's end was crowded: tracks with an
+ * end that touches nothing and vias joined on one layer only, over and over (KiCad's cleanup of
+ * dangling tracks and vias). Only on nets now fully routed with no pour (a net still open keeps its
+ * fan-out to be routed from), and only round the BGA. The uuids to delete; traceRouting hears each as
+ * an "unused" fan-out event.
+ */
+export function unusedFanout(board: Board, references?: string[]): string[] {
+  const out: string[] = [];
+  for (const fp of board.footprints) {
+    if (references && !references.includes(fp.reference)) continue;
+    const grid = bgaGrid(fp);
+    if (!grid) continue;
+    const poured = new Set(board.zones.filter((z) => !z.keepout && z.net).map((z) => z.net));
+    const nets = new Set(grid.balls.map((b) => b.pad.net).filter((n): n is string => !!n && !poured.has(n) && netIslands(board, n).length === 1));
+    if (!nets.size) continue;
+    // Round the BGA: its grid and as far out as its escapes reach.
+    const pts = [grid.toBoard(-REACH - 1, -REACH - 1), grid.toBoard(grid.cols + REACH, -REACH - 1), grid.toBoard(-REACH - 1, grid.rows + REACH), grid.toBoard(grid.cols + REACH, grid.rows + REACH)];
+    const box = { x0: Math.min(...pts.map((p) => p.x)), y0: Math.min(...pts.map((p) => p.y)), x1: Math.max(...pts.map((p) => p.x)), y1: Math.max(...pts.map((p) => p.y)) };
+    const inBox = (p: Point) => p.x >= box.x0 && p.x <= box.x1 && p.y >= box.y0 && p.y <= box.y1;
+    const mine = { ...board, tracks: board.tracks.filter((t) => nets.has(t.net)), vias: board.vias.filter((v) => nets.has(v.net)) };
+    const plan = planCleanup(mine, { vias: false, merge: false, inPads: false, dangling: true, danglingVias: true });
+    for (const it of plan.items) {
+      if (!inBox(it.at)) continue;
+      for (const uuid of it.uuids) {
+        const t = board.tracks.find((x) => x.uuid === uuid);
+        const v = t ? undefined : board.vias.find((x) => x.uuid === uuid);
+        if ((t && !(inBox(t.start) && inBox(t.end))) || (!t && !v)) continue;
+        out.push(uuid);
+        const ball = grid.balls.find((b) => b.pad.net === it.net);
+        if (ball) trace?.fanout?.({ kind: "unused", reference: grid.reference, pad: ball.pad.number, net: it.net, ring: ball.ring, quadrant: ball.quadrant, layer: t ? t.layer : board.copperLayers[0]!, points: t ? [t.start, t.end] : [v!.at] });
+      }
+    }
+  }
   return out;
 }
 
