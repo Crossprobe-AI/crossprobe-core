@@ -85,6 +85,8 @@ then numbers them. Items that touch existing wires join their nets, so
 | `ap2112k-3v3-ldo`: 3.3 V, 600 mA LDO from 5 V | draft | Diodes AP2112 datasheet, DS39724 Rev. 2-2 |
 | `mcp73831-li-ion-charger`: single-cell Li-ion charger, 500 mA | draft | Microchip MCP73831/2 datasheet, DS20001984H |
 | `usb-c-power-input`: USB-C receptacle as a 5 V sink with USB 2.0 data | draft | USB Type-C Cable and Connector Specification, Release 2.0 |
+| `stm32h723-tfbga100-minimal`: STM32H723 (TFBGA-100, 0.8 mm) on one 3.3 V supply, LDO mode, no crystal: decoupling, VDDA filter, VCAP, NRST and BOOT0; every I/O ball labelled | draft | ST DS13313 Rev 5; AN5419 Rev 3 |
+| `epm570-bga256-minimal`: MAX II EPM570 CPLD (FineLine BGA-256, 1.0 mm) on one 3.3 V supply: decoupling, JTAG pull-up and pull-down; every I/O ball labelled | draft | Altera MAX II Device Handbook, Section I; AN 428 |
 
 Blocks combine: take 3.3 V for the RP2040 or ESP32 block from the LDO block.
 
@@ -102,9 +104,21 @@ notes that come from KiCad's own footprint.
 |---|---|
 | `ap2112k-3v3-ldo`, `mcp73831-li-ion-charger`, `usb-c-power-input` | placed and routed |
 | `esp32-s3-wroom-1-minimal`, `esp32-c3-wroom-02-minimal` | placement (`"routed": false`) with antenna keep-out clear, plus the critical nets routed: 3V3 decoupling, ground pin, EN reset network; the rest is a ratsnest |
+| `stm32h723-tfbga100-minimal`, `epm570-bga256-minimal` | 4 layers (GND and +3V3 planes inside), the BGA fanned out when the block is built (`"fanout"`: dogbones to vias between the balls, every I/O ball escaped past the ball field), decoupling on the back, all routed |
 | `rp2040-minimal` | placement only: decoupling at the supply pins, crystal at XIN/XOUT, flash near the QSPI pins; nothing routed (0.4 mm pitch fan-out depends on your rules) |
 
 `fabReferences` puts reference designators on the fab layer in dense placements.
+
+A BGA breakout uses more of the layout: `layers: 4`, parts on the back
+(`side: "back"`), `zones` (planes, filled by the build), `netClasses` (by the
+spec's net names) and `boardRules` (design-rule minimums, KiCad's names), and
+`fanout`, the BGAs to fan out. The build then does what Route all does with a
+BGA on the board: the fan-out (`fanoutBga`, every labelled ball, even one with
+no other pad in the block), each pad of a plane's net to its plane, the rest
+routed, the zones filled. The net classes and minimums go into the project the
+block's DRC runs in, and the block's page lists them: a board the block goes
+into needs them too. `ercExpected` names the ERC findings a block has by design
+(a breakout's labels each sit on one pin), with why.
 
 "Add block" in the app and "Open in Crossprobe" put the footprints (and
 copper, when the block is routed) on the project's board, linked to the new

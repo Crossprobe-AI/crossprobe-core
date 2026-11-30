@@ -1,0 +1,5 @@
+{
+  "description": "Altera (Intel) MAX II EPM570 CPLD in the 256-ball FineLine BGA on a single 3.3 V supply: VCCINT and both I/O banks on +3V3, decoupling, JTAG pull-up and pull-down, and a net label on every one of the 160 I/O balls, ready for fan-out.",
+  "keywords": "EPM570 EPM570F256 MAX II CPLD Altera Intel FineLine BGA BGA-256 JTAG programmable logic reference design",
+  "fields": {}
+}

@@ -1,0 +1,5 @@
+{
+  "description": "STM32H723VG in the 8 x 8 mm TFBGA-100 on one 3.3 V supply in LDO mode: decoupling for VDD, VBAT, VDD33USB and VDDA (through a ferrite bead), the two VCAP capacitors, NRST capacitor and BOOT0 pull-down. No crystal (internal HSI). Every I/O ball has a net label for the PCB fan-out.",
+  "keywords": "STM32H723 STM32H723VG STM32H7 STMicroelectronics Cortex-M7 microcontroller TFBGA-100 BGA LDO VCAP decoupling SWD reference design",
+  "fields": {}
+}
