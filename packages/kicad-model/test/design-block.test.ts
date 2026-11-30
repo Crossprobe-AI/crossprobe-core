@@ -108,7 +108,8 @@ describe.skipIf(!existsSync(SYMBOLS) || !hasKicadCli())("design blocks in KiCad"
       for (const sheet of (JSON.parse(readFileSync(erc, "utf8")) as { sheets: Array<{ violations: Array<{ type: string }> }> }).sheets) {
         for (const v of sheet.violations) types.add(v.type);
       }
-      expect([...types].filter((t) => t !== "power_pin_not_driven"), `${spec.id} ERC`).toEqual([]);
+      const expected = new Set(["power_pin_not_driven", ...(spec.ercExpected ?? []).map((e) => e.type)]);
+      expect([...types].filter((t) => !expected.has(t)), `${spec.id} ERC`).toEqual([]);
     }
   });
 });

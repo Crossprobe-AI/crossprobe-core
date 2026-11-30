@@ -5,6 +5,7 @@
  *   npm run build   # uses the built @crossprobe/kicad-model
  *   node scripts/build-blocks.mjs [--symbols DIR] [--out DIR] [--check] [--web DIR]
  *   node scripts/build-blocks.mjs --web-only DIR   # just export what is committed (no KiCad needed)
+ *   node scripts/build-blocks.mjs --only ID[,ID]   # just these blocks
  *
  * A spec with a `layout` also gets a .kicad_pcb (footprints, tracks, vias), checked with
  * KiCad's DRC and schematic-parity test, and a layout image (<id>-pcb.svg and .png).
@@ -29,10 +30,10 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { blockManifest, checkSpecCitations, generateBlockBoard, generateBlockSchematic, kicadBlockJson, verifyBlock } from "../packages/kicad-model/dist/index.js";
+import { blockManifest, blockProjectText, checkSpecCitations, generateBlockBoard, generateBlockSchematic, kicadBlockJson, verifyBlock } from "../packages/kicad-model/dist/index.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const { values: opts } = parseArgs({ options: { symbols: { type: "string" }, out: { type: "string" }, check: { type: "boolean" }, web: { type: "string" }, "web-only": { type: "string" }, "no-images": { type: "boolean" } } });
+const { values: opts } = parseArgs({ options: { symbols: { type: "string" }, out: { type: "string" }, check: { type: "boolean" }, web: { type: "string" }, "web-only": { type: "string" }, "no-images": { type: "boolean" }, only: { type: "string" } } });
 const outDir = resolve(opts.out ?? join(root, "blocks/library"));
 const LIB = "crossprobe.kicad_blocks";
 
@@ -160,11 +161,15 @@ function writeImages(spec, schPath) {
 function drcProblems(spec, sch, pcb) {
   if (!KICAD_CLI || !have(KICAD_CLI, ["version"])) return [];
   const tmp = mkdtempSync(join(tmpdir(), "crossprobe-blockdrc-"));
-  writeFileSync(join(tmp, "block.kicad_pro"), "{}\n");
+  writeFileSync(join(tmp, "block.kicad_pro"), blockProjectText(spec, sch));
   writeFileSync(join(tmp, "block.kicad_sch"), sch);
   writeFileSync(join(tmp, "block.kicad_pcb"), pcb);
   execFileSync(KICAD_CLI, ["pcb", "drc", "--schematic-parity", "--format", "json", "--severity-all", "-o", join(tmp, "drc.json"), join(tmp, "block.kicad_pcb")], { stdio: "ignore" });
   const report = JSON.parse(readFileSync(join(tmp, "drc.json"), "utf8"));
+  // Nets (board names) with a single pin in the block.
+  const pinsOf = new Map();
+  for (const m of pcb.matchAll(/\(pad "[^"]*"[^\n]*\n(?:\t\t\t[^\n]*\n)*?\t\t\t\(net (?:\d+ )?"([^"]*)"\)/g)) pinsOf.set(m[1], (pinsOf.get(m[1]) ?? 0) + 1);
+  const alone = new Set([...pinsOf].filter(([, n]) => n === 1).map(([net]) => net));
   const out = [];
   for (const key of ["violations", "unconnected_items", "schematic_parity"]) {
     for (const v of report[key] ?? []) {
@@ -172,6 +177,8 @@ function drcProblems(spec, sch, pcb) {
       if (key === "violations" && v.type === "lib_footprint_mismatch" && /^Footprint U\d+$/.test(v.items?.[0]?.description ?? "")) continue; // modules with many pads round-trip differently from the library copy
       if (key === "violations" && v.type === "drill_out_of_range" && /\bof U\d+$/.test((v.items?.[0]?.description ?? ""))) continue; // thermal vias of a module footprint, from KiCad's library
       if (key === "unconnected_items" && spec.layout?.routed === false) continue; // a placement: the ratsnest is the point
+      // A fanned-out BGA's escapes of nets with no other pad in the block end open: the board it goes into routes on from them.
+      if (key === "violations" && /^(track|via)_dangling$/.test(v.type) && spec.layout?.fanout && (v.items ?? []).every((i) => alone.has(/\[([^\]]*)\]/.exec(i.description)?.[1]))) continue;
       out.push(`${key}: ${v.type}: ${v.description} (${(v.items ?? []).map((i) => i.description).join("; ").slice(0, 120)})`);
     }
   }
@@ -213,7 +220,8 @@ function writePcbImages(spec, pcbPath) {
 }
 
 let failed = false;
-for (const file of readdirSync(join(root, "blocks/specs")).filter((f) => f.endsWith(".json")).sort()) {
+const only = opts.only?.split(",");
+for (const file of readdirSync(join(root, "blocks/specs")).filter((f) => f.endsWith(".json") && (!only || only.includes(f.replace(/\.json$/, "")))).sort()) {
   const spec = JSON.parse(readFileSync(join(root, "blocks/specs", file), "utf8"));
   const problems = [...checkSpecCitations(spec)];
   const sch = generateBlockSchematic(spec, symbols);
@@ -239,7 +247,7 @@ for (const file of readdirSync(join(root, "blocks/specs")).filter((f) => f.endsW
   const files = {
     [`${spec.id}.kicad_sch`]: sch,
     [`${spec.id}.json`]: kicadBlockJson(spec),
-    [`${spec.id}.crossprobe.json`]: JSON.stringify(blockManifest(spec, symbols), null, 2) + "\n",
+    [`${spec.id}.crossprobe.json`]: JSON.stringify(blockManifest(spec, symbols, pcb), null, 2) + "\n",
     ...(pcb ? { [`${spec.id}.kicad_pcb`]: pcb } : {}),
   };
   if (opts.check) {
