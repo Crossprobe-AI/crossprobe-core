@@ -1,0 +1,6036 @@
+{
+  "id": "ecp5-85f-cabga381-minimal",
+  "title": "Lattice ECP5 LFE5U-85F (caBGA-381) minimal breakout",
+  "description": "Lattice ECP5 LFE5U-85F in the 17 x 17 mm caBGA-381 on three rails: +1V1 core, +2V5 VCCAUX through a ferrite bead, +3V3 on every I/O bank. Decoupling per Lattice's hardware checklist, JTAG and configuration pull-ups, master SPI boot (CFG 010) with nets for the flash, and a net label on every one of the 205 I/O balls, ready for fan-out.",
+  "keywords": [
+    "ECP5",
+    "LFE5U",
+    "LFE5U-85F",
+    "LFE5U-85F-6BG381C",
+    "Lattice",
+    "FPGA",
+    "caBGA-381",
+    "BGA",
+    "master SPI",
+    "JTAG",
+    "decoupling",
+    "programmable logic",
+    "reference design"
+  ],
+  "category": "Programmable logic",
+  "status": "draft",
+  "license": "Apache-2.0",
+  "seo": {
+    "title": "Lattice ECP5 LFE5U-85F caBGA-381 FPGA schematic for KiCad",
+    "description": "KiCad schematic for an LFE5U-85F ECP5 FPGA: 1.1/2.5/3.3 V decoupling, JTAG and config pull-ups, SPI boot and all 205 I/O labelled. Values cited."
+  },
+  "sources": [
+    {
+      "id": "tn",
+      "title": "ECP5 and ECP5-5G Hardware Checklist, FPGA-TN-02038 Version 2.1 (September 2025)",
+      "url": "https://www.latticesemi.com/view_document?document_id=50482",
+      "publisher": "Lattice Semiconductor",
+      "note": "Page numbers are PDF pages, which in this document equal the printed ones. Values are quoted as facts; the circuit is drawn here, not copied."
+    },
+    {
+      "id": "ds",
+      "title": "ECP5 and ECP5-5G Family Data Sheet, FPGA-DS-02012 Version 3.4 (September 2025)",
+      "url": "https://www.latticesemi.com/view_document?document_id=50461",
+      "publisher": "Lattice Semiconductor",
+      "note": "Page numbers are PDF pages, which in this document equal the printed ones. Values are quoted as facts."
+    },
+    {
+      "id": "pinout",
+      "title": "ECP5U-85 Pinout (CSV), Revision 1.0, revised November 2, 2015",
+      "url": "https://www.latticesemi.com/view_document?document_id=50487",
+      "publisher": "Lattice Semiconductor",
+      "note": "A CSV file without pages: cited by its CABGA381 and Dual Function columns. KiCad's symbol has the same ball assignment."
+    }
+  ],
+  "layout": {
+    "footprints": 68,
+    "tracks": 885,
+    "vias": 392,
+    "routed": true,
+    "rules": [
+      {
+        "severity": "required",
+        "text": "A 6-layer board. In1.Cu is a GND plane. In2.Cu and In3.Cu take the escapes of the inner balls: a breakout of all 200 I/O of this package does not fit on fewer layers. In4.Cu is split: +3V3 for the VCCIO balls, and a +1V1 island over the ring of VCC balls that runs south, through rows of ground balls only, to the +1V1 decoupling south of the part. Keep the planes whole under the BGA.",
+        "basis": "convention"
+      },
+      {
+        "severity": "recommended",
+        "text": "Lattice: all power from power planes, and each power pin with its own decoupling capacitor as close as possible. GND, +1V1 and +3V3 come from planes here; the four VCCAUX balls are a filtered rail routed as 0.1 mm tracks (it draws little current), each with its own escape. 0402 capacitors do not fit between the vias under the BGA, so they sit on the back round the ball field.",
+        "basis": "guideline",
+        "source": {
+          "doc": "tn",
+          "page": 28,
+          "where": "Section 15, Layout Recommendations, items 1 and 2"
+        }
+      },
+      {
+        "severity": "required",
+        "text": "The layout's net classes go into your board before you route on: BGA signals (and VCCAUX) 0.1 mm tracks with 0.1 mm clearance and 0.45/0.2 mm vias; power the same clearance and via. 0.1 mm track and space and a 0.2 mm drill are a fine-line process: check that your board house offers it.",
+        "basis": "convention"
+      },
+      {
+        "severity": "info",
+        "text": "Fanned out when the block is built: the outer two rings leave on the top layer, every other ball takes a short 45° track to a via in the gap between four balls (never in a pad) and leaves on an inner layer or the bottom. Every escape ends two pitches (1.6 mm) outside the ball field: route on from there.",
+        "basis": "convention"
+      }
+    ],
+    "layers": 6,
+    "netClasses": [
+      {
+        "name": "BGA",
+        "nets": [
+          "P*",
+          "TCK",
+          "TMS",
+          "TDI",
+          "TDO",
+          "INITN",
+          "DONE",
+          "CCLK",
+          "CFG_*",
+          "MSPI_*",
+          "VCCAUX",
+          "unconnected-(U1*"
+        ],
+        "trackWidth": 0.1,
+        "clearance": 0.1,
+        "viaDiameter": 0.45,
+        "viaDrill": 0.2
+      },
+      {
+        "name": "BGA power",
+        "nets": [
+          "GND",
+          "+1V1",
+          "+2V5",
+          "+3V3"
+        ],
+        "trackWidth": 0.2,
+        "clearance": 0.1,
+        "viaDiameter": 0.45,
+        "viaDrill": 0.2
+      }
+    ],
+    "fanout": [
+      "U1"
+    ]
+  },
+  "pins": [
+    {
+      "ref": "C1",
+      "number": "1",
+      "name": "",
+      "net": "+1V1"
+    },
+    {
+      "ref": "C1",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C2",
+      "number": "1",
+      "name": "",
+      "net": "+1V1"
+    },
+    {
+      "ref": "C2",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C3",
+      "number": "1",
+      "name": "",
+      "net": "+1V1"
+    },
+    {
+      "ref": "C3",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C4",
+      "number": "1",
+      "name": "",
+      "net": "+1V1"
+    },
+    {
+      "ref": "C4",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C5",
+      "number": "1",
+      "name": "",
+      "net": "+1V1"
+    },
+    {
+      "ref": "C5",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C6",
+      "number": "1",
+      "name": "",
+      "net": "+1V1"
+    },
+    {
+      "ref": "C6",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C7",
+      "number": "1",
+      "name": "",
+      "net": "+1V1"
+    },
+    {
+      "ref": "C7",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C8",
+      "number": "1",
+      "name": "",
+      "net": "+1V1"
+    },
+    {
+      "ref": "C8",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C9",
+      "number": "1",
+      "name": "",
+      "net": "+1V1"
+    },
+    {
+      "ref": "C9",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C10",
+      "number": "1",
+      "name": "",
+      "net": "+1V1"
+    },
+    {
+      "ref": "C10",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C11",
+      "number": "1",
+      "name": "",
+      "net": "+1V1"
+    },
+    {
+      "ref": "C11",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C12",
+      "number": "1",
+      "name": "",
+      "net": "+1V1"
+    },
+    {
+      "ref": "C12",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C13",
+      "number": "1",
+      "name": "",
+      "net": "+1V1"
+    },
+    {
+      "ref": "C13",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C14",
+      "number": "1",
+      "name": "",
+      "net": "+1V1"
+    },
+    {
+      "ref": "C14",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C15",
+      "number": "1",
+      "name": "",
+      "net": "+1V1"
+    },
+    {
+      "ref": "C15",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C16",
+      "number": "1",
+      "name": "",
+      "net": "+1V1"
+    },
+    {
+      "ref": "C16",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C17",
+      "number": "1",
+      "name": "",
+      "net": "+1V1"
+    },
+    {
+      "ref": "C17",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C18",
+      "number": "1",
+      "name": "",
+      "net": "+1V1"
+    },
+    {
+      "ref": "C18",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C19",
+      "number": "1",
+      "name": "",
+      "net": "+1V1"
+    },
+    {
+      "ref": "C19",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C20",
+      "number": "1",
+      "name": "",
+      "net": "+1V1"
+    },
+    {
+      "ref": "C20",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C21",
+      "number": "1",
+      "name": "",
+      "net": "+1V1"
+    },
+    {
+      "ref": "C21",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C22",
+      "number": "1",
+      "name": "",
+      "net": "+1V1"
+    },
+    {
+      "ref": "C22",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C23",
+      "number": "1",
+      "name": "",
+      "net": "+1V1"
+    },
+    {
+      "ref": "C23",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C24",
+      "number": "1",
+      "name": "",
+      "net": "VCCAUX"
+    },
+    {
+      "ref": "C24",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C25",
+      "number": "1",
+      "name": "",
+      "net": "VCCAUX"
+    },
+    {
+      "ref": "C25",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C26",
+      "number": "1",
+      "name": "",
+      "net": "VCCAUX"
+    },
+    {
+      "ref": "C26",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C27",
+      "number": "1",
+      "name": "",
+      "net": "VCCAUX"
+    },
+    {
+      "ref": "C27",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C28",
+      "number": "1",
+      "name": "",
+      "net": "VCCAUX"
+    },
+    {
+      "ref": "C28",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C29",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C29",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C30",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C30",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C31",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C31",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C32",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C32",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C33",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C33",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C34",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C34",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C35",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C35",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C36",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C36",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C37",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C37",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C38",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C38",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C39",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C39",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C40",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C40",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C41",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C41",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C42",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C42",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C43",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C43",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C44",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C44",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C45",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C45",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C46",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C46",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C47",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C47",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C48",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C48",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C49",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C49",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C50",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C50",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C51",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C51",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C52",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C52",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C53",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C53",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "FB1",
+      "number": "1",
+      "name": "",
+      "net": "+2V5"
+    },
+    {
+      "ref": "FB1",
+      "number": "2",
+      "name": "",
+      "net": "VCCAUX"
+    },
+    {
+      "ref": "R1",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "R1",
+      "number": "2",
+      "name": "",
+      "net": "TDI"
+    },
+    {
+      "ref": "R2",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "R2",
+      "number": "2",
+      "name": "",
+      "net": "TMS"
+    },
+    {
+      "ref": "R3",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "R3",
+      "number": "2",
+      "name": "",
+      "net": "TDO"
+    },
+    {
+      "ref": "R4",
+      "number": "1",
+      "name": "",
+      "net": "TCK"
+    },
+    {
+      "ref": "R4",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "R5",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "R5",
+      "number": "2",
+      "name": "",
+      "net": "PROGRAMN"
+    },
+    {
+      "ref": "R6",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "R6",
+      "number": "2",
+      "name": "",
+      "net": "INITN"
+    },
+    {
+      "ref": "R7",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "R7",
+      "number": "2",
+      "name": "",
+      "net": "DONE"
+    },
+    {
+      "ref": "R8",
+      "number": "1",
+      "name": "",
+      "net": "CFG_0"
+    },
+    {
+      "ref": "R8",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "R9",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "R9",
+      "number": "2",
+      "name": "",
+      "net": "CFG_1"
+    },
+    {
+      "ref": "R10",
+      "number": "1",
+      "name": "",
+      "net": "CFG_2"
+    },
+    {
+      "ref": "R10",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "R11",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "R11",
+      "number": "2",
+      "name": "",
+      "net": "CCLK"
+    },
+    {
+      "ref": "R12",
+      "number": "1",
+      "name": "",
+      "net": "CCLK"
+    },
+    {
+      "ref": "R12",
+      "number": "2",
+      "name": "",
+      "net": "MSPI_SCK"
+    },
+    {
+      "ref": "R13",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "R13",
+      "number": "2",
+      "name": "",
+      "net": "MSPI_CSN"
+    },
+    {
+      "ref": "U1",
+      "number": "A2",
+      "name": "PL35A",
+      "net": "PL35A"
+    },
+    {
+      "ref": "U1",
+      "number": "A3",
+      "name": "PL14C",
+      "net": "PL14C"
+    },
+    {
+      "ref": "U1",
+      "number": "A4",
+      "name": "PL11A",
+      "net": "PL11A"
+    },
+    {
+      "ref": "U1",
+      "number": "A5",
+      "name": "PL11B",
+      "net": "PL11B"
+    },
+    {
+      "ref": "U1",
+      "number": "A6",
+      "name": "PT4A",
+      "net": "PT4A"
+    },
+    {
+      "ref": "U1",
+      "number": "A7",
+      "name": "PT18A",
+      "net": "PT18A"
+    },
+    {
+      "ref": "U1",
+      "number": "A8",
+      "name": "PT18B",
+      "net": "PT18B"
+    },
+    {
+      "ref": "U1",
+      "number": "A9",
+      "name": "PT60A",
+      "net": "PT60A"
+    },
+    {
+      "ref": "U1",
+      "number": "A10",
+      "name": "PT63A",
+      "net": "PT63A"
+    },
+    {
+      "ref": "U1",
+      "number": "A11",
+      "name": "PT63B",
+      "net": "PT63B"
+    },
+    {
+      "ref": "U1",
+      "number": "A12",
+      "name": "PT76A",
+      "net": "PT76A"
+    },
+    {
+      "ref": "U1",
+      "number": "A13",
+      "name": "PT76B",
+      "net": "PT76B"
+    },
+    {
+      "ref": "U1",
+      "number": "A14",
+      "name": "PT83A",
+      "net": "PT83A"
+    },
+    {
+      "ref": "U1",
+      "number": "A15",
+      "name": "PT103A",
+      "net": "PT103A"
+    },
+    {
+      "ref": "U1",
+      "number": "A16",
+      "name": "PT110A",
+      "net": "PT110A"
+    },
+    {
+      "ref": "U1",
+      "number": "A17",
+      "name": "PT116A",
+      "net": "PT116A"
+    },
+    {
+      "ref": "U1",
+      "number": "A18",
+      "name": "PT119A",
+      "net": "PT119A"
+    },
+    {
+      "ref": "U1",
+      "number": "A19",
+      "name": "PT121A",
+      "net": "PT121A"
+    },
+    {
+      "ref": "U1",
+      "number": "B1",
+      "name": "PL35B",
+      "net": "PL35B"
+    },
+    {
+      "ref": "U1",
+      "number": "B2",
+      "name": "PL35C",
+      "net": "PL35C"
+    },
+    {
+      "ref": "U1",
+      "number": "B3",
+      "name": "PL14D",
+      "net": "PL14D"
+    },
+    {
+      "ref": "U1",
+      "number": "B4",
+      "name": "PL14B",
+      "net": "PL14B"
+    },
+    {
+      "ref": "U1",
+      "number": "B5",
+      "name": "PL11C",
+      "net": "PL11C"
+    },
+    {
+      "ref": "U1",
+      "number": "B6",
+      "name": "PT4B",
+      "net": "PT4B"
+    },
+    {
+      "ref": "U1",
+      "number": "B7",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "B8",
+      "name": "PT15B",
+      "net": "PT15B"
+    },
+    {
+      "ref": "U1",
+      "number": "B9",
+      "name": "PT58A",
+      "net": "PT58A"
+    },
+    {
+      "ref": "U1",
+      "number": "B10",
+      "name": "PT60B",
+      "net": "PT60B"
+    },
+    {
+      "ref": "U1",
+      "number": "B11",
+      "name": "PT65A",
+      "net": "PT65A"
+    },
+    {
+      "ref": "U1",
+      "number": "B12",
+      "name": "PT71A",
+      "net": "PT71A"
+    },
+    {
+      "ref": "U1",
+      "number": "B13",
+      "name": "PT78A",
+      "net": "PT78A"
+    },
+    {
+      "ref": "U1",
+      "number": "B14",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "B15",
+      "name": "PT105A",
+      "net": "PT105A"
+    },
+    {
+      "ref": "U1",
+      "number": "B16",
+      "name": "PT110B",
+      "net": "PT110B"
+    },
+    {
+      "ref": "U1",
+      "number": "B17",
+      "name": "PT114A",
+      "net": "PT114A"
+    },
+    {
+      "ref": "U1",
+      "number": "B18",
+      "name": "PT116B",
+      "net": "PT116B"
+    },
+    {
+      "ref": "U1",
+      "number": "B19",
+      "name": "PT119B",
+      "net": "PT119B"
+    },
+    {
+      "ref": "U1",
+      "number": "B20",
+      "name": "PT121B",
+      "net": "PT121B"
+    },
+    {
+      "ref": "U1",
+      "number": "C1",
+      "name": "PL38A",
+      "net": "PL38A"
+    },
+    {
+      "ref": "U1",
+      "number": "C2",
+      "name": "PL35D",
+      "net": "PL35D"
+    },
+    {
+      "ref": "U1",
+      "number": "C3",
+      "name": "PL17C",
+      "net": "PL17C"
+    },
+    {
+      "ref": "U1",
+      "number": "C4",
+      "name": "PL14A",
+      "net": "PL14A"
+    },
+    {
+      "ref": "U1",
+      "number": "C5",
+      "name": "PL11D",
+      "net": "PL11D"
+    },
+    {
+      "ref": "U1",
+      "number": "C6",
+      "name": "PT11A",
+      "net": "PT11A"
+    },
+    {
+      "ref": "U1",
+      "number": "C7",
+      "name": "PT11B",
+      "net": "PT11B"
+    },
+    {
+      "ref": "U1",
+      "number": "C8",
+      "name": "PT15A",
+      "net": "PT15A"
+    },
+    {
+      "ref": "U1",
+      "number": "C9",
+      "name": "PT54A",
+      "net": "PT54A"
+    },
+    {
+      "ref": "U1",
+      "number": "C10",
+      "name": "PT58B",
+      "net": "PT58B"
+    },
+    {
+      "ref": "U1",
+      "number": "C11",
+      "name": "PT65B",
+      "net": "PT65B"
+    },
+    {
+      "ref": "U1",
+      "number": "C12",
+      "name": "PT71B",
+      "net": "PT71B"
+    },
+    {
+      "ref": "U1",
+      "number": "C13",
+      "name": "PT78B",
+      "net": "PT78B"
+    },
+    {
+      "ref": "U1",
+      "number": "C14",
+      "name": "PT83B",
+      "net": "PT83B"
+    },
+    {
+      "ref": "U1",
+      "number": "C15",
+      "name": "PT105B",
+      "net": "PT105B"
+    },
+    {
+      "ref": "U1",
+      "number": "C16",
+      "name": "PT112A",
+      "net": "PT112A"
+    },
+    {
+      "ref": "U1",
+      "number": "C17",
+      "name": "PT114B",
+      "net": "PT114B"
+    },
+    {
+      "ref": "U1",
+      "number": "C18",
+      "name": "PR11A",
+      "net": "PR11A"
+    },
+    {
+      "ref": "U1",
+      "number": "C19",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "C20",
+      "name": "PR35A",
+      "net": "PR35A"
+    },
+    {
+      "ref": "U1",
+      "number": "D1",
+      "name": "PL38B",
+      "net": "PL38B"
+    },
+    {
+      "ref": "U1",
+      "number": "D2",
+      "name": "PL38C",
+      "net": "PL38C"
+    },
+    {
+      "ref": "U1",
+      "number": "D3",
+      "name": "PL17D",
+      "net": "PL17D"
+    },
+    {
+      "ref": "U1",
+      "number": "D4",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "D5",
+      "name": "PL17B",
+      "net": "PL17B"
+    },
+    {
+      "ref": "U1",
+      "number": "D6",
+      "name": "PT6B",
+      "net": "PT6B"
+    },
+    {
+      "ref": "U1",
+      "number": "D7",
+      "name": "PT9B",
+      "net": "PT9B"
+    },
+    {
+      "ref": "U1",
+      "number": "D8",
+      "name": "PT13B",
+      "net": "PT13B"
+    },
+    {
+      "ref": "U1",
+      "number": "D9",
+      "name": "PT20A",
+      "net": "PT20A"
+    },
+    {
+      "ref": "U1",
+      "number": "D10",
+      "name": "PT56A",
+      "net": "PT56A"
+    },
+    {
+      "ref": "U1",
+      "number": "D11",
+      "name": "PT69A",
+      "net": "PT69A"
+    },
+    {
+      "ref": "U1",
+      "number": "D12",
+      "name": "PT74A",
+      "net": "PT74A"
+    },
+    {
+      "ref": "U1",
+      "number": "D13",
+      "name": "PT80A",
+      "net": "PT80A"
+    },
+    {
+      "ref": "U1",
+      "number": "D14",
+      "name": "PT85A",
+      "net": "PT85A"
+    },
+    {
+      "ref": "U1",
+      "number": "D15",
+      "name": "PT107A",
+      "net": "PT107A"
+    },
+    {
+      "ref": "U1",
+      "number": "D16",
+      "name": "PT112B",
+      "net": "PT112B"
+    },
+    {
+      "ref": "U1",
+      "number": "D17",
+      "name": "PR11B",
+      "net": "PR11B"
+    },
+    {
+      "ref": "U1",
+      "number": "D18",
+      "name": "PR14A",
+      "net": "PR14A"
+    },
+    {
+      "ref": "U1",
+      "number": "D19",
+      "name": "PR35B",
+      "net": "PR35B"
+    },
+    {
+      "ref": "U1",
+      "number": "D20",
+      "name": "PR35C",
+      "net": "PR35C"
+    },
+    {
+      "ref": "U1",
+      "number": "E1",
+      "name": "PL38D",
+      "net": "PL38D"
+    },
+    {
+      "ref": "U1",
+      "number": "E2",
+      "name": "PL44D",
+      "net": "PL44D"
+    },
+    {
+      "ref": "U1",
+      "number": "E3",
+      "name": "PL20B",
+      "net": "PL20B"
+    },
+    {
+      "ref": "U1",
+      "number": "E4",
+      "name": "PL17A",
+      "net": "PL17A"
+    },
+    {
+      "ref": "U1",
+      "number": "E5",
+      "name": "PL20C",
+      "net": "PL20C"
+    },
+    {
+      "ref": "U1",
+      "number": "E6",
+      "name": "PT6A",
+      "net": "PT6A"
+    },
+    {
+      "ref": "U1",
+      "number": "E7",
+      "name": "PT9A",
+      "net": "PT9A"
+    },
+    {
+      "ref": "U1",
+      "number": "E8",
+      "name": "PT13A",
+      "net": "PT13A"
+    },
+    {
+      "ref": "U1",
+      "number": "E9",
+      "name": "PT20B",
+      "net": "PT20B"
+    },
+    {
+      "ref": "U1",
+      "number": "E10",
+      "name": "PT56B",
+      "net": "PT56B"
+    },
+    {
+      "ref": "U1",
+      "number": "E11",
+      "name": "PT69B",
+      "net": "PT69B"
+    },
+    {
+      "ref": "U1",
+      "number": "E12",
+      "name": "PT74B",
+      "net": "PT74B"
+    },
+    {
+      "ref": "U1",
+      "number": "E13",
+      "name": "PT80B",
+      "net": "PT80B"
+    },
+    {
+      "ref": "U1",
+      "number": "E14",
+      "name": "PT85B",
+      "net": "PT85B"
+    },
+    {
+      "ref": "U1",
+      "number": "E15",
+      "name": "PT107B",
+      "net": "PT107B"
+    },
+    {
+      "ref": "U1",
+      "number": "E16",
+      "name": "PR11C",
+      "net": "PR11C"
+    },
+    {
+      "ref": "U1",
+      "number": "E17",
+      "name": "PR14B",
+      "net": "PR14B"
+    },
+    {
+      "ref": "U1",
+      "number": "E18",
+      "name": "PR14C",
+      "net": "PR14C"
+    },
+    {
+      "ref": "U1",
+      "number": "E19",
+      "name": "PR35D",
+      "net": "PR35D"
+    },
+    {
+      "ref": "U1",
+      "number": "E20",
+      "name": "PR38A",
+      "net": "PR38A"
+    },
+    {
+      "ref": "U1",
+      "number": "F1",
+      "name": "PL47B",
+      "net": "PL47B"
+    },
+    {
+      "ref": "U1",
+      "number": "F2",
+      "name": "PL44C",
+      "net": "PL44C"
+    },
+    {
+      "ref": "U1",
+      "number": "F3",
+      "name": "PL44B",
+      "net": "PL44B"
+    },
+    {
+      "ref": "U1",
+      "number": "F4",
+      "name": "PL20A",
+      "net": "PL20A"
+    },
+    {
+      "ref": "U1",
+      "number": "F5",
+      "name": "PL20D",
+      "net": "PL20D"
+    },
+    {
+      "ref": "U1",
+      "number": "F6",
+      "name": "VCCAUX",
+      "net": "VCCAUX"
+    },
+    {
+      "ref": "U1",
+      "number": "F7",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "F8",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "F9",
+      "name": "VCCIO0",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "F10",
+      "name": "VCCIO0",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "F11",
+      "name": "VCCIO1",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "F12",
+      "name": "VCCIO1",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "F13",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "F14",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "F15",
+      "name": "VCCAUX",
+      "net": "VCCAUX"
+    },
+    {
+      "ref": "U1",
+      "number": "F16",
+      "name": "PR11D",
+      "net": "PR11D"
+    },
+    {
+      "ref": "U1",
+      "number": "F17",
+      "name": "PR17A",
+      "net": "PR17A"
+    },
+    {
+      "ref": "U1",
+      "number": "F18",
+      "name": "PR14D",
+      "net": "PR14D"
+    },
+    {
+      "ref": "U1",
+      "number": "F19",
+      "name": "PR38B",
+      "net": "PR38B"
+    },
+    {
+      "ref": "U1",
+      "number": "F20",
+      "name": "PR38C",
+      "net": "PR38C"
+    },
+    {
+      "ref": "U1",
+      "number": "G1",
+      "name": "PL47D",
+      "net": "PL47D"
+    },
+    {
+      "ref": "U1",
+      "number": "G2",
+      "name": "PL47A",
+      "net": "PL47A"
+    },
+    {
+      "ref": "U1",
+      "number": "G3",
+      "name": "PL44A",
+      "net": "PL44A"
+    },
+    {
+      "ref": "U1",
+      "number": "G4",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "G5",
+      "name": "PL41B",
+      "net": "PL41B"
+    },
+    {
+      "ref": "U1",
+      "number": "G6",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "G7",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "G8",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "G9",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "G10",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "G11",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "G12",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "G13",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "G14",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "G15",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "G16",
+      "name": "PR17C",
+      "net": "PR17C"
+    },
+    {
+      "ref": "U1",
+      "number": "G17",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "G18",
+      "name": "PR17B",
+      "net": "PR17B"
+    },
+    {
+      "ref": "U1",
+      "number": "G19",
+      "name": "PR41A",
+      "net": "PR41A"
+    },
+    {
+      "ref": "U1",
+      "number": "G20",
+      "name": "PR38D",
+      "net": "PR38D"
+    },
+    {
+      "ref": "U1",
+      "number": "H1",
+      "name": "PL53C",
+      "net": "PL53C"
+    },
+    {
+      "ref": "U1",
+      "number": "H2",
+      "name": "PL47C",
+      "net": "PL47C"
+    },
+    {
+      "ref": "U1",
+      "number": "H3",
+      "name": "PL41D",
+      "net": "PL41D"
+    },
+    {
+      "ref": "U1",
+      "number": "H4",
+      "name": "PL41A",
+      "net": "PL41A"
+    },
+    {
+      "ref": "U1",
+      "number": "H5",
+      "name": "PL41C",
+      "net": "PL41C"
+    },
+    {
+      "ref": "U1",
+      "number": "H6",
+      "name": "VCCIO7",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "H7",
+      "name": "VCCIO7",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "H8",
+      "name": "VCC",
+      "net": "+1V1"
+    },
+    {
+      "ref": "U1",
+      "number": "H9",
+      "name": "VCC",
+      "net": "+1V1"
+    },
+    {
+      "ref": "U1",
+      "number": "H10",
+      "name": "VCC",
+      "net": "+1V1"
+    },
+    {
+      "ref": "U1",
+      "number": "H11",
+      "name": "VCC",
+      "net": "+1V1"
+    },
+    {
+      "ref": "U1",
+      "number": "H12",
+      "name": "VCC",
+      "net": "+1V1"
+    },
+    {
+      "ref": "U1",
+      "number": "H13",
+      "name": "VCC",
+      "net": "+1V1"
+    },
+    {
+      "ref": "U1",
+      "number": "H14",
+      "name": "VCCIO2",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "H15",
+      "name": "VCCIO2",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "H16",
+      "name": "PR17D",
+      "net": "PR17D"
+    },
+    {
+      "ref": "U1",
+      "number": "H17",
+      "name": "PR20B",
+      "net": "PR20B"
+    },
+    {
+      "ref": "U1",
+      "number": "H18",
+      "name": "PR20A",
+      "net": "PR20A"
+    },
+    {
+      "ref": "U1",
+      "number": "H19",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "H20",
+      "name": "PR41B",
+      "net": "PR41B"
+    },
+    {
+      "ref": "U1",
+      "number": "J1",
+      "name": "PL53B",
+      "net": "PL53B"
+    },
+    {
+      "ref": "U1",
+      "number": "J2",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "J3",
+      "name": "PL50C",
+      "net": "PL50C"
+    },
+    {
+      "ref": "U1",
+      "number": "J4",
+      "name": "PL50A",
+      "net": "PL50A"
+    },
+    {
+      "ref": "U1",
+      "number": "J5",
+      "name": "PL50B",
+      "net": "PL50B"
+    },
+    {
+      "ref": "U1",
+      "number": "J6",
+      "name": "VCCIO7",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "J7",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "J8",
+      "name": "VCC",
+      "net": "+1V1"
+    },
+    {
+      "ref": "U1",
+      "number": "J9",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "J10",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "J11",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "J12",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "J13",
+      "name": "VCC",
+      "net": "+1V1"
+    },
+    {
+      "ref": "U1",
+      "number": "J14",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "J15",
+      "name": "VCCIO2",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "J16",
+      "name": "PR20D",
+      "net": "PR20D"
+    },
+    {
+      "ref": "U1",
+      "number": "J17",
+      "name": "PR20C",
+      "net": "PR20C"
+    },
+    {
+      "ref": "U1",
+      "number": "J18",
+      "name": "PR41C",
+      "net": "PR41C"
+    },
+    {
+      "ref": "U1",
+      "number": "J19",
+      "name": "PR44A",
+      "net": "PR44A"
+    },
+    {
+      "ref": "U1",
+      "number": "J20",
+      "name": "PR44C",
+      "net": "PR44C"
+    },
+    {
+      "ref": "U1",
+      "number": "K1",
+      "name": "PL53D",
+      "net": "PL53D"
+    },
+    {
+      "ref": "U1",
+      "number": "K2",
+      "name": "PL53A",
+      "net": "PL53A"
+    },
+    {
+      "ref": "U1",
+      "number": "K3",
+      "name": "PL50D",
+      "net": "PL50D"
+    },
+    {
+      "ref": "U1",
+      "number": "K4",
+      "name": "PL56A",
+      "net": "PL56A"
+    },
+    {
+      "ref": "U1",
+      "number": "K5",
+      "name": "PL56B",
+      "net": "PL56B"
+    },
+    {
+      "ref": "U1",
+      "number": "K6",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "K7",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "K8",
+      "name": "VCC",
+      "net": "+1V1"
+    },
+    {
+      "ref": "U1",
+      "number": "K9",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "K10",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "K11",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "K12",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "K13",
+      "name": "VCC",
+      "net": "+1V1"
+    },
+    {
+      "ref": "U1",
+      "number": "K14",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "K15",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "K16",
+      "name": "PR29A",
+      "net": "PR29A"
+    },
+    {
+      "ref": "U1",
+      "number": "K17",
+      "name": "PR29B",
+      "net": "PR29B"
+    },
+    {
+      "ref": "U1",
+      "number": "K18",
+      "name": "PR41D",
+      "net": "PR41D"
+    },
+    {
+      "ref": "U1",
+      "number": "K19",
+      "name": "PR44B",
+      "net": "PR44B"
+    },
+    {
+      "ref": "U1",
+      "number": "K20",
+      "name": "PR44D",
+      "net": "PR44D"
+    },
+    {
+      "ref": "U1",
+      "number": "L1",
+      "name": "PL89C",
+      "net": "PL89C"
+    },
+    {
+      "ref": "U1",
+      "number": "L2",
+      "name": "PL86D",
+      "net": "PL86D"
+    },
+    {
+      "ref": "U1",
+      "number": "L3",
+      "name": "PL86C",
+      "net": "PL86C"
+    },
+    {
+      "ref": "U1",
+      "number": "L4",
+      "name": "PL56C",
+      "net": "PL56C"
+    },
+    {
+      "ref": "U1",
+      "number": "L5",
+      "name": "PL56D",
+      "net": "PL56D"
+    },
+    {
+      "ref": "U1",
+      "number": "L6",
+      "name": "VCCIO6",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "L7",
+      "name": "VCCIO6",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "L8",
+      "name": "VCC",
+      "net": "+1V1"
+    },
+    {
+      "ref": "U1",
+      "number": "L9",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "L10",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "L11",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "L12",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "L13",
+      "name": "VCC",
+      "net": "+1V1"
+    },
+    {
+      "ref": "U1",
+      "number": "L14",
+      "name": "VCCIO3",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "L15",
+      "name": "VCCIO3",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "L16",
+      "name": "PR50A",
+      "net": "PR50A"
+    },
+    {
+      "ref": "U1",
+      "number": "L17",
+      "name": "PR50B",
+      "net": "PR50B"
+    },
+    {
+      "ref": "U1",
+      "number": "L18",
+      "name": "PR50C",
+      "net": "PR50C"
+    },
+    {
+      "ref": "U1",
+      "number": "L19",
+      "name": "PR47C",
+      "net": "PR47C"
+    },
+    {
+      "ref": "U1",
+      "number": "L20",
+      "name": "PR47A",
+      "net": "PR47A"
+    },
+    {
+      "ref": "U1",
+      "number": "M1",
+      "name": "PL89B",
+      "net": "PL89B"
+    },
+    {
+      "ref": "U1",
+      "number": "M2",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "M3",
+      "name": "PL86B",
+      "net": "PL86B"
+    },
+    {
+      "ref": "U1",
+      "number": "M4",
+      "name": "PL83A",
+      "net": "PL83A"
+    },
+    {
+      "ref": "U1",
+      "number": "M5",
+      "name": "PL77A",
+      "net": "PL77A"
+    },
+    {
+      "ref": "U1",
+      "number": "M6",
+      "name": "VCCIO6",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "M7",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "M8",
+      "name": "VCC",
+      "net": "+1V1"
+    },
+    {
+      "ref": "U1",
+      "number": "M9",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "M10",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "M11",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "M12",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "M13",
+      "name": "VCC",
+      "net": "+1V1"
+    },
+    {
+      "ref": "U1",
+      "number": "M14",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "M15",
+      "name": "VCCIO3",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "M16",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "M17",
+      "name": "PR53B",
+      "net": "PR53B"
+    },
+    {
+      "ref": "U1",
+      "number": "M18",
+      "name": "PR50D",
+      "net": "PR50D"
+    },
+    {
+      "ref": "U1",
+      "number": "M19",
+      "name": "PR47D",
+      "net": "PR47D"
+    },
+    {
+      "ref": "U1",
+      "number": "M20",
+      "name": "PR47B",
+      "net": "PR47B"
+    },
+    {
+      "ref": "U1",
+      "number": "N1",
+      "name": "PL89D",
+      "net": "PL89D"
+    },
+    {
+      "ref": "U1",
+      "number": "N2",
+      "name": "PL89A",
+      "net": "PL89A"
+    },
+    {
+      "ref": "U1",
+      "number": "N3",
+      "name": "PL86A",
+      "net": "PL86A"
+    },
+    {
+      "ref": "U1",
+      "number": "N4",
+      "name": "PL83C",
+      "net": "PL83C"
+    },
+    {
+      "ref": "U1",
+      "number": "N5",
+      "name": "PL83B",
+      "net": "PL83B"
+    },
+    {
+      "ref": "U1",
+      "number": "N6",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "N7",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "N8",
+      "name": "VCC",
+      "net": "+1V1"
+    },
+    {
+      "ref": "U1",
+      "number": "N9",
+      "name": "VCC",
+      "net": "+1V1"
+    },
+    {
+      "ref": "U1",
+      "number": "N10",
+      "name": "VCC",
+      "net": "+1V1"
+    },
+    {
+      "ref": "U1",
+      "number": "N11",
+      "name": "VCC",
+      "net": "+1V1"
+    },
+    {
+      "ref": "U1",
+      "number": "N12",
+      "name": "VCC",
+      "net": "+1V1"
+    },
+    {
+      "ref": "U1",
+      "number": "N13",
+      "name": "VCC",
+      "net": "+1V1"
+    },
+    {
+      "ref": "U1",
+      "number": "N14",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "N15",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "N16",
+      "name": "PR53A",
+      "net": "PR53A"
+    },
+    {
+      "ref": "U1",
+      "number": "N17",
+      "name": "PR56A",
+      "net": "PR56A"
+    },
+    {
+      "ref": "U1",
+      "number": "N18",
+      "name": "PR53C",
+      "net": "PR53C"
+    },
+    {
+      "ref": "U1",
+      "number": "N19",
+      "name": "PR83A",
+      "net": "PR83A"
+    },
+    {
+      "ref": "U1",
+      "number": "N20",
+      "name": "PR83B",
+      "net": "PR83B"
+    },
+    {
+      "ref": "U1",
+      "number": "P1",
+      "name": "PL92A",
+      "net": "PL92A"
+    },
+    {
+      "ref": "U1",
+      "number": "P2",
+      "name": "PL92B",
+      "net": "PL92B"
+    },
+    {
+      "ref": "U1",
+      "number": "P3",
+      "name": "PL92C",
+      "net": "PL92C"
+    },
+    {
+      "ref": "U1",
+      "number": "P4",
+      "name": "PL92D",
+      "net": "PL92D"
+    },
+    {
+      "ref": "U1",
+      "number": "P5",
+      "name": "PL83D",
+      "net": "PL83D"
+    },
+    {
+      "ref": "U1",
+      "number": "P6",
+      "name": "VCCAUX",
+      "net": "VCCAUX"
+    },
+    {
+      "ref": "U1",
+      "number": "P7",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "P8",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "P9",
+      "name": "VCCIO8",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "P10",
+      "name": "VCCIO8",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "P11",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "P12",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "P13",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "P14",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "P15",
+      "name": "VCCAUX",
+      "net": "VCCAUX"
+    },
+    {
+      "ref": "U1",
+      "number": "P16",
+      "name": "PR56B",
+      "net": "PR56B"
+    },
+    {
+      "ref": "U1",
+      "number": "P17",
+      "name": "PR53D",
+      "net": "PR53D"
+    },
+    {
+      "ref": "U1",
+      "number": "P18",
+      "name": "PR83D",
+      "net": "PR83D"
+    },
+    {
+      "ref": "U1",
+      "number": "P19",
+      "name": "PR83C",
+      "net": "PR83C"
+    },
+    {
+      "ref": "U1",
+      "number": "P20",
+      "name": "PR86A",
+      "net": "PR86A"
+    },
+    {
+      "ref": "U1",
+      "number": "R1",
+      "name": "PB4A",
+      "net": "PB4A"
+    },
+    {
+      "ref": "U1",
+      "number": "R2",
+      "name": "PB15A",
+      "net": "MSPI_CSN"
+    },
+    {
+      "ref": "U1",
+      "number": "R3",
+      "name": "PB15B",
+      "net": "PB15B"
+    },
+    {
+      "ref": "U1",
+      "number": "R4",
+      "name": "CFG_2",
+      "net": "CFG_2"
+    },
+    {
+      "ref": "U1",
+      "number": "R5",
+      "name": "TDI",
+      "net": "TDI"
+    },
+    {
+      "ref": "U1",
+      "number": "R16",
+      "name": "PR56C",
+      "net": "PR56C"
+    },
+    {
+      "ref": "U1",
+      "number": "R17",
+      "name": "PR56D",
+      "net": "PR56D"
+    },
+    {
+      "ref": "U1",
+      "number": "R18",
+      "name": "PR89B",
+      "net": "PR89B"
+    },
+    {
+      "ref": "U1",
+      "number": "R19",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "R20",
+      "name": "PR86B",
+      "net": "PR86B"
+    },
+    {
+      "ref": "U1",
+      "number": "T1",
+      "name": "PB4B",
+      "net": "PB4B"
+    },
+    {
+      "ref": "U1",
+      "number": "T2",
+      "name": "PB13A",
+      "net": "PB13A"
+    },
+    {
+      "ref": "U1",
+      "number": "T3",
+      "name": "PB18A",
+      "net": "PB18A"
+    },
+    {
+      "ref": "U1",
+      "number": "T4",
+      "name": "CFG_1",
+      "net": "CFG_1"
+    },
+    {
+      "ref": "U1",
+      "number": "T5",
+      "name": "TCK",
+      "net": "TCK"
+    },
+    {
+      "ref": "U1",
+      "number": "T6",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "T7",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "T8",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "T9",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "T10",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "T11",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "T12",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "T13",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "T14",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "T15",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "T16",
+      "name": "PR77A",
+      "net": "PR77A"
+    },
+    {
+      "ref": "U1",
+      "number": "T17",
+      "name": "PR92D",
+      "net": "PR92D"
+    },
+    {
+      "ref": "U1",
+      "number": "T18",
+      "name": "PR89D",
+      "net": "PR89D"
+    },
+    {
+      "ref": "U1",
+      "number": "T19",
+      "name": "PR89A",
+      "net": "PR89A"
+    },
+    {
+      "ref": "U1",
+      "number": "T20",
+      "name": "PR86C",
+      "net": "PR86C"
+    },
+    {
+      "ref": "U1",
+      "number": "U1",
+      "name": "PB6A",
+      "net": "PB6A"
+    },
+    {
+      "ref": "U1",
+      "number": "U2",
+      "name": "PB13B",
+      "net": "PB13B"
+    },
+    {
+      "ref": "U1",
+      "number": "U3",
+      "name": "CCLK",
+      "net": "CCLK"
+    },
+    {
+      "ref": "U1",
+      "number": "U4",
+      "name": "CFG_0",
+      "net": "CFG_0"
+    },
+    {
+      "ref": "U1",
+      "number": "U5",
+      "name": "TMS",
+      "net": "TMS"
+    },
+    {
+      "ref": "U1",
+      "number": "U6",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "U7",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "U8",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "U9",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "U10",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "U11",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "U12",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "U13",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "U14",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "U15",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "U16",
+      "name": "PR92C",
+      "net": "PR92C"
+    },
+    {
+      "ref": "U1",
+      "number": "U17",
+      "name": "PR92B",
+      "net": "PR92B"
+    },
+    {
+      "ref": "U1",
+      "number": "U18",
+      "name": "PR92A",
+      "net": "PR92A"
+    },
+    {
+      "ref": "U1",
+      "number": "U19",
+      "name": "PR89C",
+      "net": "PR89C"
+    },
+    {
+      "ref": "U1",
+      "number": "U20",
+      "name": "PR86D",
+      "net": "PR86D"
+    },
+    {
+      "ref": "U1",
+      "number": "V1",
+      "name": "PB6B",
+      "net": "PB6B"
+    },
+    {
+      "ref": "U1",
+      "number": "V2",
+      "name": "PB11A",
+      "net": "MSPI_MISO"
+    },
+    {
+      "ref": "U1",
+      "number": "V3",
+      "name": "~{INIT}",
+      "net": "INITN"
+    },
+    {
+      "ref": "U1",
+      "number": "V4",
+      "name": "TDO",
+      "net": "TDO"
+    },
+    {
+      "ref": "U1",
+      "number": "V5",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "V6",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "V7",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "V8",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "V9",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "V10",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "V11",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "V12",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "V13",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "V14",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "V15",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "V16",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "V17",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "V18",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "V19",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "V20",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "W1",
+      "name": "PB9A",
+      "net": "MSPI_IO3"
+    },
+    {
+      "ref": "U1",
+      "number": "W2",
+      "name": "PB11B",
+      "net": "MSPI_MOSI"
+    },
+    {
+      "ref": "U1",
+      "number": "W3",
+      "name": "~{PROGRAM}",
+      "net": "PROGRAMN"
+    },
+    {
+      "ref": "U1",
+      "number": "W6",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "W7",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "W12",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "W15",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "W16",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "W19",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "W20",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "Y2",
+      "name": "PB9B",
+      "net": "MSPI_IO2"
+    },
+    {
+      "ref": "U1",
+      "number": "Y3",
+      "name": "DONE",
+      "net": "DONE"
+    },
+    {
+      "ref": "U1",
+      "number": "Y5",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "Y6",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "Y7",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "Y8",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "Y11",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "Y12",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "Y14",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "Y15",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "Y16",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "Y17",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "Y19",
+      "name": "GND",
+      "net": "GND"
+    }
+  ],
+  "nets": [
+    {
+      "name": "+1V1",
+      "pins": [
+        "C1.1",
+        "C2.1",
+        "C3.1",
+        "C4.1",
+        "C5.1",
+        "C6.1",
+        "C7.1",
+        "C8.1",
+        "C9.1",
+        "C10.1",
+        "C11.1",
+        "C12.1",
+        "C13.1",
+        "C14.1",
+        "C15.1",
+        "C16.1",
+        "C17.1",
+        "C18.1",
+        "C19.1",
+        "C20.1",
+        "C21.1",
+        "C22.1",
+        "C23.1",
+        "U1.H8",
+        "U1.H9",
+        "U1.H10",
+        "U1.H11",
+        "U1.H12",
+        "U1.H13",
+        "U1.J8",
+        "U1.J13",
+        "U1.K8",
+        "U1.K13",
+        "U1.L8",
+        "U1.L13",
+        "U1.M8",
+        "U1.M13",
+        "U1.N8",
+        "U1.N9",
+        "U1.N10",
+        "U1.N11",
+        "U1.N12",
+        "U1.N13"
+      ]
+    },
+    {
+      "name": "+2V5",
+      "pins": [
+        "FB1.1"
+      ]
+    },
+    {
+      "name": "+3V3",
+      "pins": [
+        "C29.1",
+        "C30.1",
+        "C31.1",
+        "C32.1",
+        "C33.1",
+        "C34.1",
+        "C35.1",
+        "C36.1",
+        "C37.1",
+        "C38.1",
+        "C39.1",
+        "C40.1",
+        "C41.1",
+        "C42.1",
+        "C43.1",
+        "C44.1",
+        "C45.1",
+        "C46.1",
+        "C47.1",
+        "C48.1",
+        "C49.1",
+        "C50.1",
+        "C51.1",
+        "C52.1",
+        "C53.1",
+        "R1.1",
+        "R2.1",
+        "R3.1",
+        "R5.1",
+        "R6.1",
+        "R7.1",
+        "R9.1",
+        "R11.1",
+        "R13.1",
+        "U1.F9",
+        "U1.F10",
+        "U1.F11",
+        "U1.F12",
+        "U1.H6",
+        "U1.H7",
+        "U1.H14",
+        "U1.H15",
+        "U1.J6",
+        "U1.J15",
+        "U1.L6",
+        "U1.L7",
+        "U1.L14",
+        "U1.L15",
+        "U1.M6",
+        "U1.M15",
+        "U1.P9",
+        "U1.P10"
+      ]
+    },
+    {
+      "name": "GND",
+      "pins": [
+        "C1.2",
+        "C2.2",
+        "C3.2",
+        "C4.2",
+        "C5.2",
+        "C6.2",
+        "C7.2",
+        "C8.2",
+        "C9.2",
+        "C10.2",
+        "C11.2",
+        "C12.2",
+        "C13.2",
+        "C14.2",
+        "C15.2",
+        "C16.2",
+        "C17.2",
+        "C18.2",
+        "C19.2",
+        "C20.2",
+        "C21.2",
+        "C22.2",
+        "C23.2",
+        "C24.2",
+        "C25.2",
+        "C26.2",
+        "C27.2",
+        "C28.2",
+        "C29.2",
+        "C30.2",
+        "C31.2",
+        "C32.2",
+        "C33.2",
+        "C34.2",
+        "C35.2",
+        "C36.2",
+        "C37.2",
+        "C38.2",
+        "C39.2",
+        "C40.2",
+        "C41.2",
+        "C42.2",
+        "C43.2",
+        "C44.2",
+        "C45.2",
+        "C46.2",
+        "C47.2",
+        "C48.2",
+        "C49.2",
+        "C50.2",
+        "C51.2",
+        "C52.2",
+        "C53.2",
+        "R4.2",
+        "R8.2",
+        "R10.2",
+        "U1.B7",
+        "U1.B14",
+        "U1.C19",
+        "U1.D4",
+        "U1.F7",
+        "U1.F8",
+        "U1.F13",
+        "U1.F14",
+        "U1.G4",
+        "U1.G6",
+        "U1.G7",
+        "U1.G8",
+        "U1.G9",
+        "U1.G10",
+        "U1.G11",
+        "U1.G12",
+        "U1.G13",
+        "U1.G14",
+        "U1.G15",
+        "U1.G17",
+        "U1.H19",
+        "U1.J2",
+        "U1.J7",
+        "U1.J9",
+        "U1.J10",
+        "U1.J11",
+        "U1.J12",
+        "U1.J14",
+        "U1.K6",
+        "U1.K7",
+        "U1.K9",
+        "U1.K10",
+        "U1.K11",
+        "U1.K12",
+        "U1.K14",
+        "U1.K15",
+        "U1.L9",
+        "U1.L10",
+        "U1.L11",
+        "U1.L12",
+        "U1.M2",
+        "U1.M7",
+        "U1.M9",
+        "U1.M10",
+        "U1.M11",
+        "U1.M12",
+        "U1.M14",
+        "U1.M16",
+        "U1.N6",
+        "U1.N7",
+        "U1.N14",
+        "U1.N15",
+        "U1.P7",
+        "U1.P8",
+        "U1.P11",
+        "U1.P12",
+        "U1.P13",
+        "U1.P14",
+        "U1.R19",
+        "U1.T6",
+        "U1.T7",
+        "U1.T8",
+        "U1.T9",
+        "U1.T10",
+        "U1.T11",
+        "U1.T12",
+        "U1.T13",
+        "U1.T14",
+        "U1.T15",
+        "U1.U6",
+        "U1.U7",
+        "U1.U8",
+        "U1.U9",
+        "U1.U10",
+        "U1.U11",
+        "U1.U12",
+        "U1.U13",
+        "U1.U14",
+        "U1.U15",
+        "U1.V5",
+        "U1.V6",
+        "U1.V7",
+        "U1.V8",
+        "U1.V9",
+        "U1.V10",
+        "U1.V11",
+        "U1.V12",
+        "U1.V13",
+        "U1.V14",
+        "U1.V15",
+        "U1.V16",
+        "U1.V17",
+        "U1.V18",
+        "U1.V19",
+        "U1.V20",
+        "U1.W6",
+        "U1.W7",
+        "U1.W12",
+        "U1.W15",
+        "U1.W16",
+        "U1.W19",
+        "U1.W20",
+        "U1.Y5",
+        "U1.Y6",
+        "U1.Y7",
+        "U1.Y8",
+        "U1.Y11",
+        "U1.Y12",
+        "U1.Y14",
+        "U1.Y15",
+        "U1.Y16",
+        "U1.Y17",
+        "U1.Y19"
+      ]
+    },
+    {
+      "name": "CCLK",
+      "pins": [
+        "R11.2",
+        "R12.1",
+        "U1.U3"
+      ]
+    },
+    {
+      "name": "CFG_0",
+      "pins": [
+        "R8.1",
+        "U1.U4"
+      ]
+    },
+    {
+      "name": "CFG_1",
+      "pins": [
+        "R9.2",
+        "U1.T4"
+      ]
+    },
+    {
+      "name": "CFG_2",
+      "pins": [
+        "R10.1",
+        "U1.R4"
+      ]
+    },
+    {
+      "name": "DONE",
+      "pins": [
+        "R7.2",
+        "U1.Y3"
+      ]
+    },
+    {
+      "name": "INITN",
+      "pins": [
+        "R6.2",
+        "U1.V3"
+      ]
+    },
+    {
+      "name": "MSPI_CSN",
+      "pins": [
+        "R13.2",
+        "U1.R2"
+      ]
+    },
+    {
+      "name": "MSPI_IO2",
+      "pins": [
+        "U1.Y2"
+      ]
+    },
+    {
+      "name": "MSPI_IO3",
+      "pins": [
+        "U1.W1"
+      ]
+    },
+    {
+      "name": "MSPI_MISO",
+      "pins": [
+        "U1.V2"
+      ]
+    },
+    {
+      "name": "MSPI_MOSI",
+      "pins": [
+        "U1.W2"
+      ]
+    },
+    {
+      "name": "MSPI_SCK",
+      "pins": [
+        "R12.2"
+      ]
+    },
+    {
+      "name": "PB4A",
+      "pins": [
+        "U1.R1"
+      ]
+    },
+    {
+      "name": "PB4B",
+      "pins": [
+        "U1.T1"
+      ]
+    },
+    {
+      "name": "PB6A",
+      "pins": [
+        "U1.U1"
+      ]
+    },
+    {
+      "name": "PB6B",
+      "pins": [
+        "U1.V1"
+      ]
+    },
+    {
+      "name": "PB13A",
+      "pins": [
+        "U1.T2"
+      ]
+    },
+    {
+      "name": "PB13B",
+      "pins": [
+        "U1.U2"
+      ]
+    },
+    {
+      "name": "PB15B",
+      "pins": [
+        "U1.R3"
+      ]
+    },
+    {
+      "name": "PB18A",
+      "pins": [
+        "U1.T3"
+      ]
+    },
+    {
+      "name": "PL11A",
+      "pins": [
+        "U1.A4"
+      ]
+    },
+    {
+      "name": "PL11B",
+      "pins": [
+        "U1.A5"
+      ]
+    },
+    {
+      "name": "PL11C",
+      "pins": [
+        "U1.B5"
+      ]
+    },
+    {
+      "name": "PL11D",
+      "pins": [
+        "U1.C5"
+      ]
+    },
+    {
+      "name": "PL14A",
+      "pins": [
+        "U1.C4"
+      ]
+    },
+    {
+      "name": "PL14B",
+      "pins": [
+        "U1.B4"
+      ]
+    },
+    {
+      "name": "PL14C",
+      "pins": [
+        "U1.A3"
+      ]
+    },
+    {
+      "name": "PL14D",
+      "pins": [
+        "U1.B3"
+      ]
+    },
+    {
+      "name": "PL17A",
+      "pins": [
+        "U1.E4"
+      ]
+    },
+    {
+      "name": "PL17B",
+      "pins": [
+        "U1.D5"
+      ]
+    },
+    {
+      "name": "PL17C",
+      "pins": [
+        "U1.C3"
+      ]
+    },
+    {
+      "name": "PL17D",
+      "pins": [
+        "U1.D3"
+      ]
+    },
+    {
+      "name": "PL20A",
+      "pins": [
+        "U1.F4"
+      ]
+    },
+    {
+      "name": "PL20B",
+      "pins": [
+        "U1.E3"
+      ]
+    },
+    {
+      "name": "PL20C",
+      "pins": [
+        "U1.E5"
+      ]
+    },
+    {
+      "name": "PL20D",
+      "pins": [
+        "U1.F5"
+      ]
+    },
+    {
+      "name": "PL35A",
+      "pins": [
+        "U1.A2"
+      ]
+    },
+    {
+      "name": "PL35B",
+      "pins": [
+        "U1.B1"
+      ]
+    },
+    {
+      "name": "PL35C",
+      "pins": [
+        "U1.B2"
+      ]
+    },
+    {
+      "name": "PL35D",
+      "pins": [
+        "U1.C2"
+      ]
+    },
+    {
+      "name": "PL38A",
+      "pins": [
+        "U1.C1"
+      ]
+    },
+    {
+      "name": "PL38B",
+      "pins": [
+        "U1.D1"
+      ]
+    },
+    {
+      "name": "PL38C",
+      "pins": [
+        "U1.D2"
+      ]
+    },
+    {
+      "name": "PL38D",
+      "pins": [
+        "U1.E1"
+      ]
+    },
+    {
+      "name": "PL41A",
+      "pins": [
+        "U1.H4"
+      ]
+    },
+    {
+      "name": "PL41B",
+      "pins": [
+        "U1.G5"
+      ]
+    },
+    {
+      "name": "PL41C",
+      "pins": [
+        "U1.H5"
+      ]
+    },
+    {
+      "name": "PL41D",
+      "pins": [
+        "U1.H3"
+      ]
+    },
+    {
+      "name": "PL44A",
+      "pins": [
+        "U1.G3"
+      ]
+    },
+    {
+      "name": "PL44B",
+      "pins": [
+        "U1.F3"
+      ]
+    },
+    {
+      "name": "PL44C",
+      "pins": [
+        "U1.F2"
+      ]
+    },
+    {
+      "name": "PL44D",
+      "pins": [
+        "U1.E2"
+      ]
+    },
+    {
+      "name": "PL47A",
+      "pins": [
+        "U1.G2"
+      ]
+    },
+    {
+      "name": "PL47B",
+      "pins": [
+        "U1.F1"
+      ]
+    },
+    {
+      "name": "PL47C",
+      "pins": [
+        "U1.H2"
+      ]
+    },
+    {
+      "name": "PL47D",
+      "pins": [
+        "U1.G1"
+      ]
+    },
+    {
+      "name": "PL50A",
+      "pins": [
+        "U1.J4"
+      ]
+    },
+    {
+      "name": "PL50B",
+      "pins": [
+        "U1.J5"
+      ]
+    },
+    {
+      "name": "PL50C",
+      "pins": [
+        "U1.J3"
+      ]
+    },
+    {
+      "name": "PL50D",
+      "pins": [
+        "U1.K3"
+      ]
+    },
+    {
+      "name": "PL53A",
+      "pins": [
+        "U1.K2"
+      ]
+    },
+    {
+      "name": "PL53B",
+      "pins": [
+        "U1.J1"
+      ]
+    },
+    {
+      "name": "PL53C",
+      "pins": [
+        "U1.H1"
+      ]
+    },
+    {
+      "name": "PL53D",
+      "pins": [
+        "U1.K1"
+      ]
+    },
+    {
+      "name": "PL56A",
+      "pins": [
+        "U1.K4"
+      ]
+    },
+    {
+      "name": "PL56B",
+      "pins": [
+        "U1.K5"
+      ]
+    },
+    {
+      "name": "PL56C",
+      "pins": [
+        "U1.L4"
+      ]
+    },
+    {
+      "name": "PL56D",
+      "pins": [
+        "U1.L5"
+      ]
+    },
+    {
+      "name": "PL77A",
+      "pins": [
+        "U1.M5"
+      ]
+    },
+    {
+      "name": "PL83A",
+      "pins": [
+        "U1.M4"
+      ]
+    },
+    {
+      "name": "PL83B",
+      "pins": [
+        "U1.N5"
+      ]
+    },
+    {
+      "name": "PL83C",
+      "pins": [
+        "U1.N4"
+      ]
+    },
+    {
+      "name": "PL83D",
+      "pins": [
+        "U1.P5"
+      ]
+    },
+    {
+      "name": "PL86A",
+      "pins": [
+        "U1.N3"
+      ]
+    },
+    {
+      "name": "PL86B",
+      "pins": [
+        "U1.M3"
+      ]
+    },
+    {
+      "name": "PL86C",
+      "pins": [
+        "U1.L3"
+      ]
+    },
+    {
+      "name": "PL86D",
+      "pins": [
+        "U1.L2"
+      ]
+    },
+    {
+      "name": "PL89A",
+      "pins": [
+        "U1.N2"
+      ]
+    },
+    {
+      "name": "PL89B",
+      "pins": [
+        "U1.M1"
+      ]
+    },
+    {
+      "name": "PL89C",
+      "pins": [
+        "U1.L1"
+      ]
+    },
+    {
+      "name": "PL89D",
+      "pins": [
+        "U1.N1"
+      ]
+    },
+    {
+      "name": "PL92A",
+      "pins": [
+        "U1.P1"
+      ]
+    },
+    {
+      "name": "PL92B",
+      "pins": [
+        "U1.P2"
+      ]
+    },
+    {
+      "name": "PL92C",
+      "pins": [
+        "U1.P3"
+      ]
+    },
+    {
+      "name": "PL92D",
+      "pins": [
+        "U1.P4"
+      ]
+    },
+    {
+      "name": "PR11A",
+      "pins": [
+        "U1.C18"
+      ]
+    },
+    {
+      "name": "PR11B",
+      "pins": [
+        "U1.D17"
+      ]
+    },
+    {
+      "name": "PR11C",
+      "pins": [
+        "U1.E16"
+      ]
+    },
+    {
+      "name": "PR11D",
+      "pins": [
+        "U1.F16"
+      ]
+    },
+    {
+      "name": "PR14A",
+      "pins": [
+        "U1.D18"
+      ]
+    },
+    {
+      "name": "PR14B",
+      "pins": [
+        "U1.E17"
+      ]
+    },
+    {
+      "name": "PR14C",
+      "pins": [
+        "U1.E18"
+      ]
+    },
+    {
+      "name": "PR14D",
+      "pins": [
+        "U1.F18"
+      ]
+    },
+    {
+      "name": "PR17A",
+      "pins": [
+        "U1.F17"
+      ]
+    },
+    {
+      "name": "PR17B",
+      "pins": [
+        "U1.G18"
+      ]
+    },
+    {
+      "name": "PR17C",
+      "pins": [
+        "U1.G16"
+      ]
+    },
+    {
+      "name": "PR17D",
+      "pins": [
+        "U1.H16"
+      ]
+    },
+    {
+      "name": "PR20A",
+      "pins": [
+        "U1.H18"
+      ]
+    },
+    {
+      "name": "PR20B",
+      "pins": [
+        "U1.H17"
+      ]
+    },
+    {
+      "name": "PR20C",
+      "pins": [
+        "U1.J17"
+      ]
+    },
+    {
+      "name": "PR20D",
+      "pins": [
+        "U1.J16"
+      ]
+    },
+    {
+      "name": "PR29A",
+      "pins": [
+        "U1.K16"
+      ]
+    },
+    {
+      "name": "PR29B",
+      "pins": [
+        "U1.K17"
+      ]
+    },
+    {
+      "name": "PR35A",
+      "pins": [
+        "U1.C20"
+      ]
+    },
+    {
+      "name": "PR35B",
+      "pins": [
+        "U1.D19"
+      ]
+    },
+    {
+      "name": "PR35C",
+      "pins": [
+        "U1.D20"
+      ]
+    },
+    {
+      "name": "PR35D",
+      "pins": [
+        "U1.E19"
+      ]
+    },
+    {
+      "name": "PR38A",
+      "pins": [
+        "U1.E20"
+      ]
+    },
+    {
+      "name": "PR38B",
+      "pins": [
+        "U1.F19"
+      ]
+    },
+    {
+      "name": "PR38C",
+      "pins": [
+        "U1.F20"
+      ]
+    },
+    {
+      "name": "PR38D",
+      "pins": [
+        "U1.G20"
+      ]
+    },
+    {
+      "name": "PR41A",
+      "pins": [
+        "U1.G19"
+      ]
+    },
+    {
+      "name": "PR41B",
+      "pins": [
+        "U1.H20"
+      ]
+    },
+    {
+      "name": "PR41C",
+      "pins": [
+        "U1.J18"
+      ]
+    },
+    {
+      "name": "PR41D",
+      "pins": [
+        "U1.K18"
+      ]
+    },
+    {
+      "name": "PR44A",
+      "pins": [
+        "U1.J19"
+      ]
+    },
+    {
+      "name": "PR44B",
+      "pins": [
+        "U1.K19"
+      ]
+    },
+    {
+      "name": "PR44C",
+      "pins": [
+        "U1.J20"
+      ]
+    },
+    {
+      "name": "PR44D",
+      "pins": [
+        "U1.K20"
+      ]
+    },
+    {
+      "name": "PR47A",
+      "pins": [
+        "U1.L20"
+      ]
+    },
+    {
+      "name": "PR47B",
+      "pins": [
+        "U1.M20"
+      ]
+    },
+    {
+      "name": "PR47C",
+      "pins": [
+        "U1.L19"
+      ]
+    },
+    {
+      "name": "PR47D",
+      "pins": [
+        "U1.M19"
+      ]
+    },
+    {
+      "name": "PR50A",
+      "pins": [
+        "U1.L16"
+      ]
+    },
+    {
+      "name": "PR50B",
+      "pins": [
+        "U1.L17"
+      ]
+    },
+    {
+      "name": "PR50C",
+      "pins": [
+        "U1.L18"
+      ]
+    },
+    {
+      "name": "PR50D",
+      "pins": [
+        "U1.M18"
+      ]
+    },
+    {
+      "name": "PR53A",
+      "pins": [
+        "U1.N16"
+      ]
+    },
+    {
+      "name": "PR53B",
+      "pins": [
+        "U1.M17"
+      ]
+    },
+    {
+      "name": "PR53C",
+      "pins": [
+        "U1.N18"
+      ]
+    },
+    {
+      "name": "PR53D",
+      "pins": [
+        "U1.P17"
+      ]
+    },
+    {
+      "name": "PR56A",
+      "pins": [
+        "U1.N17"
+      ]
+    },
+    {
+      "name": "PR56B",
+      "pins": [
+        "U1.P16"
+      ]
+    },
+    {
+      "name": "PR56C",
+      "pins": [
+        "U1.R16"
+      ]
+    },
+    {
+      "name": "PR56D",
+      "pins": [
+        "U1.R17"
+      ]
+    },
+    {
+      "name": "PR77A",
+      "pins": [
+        "U1.T16"
+      ]
+    },
+    {
+      "name": "PR83A",
+      "pins": [
+        "U1.N19"
+      ]
+    },
+    {
+      "name": "PR83B",
+      "pins": [
+        "U1.N20"
+      ]
+    },
+    {
+      "name": "PR83C",
+      "pins": [
+        "U1.P19"
+      ]
+    },
+    {
+      "name": "PR83D",
+      "pins": [
+        "U1.P18"
+      ]
+    },
+    {
+      "name": "PR86A",
+      "pins": [
+        "U1.P20"
+      ]
+    },
+    {
+      "name": "PR86B",
+      "pins": [
+        "U1.R20"
+      ]
+    },
+    {
+      "name": "PR86C",
+      "pins": [
+        "U1.T20"
+      ]
+    },
+    {
+      "name": "PR86D",
+      "pins": [
+        "U1.U20"
+      ]
+    },
+    {
+      "name": "PR89A",
+      "pins": [
+        "U1.T19"
+      ]
+    },
+    {
+      "name": "PR89B",
+      "pins": [
+        "U1.R18"
+      ]
+    },
+    {
+      "name": "PR89C",
+      "pins": [
+        "U1.U19"
+      ]
+    },
+    {
+      "name": "PR89D",
+      "pins": [
+        "U1.T18"
+      ]
+    },
+    {
+      "name": "PR92A",
+      "pins": [
+        "U1.U18"
+      ]
+    },
+    {
+      "name": "PR92B",
+      "pins": [
+        "U1.U17"
+      ]
+    },
+    {
+      "name": "PR92C",
+      "pins": [
+        "U1.U16"
+      ]
+    },
+    {
+      "name": "PR92D",
+      "pins": [
+        "U1.T17"
+      ]
+    },
+    {
+      "name": "PROGRAMN",
+      "pins": [
+        "R5.2",
+        "U1.W3"
+      ]
+    },
+    {
+      "name": "PT4A",
+      "pins": [
+        "U1.A6"
+      ]
+    },
+    {
+      "name": "PT4B",
+      "pins": [
+        "U1.B6"
+      ]
+    },
+    {
+      "name": "PT6A",
+      "pins": [
+        "U1.E6"
+      ]
+    },
+    {
+      "name": "PT6B",
+      "pins": [
+        "U1.D6"
+      ]
+    },
+    {
+      "name": "PT9A",
+      "pins": [
+        "U1.E7"
+      ]
+    },
+    {
+      "name": "PT9B",
+      "pins": [
+        "U1.D7"
+      ]
+    },
+    {
+      "name": "PT11A",
+      "pins": [
+        "U1.C6"
+      ]
+    },
+    {
+      "name": "PT11B",
+      "pins": [
+        "U1.C7"
+      ]
+    },
+    {
+      "name": "PT13A",
+      "pins": [
+        "U1.E8"
+      ]
+    },
+    {
+      "name": "PT13B",
+      "pins": [
+        "U1.D8"
+      ]
+    },
+    {
+      "name": "PT15A",
+      "pins": [
+        "U1.C8"
+      ]
+    },
+    {
+      "name": "PT15B",
+      "pins": [
+        "U1.B8"
+      ]
+    },
+    {
+      "name": "PT18A",
+      "pins": [
+        "U1.A7"
+      ]
+    },
+    {
+      "name": "PT18B",
+      "pins": [
+        "U1.A8"
+      ]
+    },
+    {
+      "name": "PT20A",
+      "pins": [
+        "U1.D9"
+      ]
+    },
+    {
+      "name": "PT20B",
+      "pins": [
+        "U1.E9"
+      ]
+    },
+    {
+      "name": "PT54A",
+      "pins": [
+        "U1.C9"
+      ]
+    },
+    {
+      "name": "PT56A",
+      "pins": [
+        "U1.D10"
+      ]
+    },
+    {
+      "name": "PT56B",
+      "pins": [
+        "U1.E10"
+      ]
+    },
+    {
+      "name": "PT58A",
+      "pins": [
+        "U1.B9"
+      ]
+    },
+    {
+      "name": "PT58B",
+      "pins": [
+        "U1.C10"
+      ]
+    },
+    {
+      "name": "PT60A",
+      "pins": [
+        "U1.A9"
+      ]
+    },
+    {
+      "name": "PT60B",
+      "pins": [
+        "U1.B10"
+      ]
+    },
+    {
+      "name": "PT63A",
+      "pins": [
+        "U1.A10"
+      ]
+    },
+    {
+      "name": "PT63B",
+      "pins": [
+        "U1.A11"
+      ]
+    },
+    {
+      "name": "PT65A",
+      "pins": [
+        "U1.B11"
+      ]
+    },
+    {
+      "name": "PT65B",
+      "pins": [
+        "U1.C11"
+      ]
+    },
+    {
+      "name": "PT69A",
+      "pins": [
+        "U1.D11"
+      ]
+    },
+    {
+      "name": "PT69B",
+      "pins": [
+        "U1.E11"
+      ]
+    },
+    {
+      "name": "PT71A",
+      "pins": [
+        "U1.B12"
+      ]
+    },
+    {
+      "name": "PT71B",
+      "pins": [
+        "U1.C12"
+      ]
+    },
+    {
+      "name": "PT74A",
+      "pins": [
+        "U1.D12"
+      ]
+    },
+    {
+      "name": "PT74B",
+      "pins": [
+        "U1.E12"
+      ]
+    },
+    {
+      "name": "PT76A",
+      "pins": [
+        "U1.A12"
+      ]
+    },
+    {
+      "name": "PT76B",
+      "pins": [
+        "U1.A13"
+      ]
+    },
+    {
+      "name": "PT78A",
+      "pins": [
+        "U1.B13"
+      ]
+    },
+    {
+      "name": "PT78B",
+      "pins": [
+        "U1.C13"
+      ]
+    },
+    {
+      "name": "PT80A",
+      "pins": [
+        "U1.D13"
+      ]
+    },
+    {
+      "name": "PT80B",
+      "pins": [
+        "U1.E13"
+      ]
+    },
+    {
+      "name": "PT83A",
+      "pins": [
+        "U1.A14"
+      ]
+    },
+    {
+      "name": "PT83B",
+      "pins": [
+        "U1.C14"
+      ]
+    },
+    {
+      "name": "PT85A",
+      "pins": [
+        "U1.D14"
+      ]
+    },
+    {
+      "name": "PT85B",
+      "pins": [
+        "U1.E14"
+      ]
+    },
+    {
+      "name": "PT103A",
+      "pins": [
+        "U1.A15"
+      ]
+    },
+    {
+      "name": "PT105A",
+      "pins": [
+        "U1.B15"
+      ]
+    },
+    {
+      "name": "PT105B",
+      "pins": [
+        "U1.C15"
+      ]
+    },
+    {
+      "name": "PT107A",
+      "pins": [
+        "U1.D15"
+      ]
+    },
+    {
+      "name": "PT107B",
+      "pins": [
+        "U1.E15"
+      ]
+    },
+    {
+      "name": "PT110A",
+      "pins": [
+        "U1.A16"
+      ]
+    },
+    {
+      "name": "PT110B",
+      "pins": [
+        "U1.B16"
+      ]
+    },
+    {
+      "name": "PT112A",
+      "pins": [
+        "U1.C16"
+      ]
+    },
+    {
+      "name": "PT112B",
+      "pins": [
+        "U1.D16"
+      ]
+    },
+    {
+      "name": "PT114A",
+      "pins": [
+        "U1.B17"
+      ]
+    },
+    {
+      "name": "PT114B",
+      "pins": [
+        "U1.C17"
+      ]
+    },
+    {
+      "name": "PT116A",
+      "pins": [
+        "U1.A17"
+      ]
+    },
+    {
+      "name": "PT116B",
+      "pins": [
+        "U1.B18"
+      ]
+    },
+    {
+      "name": "PT119A",
+      "pins": [
+        "U1.A18"
+      ]
+    },
+    {
+      "name": "PT119B",
+      "pins": [
+        "U1.B19"
+      ]
+    },
+    {
+      "name": "PT121A",
+      "pins": [
+        "U1.A19"
+      ]
+    },
+    {
+      "name": "PT121B",
+      "pins": [
+        "U1.B20"
+      ]
+    },
+    {
+      "name": "TCK",
+      "pins": [
+        "R4.1",
+        "U1.T5"
+      ]
+    },
+    {
+      "name": "TDI",
+      "pins": [
+        "R1.2",
+        "U1.R5"
+      ]
+    },
+    {
+      "name": "TDO",
+      "pins": [
+        "R3.2",
+        "U1.V4"
+      ]
+    },
+    {
+      "name": "TMS",
+      "pins": [
+        "R2.2",
+        "U1.U5"
+      ]
+    },
+    {
+      "name": "VCCAUX",
+      "pins": [
+        "C24.1",
+        "C25.1",
+        "C26.1",
+        "C27.1",
+        "C28.1",
+        "FB1.2",
+        "U1.F6",
+        "U1.F15",
+        "U1.P6",
+        "U1.P15"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "ref": "U1",
+      "symbol": "FPGA_Lattice:LFE5U-85F-6BG381x",
+      "value": "LFE5U-85F-6BG381C",
+      "footprint": "Package_BGA:Lattice_caBGA-381_17x17mm_Layout20x20_P0.8mm",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 98,
+        "where": "Pin Information Summary, LFE5U-85, 381 caBGA: 20 VCC, 4 VCCAUX, 113 GND, 0 NC, 10 Reserved; RESERVED not connected, p. 93"
+      },
+      "note": "Unit A, power: the 20 VCC balls on +1V1 (core, 1.1 V), the 4 VCCAUX balls on VCCAUX (2.5 V, through FB1 from +2V5), the 113 GND balls on GND. The LFE5U has no SerDes, so this package has no VCCA, VCCAUXA, VCCHRX or VCCHTX balls; the 10 RESERVED balls are left open (no-connect markers). Ball assignment is KiCad's symbol, which matches Lattice's ECP5U-85 pinout for the CABGA381 column."
+    },
+    {
+      "ref": "U1",
+      "symbol": "FPGA_Lattice:LFE5U-85F-6BG381x",
+      "value": "LFE5U-85F-6BG381C",
+      "footprint": "Package_BGA:Lattice_caBGA-381_17x17mm_Layout20x20_P0.8mm",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 98,
+        "where": "Pin Information Summary, LFE5U-85, 381 caBGA: 27 I/O and 2 VCCIO balls in bank 0"
+      },
+      "note": "Unit B, bank 0: VCCIO0 (F9, F10) on +3V3 and 27 I/O balls, each with a net label named after its pin, so the PCB fan-out escapes every one."
+    },
+    {
+      "ref": "U1",
+      "symbol": "FPGA_Lattice:LFE5U-85F-6BG381x",
+      "value": "LFE5U-85F-6BG381C",
+      "footprint": "Package_BGA:Lattice_caBGA-381_17x17mm_Layout20x20_P0.8mm",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 98,
+        "where": "Pin Information Summary, LFE5U-85, 381 caBGA: 33 I/O and 2 VCCIO balls in bank 1"
+      },
+      "note": "Unit C, bank 1: VCCIO1 (F11, F12) on +3V3 and 33 I/O balls, each with a net label named after its pin, so the PCB fan-out escapes every one."
+    },
+    {
+      "ref": "U1",
+      "symbol": "FPGA_Lattice:LFE5U-85F-6BG381x",
+      "value": "LFE5U-85F-6BG381C",
+      "footprint": "Package_BGA:Lattice_caBGA-381_17x17mm_Layout20x20_P0.8mm",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 98,
+        "where": "Pin Information Summary, LFE5U-85, 381 caBGA: 34 I/O and 3 VCCIO balls in bank 2"
+      },
+      "note": "Unit D, bank 2: VCCIO2 (H14, H15, J15) on +3V3 and 34 I/O balls, each with a net label named after its pin, so the PCB fan-out escapes every one."
+    },
+    {
+      "ref": "U1",
+      "symbol": "FPGA_Lattice:LFE5U-85F-6BG381x",
+      "value": "LFE5U-85F-6BG381C",
+      "footprint": "Package_BGA:Lattice_caBGA-381_17x17mm_Layout20x20_P0.8mm",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 98,
+        "where": "Pin Information Summary, LFE5U-85, 381 caBGA: 33 I/O and 3 VCCIO balls in bank 3"
+      },
+      "note": "Unit E, bank 3: VCCIO3 (L14, L15, M15) on +3V3 and 33 I/O balls, each with a net label named after its pin, so the PCB fan-out escapes every one."
+    },
+    {
+      "ref": "U1",
+      "symbol": "FPGA_Lattice:LFE5U-85F-6BG381x",
+      "value": "LFE5U-85F-6BG381C",
+      "footprint": "Package_BGA:Lattice_caBGA-381_17x17mm_Layout20x20_P0.8mm",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 98,
+        "where": "Pin Information Summary, LFE5U-85, 381 caBGA: 33 I/O and 3 VCCIO balls in bank 6"
+      },
+      "note": "Unit F, bank 6: VCCIO6 (L6, L7, M6) on +3V3 and 33 I/O balls, each with a net label named after its pin, so the PCB fan-out escapes every one."
+    },
+    {
+      "ref": "U1",
+      "symbol": "FPGA_Lattice:LFE5U-85F-6BG381x",
+      "value": "LFE5U-85F-6BG381C",
+      "footprint": "Package_BGA:Lattice_caBGA-381_17x17mm_Layout20x20_P0.8mm",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 98,
+        "where": "Pin Information Summary, LFE5U-85, 381 caBGA: 32 I/O and 3 VCCIO balls in bank 7"
+      },
+      "note": "Unit G, bank 7: VCCIO7 (H6, H7, J6) on +3V3 and 32 I/O balls, each with a net label named after its pin, so the PCB fan-out escapes every one."
+    },
+    {
+      "ref": "U1",
+      "symbol": "FPGA_Lattice:LFE5U-85F-6BG381x",
+      "value": "LFE5U-85F-6BG381C",
+      "footprint": "Package_BGA:Lattice_caBGA-381_17x17mm_Layout20x20_P0.8mm",
+      "basis": "datasheet",
+      "source": {
+        "doc": "pinout",
+        "where": "CABGA381 column, Dual Function: PB15A HOLDN/DI/BUSY/CSSPIN/CEN, PB11B D0/MOSI/IO0, PB11A D1/MISO/IO1, PB9B D2/IO2, PB9A D3/IO3"
+      },
+      "note": "Unit H, bank 8 (sysCONFIG bank): VCCIO8 (P9, P10) on +3V3. The master SPI balls carry the flash nets: R2 CSSPIN (MSPI_CSN), W2 D0/MOSI (MSPI_MOSI), V2 D1/MISO (MSPI_MISO), Y2 D2 (MSPI_IO2), W1 D3 (MSPI_IO3). The other 8 balls are user I/O, labelled with their pin names."
+    },
+    {
+      "ref": "U1",
+      "symbol": "FPGA_Lattice:LFE5U-85F-6BG381x",
+      "value": "LFE5U-85F-6BG381C",
+      "footprint": "Package_BGA:Lattice_caBGA-381_17x17mm_Layout20x20_P0.8mm",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 94,
+        "where": "Test and Programming and Configuration Pads (dedicated pins); RESERVED, p. 93"
+      },
+      "note": "Unit I, the dedicated configuration and JTAG pins, each on its own net for the pull resistors below. The two RESERVED balls in this unit (W10, W11) are left open."
+    },
+    {
+      "ref": "C1",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball H8 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C2",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball H9 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C3",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball H10 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C4",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball H11 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C5",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball H12 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C6",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball H13 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C7",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball J8 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C8",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball J13 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C9",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball K8 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C10",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball K13 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C11",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball L8 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C12",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball L13 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C13",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball M8 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C14",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball M13 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C15",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball N8 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C16",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball N9 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C17",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball N10 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C18",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball N11 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C19",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball N12 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C20",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball N13 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C21",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Core bulk, one of three (TN: 3 x 10 uF on VCC). 0603, not 0402: TN Table 3.2 (p. 12) gives 0603 as the preferred size for 10 uF (0805 next best); a 10 uF 0402 also keeps much less of its value under DC bias."
+    },
+    {
+      "ref": "C22",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Core bulk, one of three (TN: 3 x 10 uF on VCC). 0603, not 0402: TN Table 3.2 (p. 12) gives 0603 as the preferred size for 10 uF (0805 next best); a 10 uF 0402 also keeps much less of its value under DC bias."
+    },
+    {
+      "ref": "C23",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Core bulk, one of three (TN: 3 x 10 uF on VCC). 0603, not 0402: TN Table 3.2 (p. 12) gives 0603 as the preferred size for 10 uF (0805 next best); a 10 uF 0402 also keeps much less of its value under DC bias."
+    },
+    {
+      "ref": "FB1",
+      "symbol": "Device:FerriteBead",
+      "value": "120R@100MHz",
+      "footprint": "Inductor_SMD:L_0603_1608Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1: VCCAUX 120 Ohm FB + 10 uF + 100 nF per pin; bead notes Sec. 3.2, p. 11"
+      },
+      "note": "120 Ohm at 100 MHz (TN: 120 to 240 Ohm suit most designs). Pick one with DC resistance 0.025 to 0.10 Ohm (TN p. 11); 0603 rather than 0402 because a smaller bead of the same impedance has a higher resistance (TN p. 11). VCCAUX draws 26 mA typical static on the -85F (DS p. 54)."
+    },
+    {
+      "ref": "C24",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball F6 (VCCAUX), after the bead. TN: 100 nF per VCCAUX pin."
+    },
+    {
+      "ref": "C25",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball F15 (VCCAUX), after the bead. TN: 100 nF per VCCAUX pin."
+    },
+    {
+      "ref": "C26",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball P6 (VCCAUX), after the bead. TN: 100 nF per VCCAUX pin."
+    },
+    {
+      "ref": "C27",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball P15 (VCCAUX), after the bead. TN: 100 nF per VCCAUX pin."
+    },
+    {
+      "ref": "C28",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "VCCAUX bulk, after the bead. 0603, not 0402: TN Table 3.2 (p. 12) gives 0603 as the preferred size for 10 uF (0805 next best); a 10 uF 0402 also keeps much less of its value under DC bias."
+    },
+    {
+      "ref": "C29",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball F9 (VCCIO0). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C30",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball F10 (VCCIO0). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C31",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Bank 0 bulk (TN: 10 uF per VCCIO bank). 0603, not 0402: TN Table 3.2 (p. 12) gives 0603 as the preferred size for 10 uF (0805 next best); a 10 uF 0402 also keeps much less of its value under DC bias."
+    },
+    {
+      "ref": "C32",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball F11 (VCCIO1). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C33",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball F12 (VCCIO1). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C34",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Bank 1 bulk (TN: 10 uF per VCCIO bank). 0603, not 0402: TN Table 3.2 (p. 12) gives 0603 as the preferred size for 10 uF (0805 next best); a 10 uF 0402 also keeps much less of its value under DC bias."
+    },
+    {
+      "ref": "C35",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball H14 (VCCIO2). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C36",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball H15 (VCCIO2). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C37",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball J15 (VCCIO2). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C38",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Bank 2 bulk (TN: 10 uF per VCCIO bank). 0603, not 0402: TN Table 3.2 (p. 12) gives 0603 as the preferred size for 10 uF (0805 next best); a 10 uF 0402 also keeps much less of its value under DC bias."
+    },
+    {
+      "ref": "C39",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball L14 (VCCIO3). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C40",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball L15 (VCCIO3). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C41",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball M15 (VCCIO3). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C42",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Bank 3 bulk (TN: 10 uF per VCCIO bank). 0603, not 0402: TN Table 3.2 (p. 12) gives 0603 as the preferred size for 10 uF (0805 next best); a 10 uF 0402 also keeps much less of its value under DC bias."
+    },
+    {
+      "ref": "C43",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball L6 (VCCIO6). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C44",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball L7 (VCCIO6). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C45",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball M6 (VCCIO6). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C46",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Bank 6 bulk (TN: 10 uF per VCCIO bank). 0603, not 0402: TN Table 3.2 (p. 12) gives 0603 as the preferred size for 10 uF (0805 next best); a 10 uF 0402 also keeps much less of its value under DC bias."
+    },
+    {
+      "ref": "C47",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball H6 (VCCIO7). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C48",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball H7 (VCCIO7). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C49",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball J6 (VCCIO7). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C50",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Bank 7 bulk (TN: 10 uF per VCCIO bank). 0603, not 0402: TN Table 3.2 (p. 12) gives 0603 as the preferred size for 10 uF (0805 next best); a 10 uF 0402 also keeps much less of its value under DC bias."
+    },
+    {
+      "ref": "C51",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball P9 (VCCIO8). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C52",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball P10 (VCCIO8). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C53",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Bank 8 bulk (TN: 10 uF per VCCIO bank). 0603, not 0402: TN Table 3.2 (p. 12) gives 0603 as the preferred size for 10 uF (0805 next best); a 10 uF 0402 also keeps much less of its value under DC bias."
+    },
+    {
+      "ref": "R1",
+      "symbol": "Device:R",
+      "value": "4.7k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.1, JTAG Pin Recommendations; Figure 6.1, p. 16"
+      },
+      "note": "TDI pull-up to VCCIO8 (+3V3)."
+    },
+    {
+      "ref": "R2",
+      "symbol": "Device:R",
+      "value": "4.7k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.1, JTAG Pin Recommendations; Figure 6.1, p. 16"
+      },
+      "note": "TMS pull-up to VCCIO8 (+3V3)."
+    },
+    {
+      "ref": "R3",
+      "symbol": "Device:R",
+      "value": "4.7k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.1, JTAG Pin Recommendations; Figure 6.1, p. 16"
+      },
+      "note": "TDO pull-up to VCCIO8 (+3V3)."
+    },
+    {
+      "ref": "R5",
+      "symbol": "Device:R",
+      "value": "4.7k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.2, Pull-up/Pull-down Recommendations for Configuration Pins; Figure 6.1, p. 16"
+      },
+      "note": "PROGRAMN pull-up to VCCIO8. Pulling PROGRAMN low starts a new configuration."
+    },
+    {
+      "ref": "R6",
+      "symbol": "Device:R",
+      "value": "4.7k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.2, Pull-up/Pull-down Recommendations for Configuration Pins; Figure 6.1, p. 16"
+      },
+      "note": "INITN pull-up to VCCIO8 (open drain)."
+    },
+    {
+      "ref": "R7",
+      "symbol": "Device:R",
+      "value": "4.7k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 16,
+        "where": "Figure 6.1: 4.7 kOhm pull-up on DONE; also Figure 6.2, p. 17"
+      },
+      "note": "DONE pull-up to VCCIO8 (open drain). Table 6.2 does not list DONE; Figures 6.1 to 6.3 draw 4.7 kOhm."
+    },
+    {
+      "ref": "R9",
+      "symbol": "Device:R",
+      "value": "4.7k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.2: CFG[2:0] 1 to 10 kOhm pull-up to VCCIO8, 0 = GND; Table 6.3: MSPI = 010"
+      },
+      "note": "CFG_1 high: with CFG_2 and CFG_0 low this selects master SPI (010)."
+    },
+    {
+      "ref": "R11",
+      "symbol": "Device:R",
+      "value": "1k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.2: MCLK/CCLK 510 Ohm to 1 kOhm pull-up to VCCIO8; Figure 6.2 (p. 17) draws 1 kOhm"
+      },
+      "note": "CCLK (MCLK in master SPI) pull-up."
+    },
+    {
+      "ref": "R13",
+      "symbol": "Device:R",
+      "value": "4.7k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.2: CSSPIN 4.7 to 10 kOhm pull-up to VCCIO8, note 2"
+      },
+      "note": "CSSPIN pull-up. The TN puts this strong pull-up close to the SPI flash; move it there on the board."
+    },
+    {
+      "ref": "R4",
+      "symbol": "Device:R",
+      "value": "4.7k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.1, JTAG Pin Recommendations; Figure 6.1, p. 16"
+      },
+      "note": "TCK pull-down to GND."
+    },
+    {
+      "ref": "R8",
+      "symbol": "Device:R",
+      "value": "0",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.2: CFG[2:0] 0 = GND; Table 6.3: MSPI = 010; Figure 6.1 (p. 16) draws 0 kOhm to GND"
+      },
+      "note": "CFG_0 to GND (0 Ohm link, as TN Figure 6.1 draws it). For another mode see TN Table 6.3."
+    },
+    {
+      "ref": "R10",
+      "symbol": "Device:R",
+      "value": "0",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.2: CFG[2:0] 0 = GND; Table 6.3: MSPI = 010; Figure 6.1 (p. 16) draws 0 kOhm to GND"
+      },
+      "note": "CFG_2 to GND (0 Ohm link, as TN Figure 6.1 draws it)."
+    },
+    {
+      "ref": "R12",
+      "symbol": "Device:R",
+      "value": "33",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.2: series resistor near the TX side, note 1: 22 to 80 Ohm"
+      },
+      "note": "Series resistor in the configuration clock, near the FPGA (the driver in master SPI). The TN gives 22 to 80 Ohm depending on the board; 33 Ohm is a starting value within that range. The flash's clock goes on MSPI_SCK."
+    }
+  ],
+  "checklist": [
+    {
+      "severity": "required",
+      "text": "Core supply VCC (20 balls, +1V1): 1.1 V, held within 1.045 to 1.155 V. This block is for the LFE5U and LFE5UM; the ECP5-5G (LFE5UM5G) needs 1.2 V instead.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 51,
+        "where": "Table 3.2, Recommended Operating Conditions; TN checklist item 1.1, p. 29"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "VCCAUX (4 balls): 2.5 V, within 2.375 to 2.625 V, and ramping no faster than 30 mV/us between 0 and 3 V at power-up.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 51,
+        "where": "Table 3.2 and note 4"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "VCCIO: 1.14 to 3.465 V per bank. Every bank runs at 3.3 V here. VCCIO8 sets the level of the configuration and JTAG pins, so the SPI flash must run at the VCCIO8 voltage (3.3 V here). Connect the VCCIO balls of an unused bank to a rail too, never leave them open.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 19,
+        "where": "Sec. 7, flash voltage matches VCCIO8; unused VCCIO, Sec. 3.6, p. 12; limits DS Table 3.2, p. 51"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "Supplies of the same voltage (other than SerDes supplies) should be connected together, which is why every VCCIO bank shares +3V3 here.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 51,
+        "where": "Table 3.2, note 2"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Decoupling as TN Table 3.1 gives it, followed per ball: VCC 3 x 10 uF + 100 nF per ball (20); VCCAUX 120 Ohm ferrite bead + 10 uF + 100 nF per ball (4); each VCCIO bank 10 uF + 100 nF per ball (18 balls, 7 banks). The documents give no per-group rule, so this block has 42 x 100 nF and 11 x 10 uF. A bank that is not used may have 1 uF instead of its 10 uF; a bank with many outputs or heavy loads, 22 uF (or a second 10 uF).",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1; Figure 3.1, p. 11; layout item 2, p. 28"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "Place every 100 nF as close to its ball as possible: on the back, under the BGA, between the fan-out vias. Feed every supply from a plane (VCC core on a plane of its own).",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 28,
+        "where": "Sec. 15, items 1 and 2; checklist item 1.1.1, p. 29"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "Capacitors: X5R or X7R (tolerance 20% or better over temperature), voltage rating at least 80% above the rail (6.3 V for 3.3 V). Sizes: 100 nF in 0201 or 0402, 10 uF in 0603 or 0805. This block uses 0402 and 0603.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 12,
+        "where": "Sec. 3.5, Table 3.2"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "Ferrite bead on VCCAUX: 120 to 240 Ohm at 100 MHz, DC resistance 0.025 to 0.10 Ohm, so that its resistance times the VCCAUX current stays below 1% of 2.5 V.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 11,
+        "where": "Sec. 3.2, Ferrite Bead Selection Notes"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "Regulators accurate to 3%, leaving 2% of the 5% operating tolerance for noise and layout; the 1.1 V rail is the most sensitive.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 9,
+        "where": "Sec. 2.2; 5% tolerance, Sec. 2.1, p. 8"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Power-up: bring VCCIO up before or together with VCC and VCCAUX. With master SPI boot, VCCIO8 must be above the flash's VIH before VCC or VCCAUX reaches its power-on-reset level; if VCCIO8 has to come up last, hold PROGRAMN or INITN low until it is.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 52,
+        "where": "Sec. 3.5, Power up Sequence; TN Sec. 4, p. 13"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Supply ramps monotonic, 0.01 to 10 V/ms. Power-on reset releases once VCC, VCCAUX and VCCIO8 all pass their trip points (about 0.9 V, 2.0 V and 0.95 V).",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 52,
+        "where": "Tables 3.3 and 3.4; TN p. 8"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "Static supply current, typical, LFE5U-85F: VCC 212 mA, VCCAUX 26 mA, 0.5 mA per VCCIO bank. Size the regulators from the Power Calculator in Lattice Diamond for the design's in-rush, configuration and operating current.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 54,
+        "where": "Table 3.8; TN Sec. 5, p. 14"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "The LFE5U has no SerDes: its caBGA-381 pinout has no VCCA, VCCAUXA, VCCHRX or VCCHTX balls (KiCad's symbol and Lattice's pinout make those positions GND or RESERVED). To keep the option of fitting an LFE5UM later, lay the board out for the LFE5UM pinout with SerDes supplies; on the LFE5U those power balls are grounded when no migration is planned.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 27,
+        "where": "Sec. 14, LFE5U to LFE5UM migration; DS Pin Information Summary, p. 98"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Connect every GND ball to the board's ground plane.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 11,
+        "where": "Sec. 3.3"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Leave the 10 RESERVED balls (W4, W5, W8, W9, W10, W11, W13, W14, W17, W18) unconnected.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 93,
+        "where": "Signal Descriptions: RESERVED"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "JTAG: 4.7 kOhm pull-ups to VCCIO8 on TDI, TMS and TDO (R1-R3), 4.7 kOhm pull-down on TCK (R4).",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.1; checklist items 8.1 and 8.2, p. 30"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "Bring TCK, TMS, TDI and TDO to a test header with VCCIO8 and ground, even when the FPGA boots from flash: it is the way to debug the finished board.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Sec. 6"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "PROGRAMN, INITN and DONE: 4.7 kOhm pull-ups to VCCIO8 (R5-R7). DONE is not in Table 6.2; the TN's figures draw it with 4.7 kOhm.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.2; Figure 6.1, p. 16"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Boot mode: CFG[2:0] = 010 selects master SPI (the FPGA reads its bitstream from SPI flash). CFG_1 is pulled up with 4.7 kOhm (R9); CFG_0 and CFG_2 go to GND through 0 Ohm links (R8, R10). The CFG pins are read on the rising edge of INITN. For JTAG-only use the CFG pins do not matter.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Tables 6.2 and 6.3; CFG latched on INITN, DS p. 94"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Configuration clock: in master SPI the FPGA drives MCLK on CCLK (U3). Pull it up with 510 Ohm to 1 kOhm (R11, 1 kOhm) and put a 22 to 80 Ohm series resistor at the driving end (R12, 33 Ohm; tune it to the board). The flash takes its clock from MSPI_SCK.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.2 and note 1"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "CSSPIN (R2, net MSPI_CSN): 4.7 to 10 kOhm pull-up to VCCIO8 (R13), placed close to the SPI flash.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.2 and note 2"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "Flash connections in this package: CSSPIN = R2, D0/MOSI = W2, D1/MISO = V2, D2 = Y2, D3 = W1, MCLK = CCLK (U3). Single-bit SPI uses MOSI and MISO; dual uses D[1:0]; quad D[3:0]. In x1 or x2 mode, Y2 and W1 are free I/O (they keep their MSPI_ names here).",
+      "basis": "datasheet",
+      "source": {
+        "doc": "pinout",
+        "where": "CABGA381 and Dual Function columns; modes in TN Table 6.3, p. 15"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "When the flash runs in x1 or x2 mode, pull its WP# and HOLD# (or IO2/IO3) pins high at the flash so it is not write-protected or paused. Not from the cited documents.",
+      "basis": "convention"
+    },
+    {
+      "severity": "recommended",
+      "text": "Use an SPI flash that Lattice Diamond Programmer supports (its Help lists them), at the VCCIO8 voltage.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 19,
+        "where": "Sec. 7"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "MCLK starts at 2.4 MHz; the bitstream can select up to 62 MHz once its clock setting has been read.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 50,
+        "where": "Sec. 2.18.3, Table 2.16"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "No oscillator on this block. Bring a clock in on a PCLK pin (shared I/O, two per bank), e.g. PCLKT0_0 on PT65A (ball B11). Single-ended clocks go on PCLKT pins only; a differential clock on a PCLKT/PCLKC pair. Keep the oscillator's output within its bank's VCCIO and decouple its supply (the TN draws a 600 Ohm bead, 1 uF and 0.1 uF).",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 23,
+        "where": "Sec. 10, Figure 10.1; PCLK pins in the pinout's Dual Function column; checklist items 6.3 and 6.4, p. 30"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "Dual-function balls labelled as I/O here: in master SPI, DOUT/CSON (PB15B, R3) can chain a second FPGA; GPLL inputs, PCLK and VREF1 pins are listed in the pinout's Dual Function column.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "pinout",
+        "where": "Dual Function column; DOUT in MSPI, TN Table 6.3, p. 15"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "True LVDS inputs and outputs are only on the left and right banks (2, 3, 6, 7) and outputs only on A/B pairs; the top and bottom banks can emulate LVDS outputs with external resistors.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 25,
+        "where": "Sec. 12"
+      }
+    }
+  ]
+}

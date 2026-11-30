@@ -1,0 +1,3333 @@
+{
+  "id": "ecp5-85f-cabga381-minimal",
+  "title": "Lattice ECP5 LFE5U-85F (caBGA-381) minimal breakout",
+  "description": "Lattice ECP5 LFE5U-85F in the 17 x 17 mm caBGA-381 on three rails: +1V1 core, +2V5 VCCAUX through a ferrite bead, +3V3 on every I/O bank. Decoupling per Lattice's hardware checklist, JTAG and configuration pull-ups, master SPI boot (CFG 010) with nets for the flash, and a net label on every one of the 205 I/O balls, ready for fan-out.",
+  "keywords": [
+    "ECP5",
+    "LFE5U",
+    "LFE5U-85F",
+    "LFE5U-85F-6BG381C",
+    "Lattice",
+    "FPGA",
+    "caBGA-381",
+    "BGA",
+    "master SPI",
+    "JTAG",
+    "decoupling",
+    "programmable logic",
+    "reference design"
+  ],
+  "category": "Programmable logic",
+  "status": "draft",
+  "license": "Apache-2.0",
+  "seo": {
+    "title": "Lattice ECP5 LFE5U-85F caBGA-381 FPGA schematic for KiCad",
+    "description": "KiCad schematic for an LFE5U-85F ECP5 FPGA: 1.1/2.5/3.3 V decoupling, JTAG and config pull-ups, SPI boot and all 205 I/O labelled. Values cited."
+  },
+  "sources": [
+    {
+      "id": "tn",
+      "title": "ECP5 and ECP5-5G Hardware Checklist, FPGA-TN-02038 Version 2.1 (September 2025)",
+      "url": "https://www.latticesemi.com/view_document?document_id=50482",
+      "publisher": "Lattice Semiconductor",
+      "note": "Page numbers are PDF pages, which in this document equal the printed ones. Values are quoted as facts; the circuit is drawn here, not copied."
+    },
+    {
+      "id": "ds",
+      "title": "ECP5 and ECP5-5G Family Data Sheet, FPGA-DS-02012 Version 3.4 (September 2025)",
+      "url": "https://www.latticesemi.com/view_document?document_id=50461",
+      "publisher": "Lattice Semiconductor",
+      "note": "Page numbers are PDF pages, which in this document equal the printed ones. Values are quoted as facts."
+    },
+    {
+      "id": "pinout",
+      "title": "ECP5U-85 Pinout (CSV), Revision 1.0, revised November 2, 2015",
+      "url": "https://www.latticesemi.com/view_document?document_id=50487",
+      "publisher": "Lattice Semiconductor",
+      "note": "A CSV file without pages: cited by its CABGA381 and Dual Function columns. KiCad's symbol has the same ball assignment."
+    }
+  ],
+  "power": {
+    "+1V1": "power:+1V1",
+    "+2V5": "power:+2V5",
+    "+3V3": "power:+3V3",
+    "GND": "power:GND"
+  },
+  "parts": [
+    {
+      "ref": "U1",
+      "symbol": "FPGA_Lattice:LFE5U-85F-6BG381x",
+      "value": "LFE5U-85F-6BG381C",
+      "footprint": "Package_BGA:Lattice_caBGA-381_17x17mm_Layout20x20_P0.8mm",
+      "at": [
+        370.84,
+        223.52
+      ],
+      "pins": {
+        "B7": "GND",
+        "B14": "GND",
+        "C19": "GND",
+        "D4": "GND",
+        "F6": "VCCAUX",
+        "F7": "GND",
+        "F8": "GND",
+        "F13": "GND",
+        "F14": "GND",
+        "F15": "VCCAUX",
+        "G4": "GND",
+        "G6": "GND",
+        "G7": "GND",
+        "G8": "GND",
+        "G9": "GND",
+        "G10": "GND",
+        "G11": "GND",
+        "G12": "GND",
+        "G13": "GND",
+        "G14": "GND",
+        "G15": "GND",
+        "G17": "GND",
+        "H8": "+1V1",
+        "H9": "+1V1",
+        "H10": "+1V1",
+        "H11": "+1V1",
+        "H12": "+1V1",
+        "H13": "+1V1",
+        "H19": "GND",
+        "J2": "GND",
+        "J7": "GND",
+        "J8": "+1V1",
+        "J9": "GND",
+        "J10": "GND",
+        "J11": "GND",
+        "J12": "GND",
+        "J13": "+1V1",
+        "J14": "GND",
+        "K6": "GND",
+        "K7": "GND",
+        "K8": "+1V1",
+        "K9": "GND",
+        "K10": "GND",
+        "K11": "GND",
+        "K12": "GND",
+        "K13": "+1V1",
+        "K14": "GND",
+        "K15": "GND",
+        "L8": "+1V1",
+        "L9": "GND",
+        "L10": "GND",
+        "L11": "GND",
+        "L12": "GND",
+        "L13": "+1V1",
+        "M2": "GND",
+        "M7": "GND",
+        "M8": "+1V1",
+        "M9": "GND",
+        "M10": "GND",
+        "M11": "GND",
+        "M12": "GND",
+        "M13": "+1V1",
+        "M14": "GND",
+        "M16": "GND",
+        "N6": "GND",
+        "N7": "GND",
+        "N8": "+1V1",
+        "N9": "+1V1",
+        "N10": "+1V1",
+        "N11": "+1V1",
+        "N12": "+1V1",
+        "N13": "+1V1",
+        "N14": "GND",
+        "N15": "GND",
+        "P6": "VCCAUX",
+        "P7": "GND",
+        "P8": "GND",
+        "P11": "GND",
+        "P12": "GND",
+        "P13": "GND",
+        "P14": "GND",
+        "P15": "VCCAUX",
+        "R19": "GND",
+        "T6": "GND",
+        "T7": "GND",
+        "T8": "GND",
+        "T9": "GND",
+        "T10": "GND",
+        "T11": "GND",
+        "T12": "GND",
+        "T13": "GND",
+        "T14": "GND",
+        "T15": "GND",
+        "U6": "GND",
+        "U7": "GND",
+        "U8": "GND",
+        "U9": "GND",
+        "U10": "GND",
+        "U11": "GND",
+        "U12": "GND",
+        "U13": "GND",
+        "U14": "GND",
+        "U15": "GND",
+        "V5": "GND",
+        "V6": "GND",
+        "V7": "GND",
+        "V8": "GND",
+        "V9": "GND",
+        "V10": "GND",
+        "V11": "GND",
+        "V12": "GND",
+        "V13": "GND",
+        "V14": "GND",
+        "V15": "GND",
+        "V16": "GND",
+        "V17": "GND",
+        "V18": "GND",
+        "V19": "GND",
+        "V20": "GND",
+        "W6": "GND",
+        "W7": "GND",
+        "W12": "GND",
+        "W15": "GND",
+        "W16": "GND",
+        "W19": "GND",
+        "W20": "GND",
+        "Y5": "GND",
+        "Y6": "GND",
+        "Y7": "GND",
+        "Y8": "GND",
+        "Y11": "GND",
+        "Y12": "GND",
+        "Y14": "GND",
+        "Y15": "GND",
+        "Y16": "GND",
+        "Y17": "GND",
+        "Y19": "GND"
+      },
+      "otherPins": "no_connect",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 98,
+        "where": "Pin Information Summary, LFE5U-85, 381 caBGA: 20 VCC, 4 VCCAUX, 113 GND, 0 NC, 10 Reserved; RESERVED not connected, p. 93"
+      },
+      "note": "Unit A, power: the 20 VCC balls on +1V1 (core, 1.1 V), the 4 VCCAUX balls on VCCAUX (2.5 V, through FB1 from +2V5), the 113 GND balls on GND. The LFE5U has no SerDes, so this package has no VCCA, VCCAUXA, VCCHRX or VCCHTX balls; the 10 RESERVED balls are left open (no-connect markers). Ball assignment is KiCad's symbol, which matches Lattice's ECP5U-85 pinout for the CABGA381 column."
+    },
+    {
+      "ref": "U1",
+      "symbol": "FPGA_Lattice:LFE5U-85F-6BG381x",
+      "value": "LFE5U-85F-6BG381C",
+      "footprint": "Package_BGA:Lattice_caBGA-381_17x17mm_Layout20x20_P0.8mm",
+      "at": [
+        45.72,
+        93.98
+      ],
+      "unit": 2,
+      "pins": {
+        "A6": "PT4A",
+        "A7": "PT18A",
+        "A8": "PT18B",
+        "A9": "PT60A",
+        "A10": "PT63A",
+        "A11": "PT63B",
+        "B6": "PT4B",
+        "B8": "PT15B",
+        "B9": "PT58A",
+        "B10": "PT60B",
+        "B11": "PT65A",
+        "C6": "PT11A",
+        "C7": "PT11B",
+        "C8": "PT15A",
+        "C9": "PT54A",
+        "C10": "PT58B",
+        "C11": "PT65B",
+        "D6": "PT6B",
+        "D7": "PT9B",
+        "D8": "PT13B",
+        "D9": "PT20A",
+        "D10": "PT56A",
+        "E6": "PT6A",
+        "E7": "PT9A",
+        "E8": "PT13A",
+        "E9": "PT20B",
+        "E10": "PT56B",
+        "F9": "+3V3",
+        "F10": "+3V3"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 98,
+        "where": "Pin Information Summary, LFE5U-85, 381 caBGA: 27 I/O and 2 VCCIO balls in bank 0"
+      },
+      "note": "Unit B, bank 0: VCCIO0 (F9, F10) on +3V3 and 27 I/O balls, each with a net label named after its pin, so the PCB fan-out escapes every one."
+    },
+    {
+      "ref": "U1",
+      "symbol": "FPGA_Lattice:LFE5U-85F-6BG381x",
+      "value": "LFE5U-85F-6BG381C",
+      "footprint": "Package_BGA:Lattice_caBGA-381_17x17mm_Layout20x20_P0.8mm",
+      "at": [
+        116.84,
+        93.98
+      ],
+      "unit": 3,
+      "pins": {
+        "A12": "PT76A",
+        "A13": "PT76B",
+        "A14": "PT83A",
+        "A15": "PT103A",
+        "A16": "PT110A",
+        "A17": "PT116A",
+        "A18": "PT119A",
+        "A19": "PT121A",
+        "B12": "PT71A",
+        "B13": "PT78A",
+        "B15": "PT105A",
+        "B16": "PT110B",
+        "B17": "PT114A",
+        "B18": "PT116B",
+        "B19": "PT119B",
+        "B20": "PT121B",
+        "C12": "PT71B",
+        "C13": "PT78B",
+        "C14": "PT83B",
+        "C15": "PT105B",
+        "C16": "PT112A",
+        "C17": "PT114B",
+        "D11": "PT69A",
+        "D12": "PT74A",
+        "D13": "PT80A",
+        "D14": "PT85A",
+        "D15": "PT107A",
+        "D16": "PT112B",
+        "E11": "PT69B",
+        "E12": "PT74B",
+        "E13": "PT80B",
+        "E14": "PT85B",
+        "E15": "PT107B",
+        "F11": "+3V3",
+        "F12": "+3V3"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 98,
+        "where": "Pin Information Summary, LFE5U-85, 381 caBGA: 33 I/O and 2 VCCIO balls in bank 1"
+      },
+      "note": "Unit C, bank 1: VCCIO1 (F11, F12) on +3V3 and 33 I/O balls, each with a net label named after its pin, so the PCB fan-out escapes every one."
+    },
+    {
+      "ref": "U1",
+      "symbol": "FPGA_Lattice:LFE5U-85F-6BG381x",
+      "value": "LFE5U-85F-6BG381C",
+      "footprint": "Package_BGA:Lattice_caBGA-381_17x17mm_Layout20x20_P0.8mm",
+      "at": [
+        187.96,
+        93.98
+      ],
+      "unit": 4,
+      "pins": {
+        "C18": "PR11A",
+        "C20": "PR35A",
+        "D17": "PR11B",
+        "D18": "PR14A",
+        "D19": "PR35B",
+        "D20": "PR35C",
+        "E16": "PR11C",
+        "E17": "PR14B",
+        "E18": "PR14C",
+        "E19": "PR35D",
+        "E20": "PR38A",
+        "F16": "PR11D",
+        "F17": "PR17A",
+        "F18": "PR14D",
+        "F19": "PR38B",
+        "F20": "PR38C",
+        "G16": "PR17C",
+        "G18": "PR17B",
+        "G19": "PR41A",
+        "G20": "PR38D",
+        "H14": "+3V3",
+        "H15": "+3V3",
+        "H16": "PR17D",
+        "H17": "PR20B",
+        "H18": "PR20A",
+        "H20": "PR41B",
+        "J15": "+3V3",
+        "J16": "PR20D",
+        "J17": "PR20C",
+        "J18": "PR41C",
+        "J19": "PR44A",
+        "J20": "PR44C",
+        "K16": "PR29A",
+        "K17": "PR29B",
+        "K18": "PR41D",
+        "K19": "PR44B",
+        "K20": "PR44D"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 98,
+        "where": "Pin Information Summary, LFE5U-85, 381 caBGA: 34 I/O and 3 VCCIO balls in bank 2"
+      },
+      "note": "Unit D, bank 2: VCCIO2 (H14, H15, J15) on +3V3 and 34 I/O balls, each with a net label named after its pin, so the PCB fan-out escapes every one."
+    },
+    {
+      "ref": "U1",
+      "symbol": "FPGA_Lattice:LFE5U-85F-6BG381x",
+      "value": "LFE5U-85F-6BG381C",
+      "footprint": "Package_BGA:Lattice_caBGA-381_17x17mm_Layout20x20_P0.8mm",
+      "at": [
+        259.08,
+        93.98
+      ],
+      "unit": 5,
+      "pins": {
+        "L14": "+3V3",
+        "L15": "+3V3",
+        "L16": "PR50A",
+        "L17": "PR50B",
+        "L18": "PR50C",
+        "L19": "PR47C",
+        "L20": "PR47A",
+        "M15": "+3V3",
+        "M17": "PR53B",
+        "M18": "PR50D",
+        "M19": "PR47D",
+        "M20": "PR47B",
+        "N16": "PR53A",
+        "N17": "PR56A",
+        "N18": "PR53C",
+        "N19": "PR83A",
+        "N20": "PR83B",
+        "P16": "PR56B",
+        "P17": "PR53D",
+        "P18": "PR83D",
+        "P19": "PR83C",
+        "P20": "PR86A",
+        "R16": "PR56C",
+        "R17": "PR56D",
+        "R18": "PR89B",
+        "R20": "PR86B",
+        "T16": "PR77A",
+        "T17": "PR92D",
+        "T18": "PR89D",
+        "T19": "PR89A",
+        "T20": "PR86C",
+        "U16": "PR92C",
+        "U17": "PR92B",
+        "U18": "PR92A",
+        "U19": "PR89C",
+        "U20": "PR86D"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 98,
+        "where": "Pin Information Summary, LFE5U-85, 381 caBGA: 33 I/O and 3 VCCIO balls in bank 3"
+      },
+      "note": "Unit E, bank 3: VCCIO3 (L14, L15, M15) on +3V3 and 33 I/O balls, each with a net label named after its pin, so the PCB fan-out escapes every one."
+    },
+    {
+      "ref": "U1",
+      "symbol": "FPGA_Lattice:LFE5U-85F-6BG381x",
+      "value": "LFE5U-85F-6BG381C",
+      "footprint": "Package_BGA:Lattice_caBGA-381_17x17mm_Layout20x20_P0.8mm",
+      "at": [
+        45.72,
+        210.82
+      ],
+      "unit": 6,
+      "pins": {
+        "F1": "PL47B",
+        "G1": "PL47D",
+        "G2": "PL47A",
+        "H1": "PL53C",
+        "H2": "PL47C",
+        "J1": "PL53B",
+        "J3": "PL50C",
+        "J4": "PL50A",
+        "J5": "PL50B",
+        "K1": "PL53D",
+        "K2": "PL53A",
+        "K3": "PL50D",
+        "K4": "PL56A",
+        "K5": "PL56B",
+        "L1": "PL89C",
+        "L2": "PL86D",
+        "L3": "PL86C",
+        "L4": "PL56C",
+        "L5": "PL56D",
+        "L6": "+3V3",
+        "L7": "+3V3",
+        "M1": "PL89B",
+        "M3": "PL86B",
+        "M4": "PL83A",
+        "M5": "PL77A",
+        "M6": "+3V3",
+        "N1": "PL89D",
+        "N2": "PL89A",
+        "N3": "PL86A",
+        "N4": "PL83C",
+        "N5": "PL83B",
+        "P1": "PL92A",
+        "P2": "PL92B",
+        "P3": "PL92C",
+        "P4": "PL92D",
+        "P5": "PL83D"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 98,
+        "where": "Pin Information Summary, LFE5U-85, 381 caBGA: 33 I/O and 3 VCCIO balls in bank 6"
+      },
+      "note": "Unit F, bank 6: VCCIO6 (L6, L7, M6) on +3V3 and 33 I/O balls, each with a net label named after its pin, so the PCB fan-out escapes every one."
+    },
+    {
+      "ref": "U1",
+      "symbol": "FPGA_Lattice:LFE5U-85F-6BG381x",
+      "value": "LFE5U-85F-6BG381C",
+      "footprint": "Package_BGA:Lattice_caBGA-381_17x17mm_Layout20x20_P0.8mm",
+      "at": [
+        116.84,
+        210.82
+      ],
+      "unit": 7,
+      "pins": {
+        "A2": "PL35A",
+        "A3": "PL14C",
+        "A4": "PL11A",
+        "A5": "PL11B",
+        "B1": "PL35B",
+        "B2": "PL35C",
+        "B3": "PL14D",
+        "B4": "PL14B",
+        "B5": "PL11C",
+        "C1": "PL38A",
+        "C2": "PL35D",
+        "C3": "PL17C",
+        "C4": "PL14A",
+        "C5": "PL11D",
+        "D1": "PL38B",
+        "D2": "PL38C",
+        "D3": "PL17D",
+        "D5": "PL17B",
+        "E1": "PL38D",
+        "E2": "PL44D",
+        "E3": "PL20B",
+        "E4": "PL17A",
+        "E5": "PL20C",
+        "F2": "PL44C",
+        "F3": "PL44B",
+        "F4": "PL20A",
+        "F5": "PL20D",
+        "G3": "PL44A",
+        "G5": "PL41B",
+        "H3": "PL41D",
+        "H4": "PL41A",
+        "H5": "PL41C",
+        "H6": "+3V3",
+        "H7": "+3V3",
+        "J6": "+3V3"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 98,
+        "where": "Pin Information Summary, LFE5U-85, 381 caBGA: 32 I/O and 3 VCCIO balls in bank 7"
+      },
+      "note": "Unit G, bank 7: VCCIO7 (H6, H7, J6) on +3V3 and 32 I/O balls, each with a net label named after its pin, so the PCB fan-out escapes every one."
+    },
+    {
+      "ref": "U1",
+      "symbol": "FPGA_Lattice:LFE5U-85F-6BG381x",
+      "value": "LFE5U-85F-6BG381C",
+      "footprint": "Package_BGA:Lattice_caBGA-381_17x17mm_Layout20x20_P0.8mm",
+      "at": [
+        187.96,
+        185.42
+      ],
+      "unit": 8,
+      "pins": {
+        "P9": "+3V3",
+        "P10": "+3V3",
+        "R1": "PB4A",
+        "R2": "MSPI_CSN",
+        "R3": "PB15B",
+        "T1": "PB4B",
+        "T2": "PB13A",
+        "T3": "PB18A",
+        "U1": "PB6A",
+        "U2": "PB13B",
+        "V1": "PB6B",
+        "V2": "MSPI_MISO",
+        "W1": "MSPI_IO3",
+        "W2": "MSPI_MOSI",
+        "Y2": "MSPI_IO2"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "pinout",
+        "where": "CABGA381 column, Dual Function: PB15A HOLDN/DI/BUSY/CSSPIN/CEN, PB11B D0/MOSI/IO0, PB11A D1/MISO/IO1, PB9B D2/IO2, PB9A D3/IO3"
+      },
+      "note": "Unit H, bank 8 (sysCONFIG bank): VCCIO8 (P9, P10) on +3V3. The master SPI balls carry the flash nets: R2 CSSPIN (MSPI_CSN), W2 D0/MOSI (MSPI_MOSI), V2 D1/MISO (MSPI_MISO), Y2 D2 (MSPI_IO2), W1 D3 (MSPI_IO3). The other 8 balls are user I/O, labelled with their pin names."
+    },
+    {
+      "ref": "U1",
+      "symbol": "FPGA_Lattice:LFE5U-85F-6BG381x",
+      "value": "LFE5U-85F-6BG381C",
+      "footprint": "Package_BGA:Lattice_caBGA-381_17x17mm_Layout20x20_P0.8mm",
+      "at": [
+        187.96,
+        236.22
+      ],
+      "unit": 9,
+      "pins": {
+        "R4": "CFG_2",
+        "R5": "TDI",
+        "T4": "CFG_1",
+        "T5": "TCK",
+        "U3": "CCLK",
+        "U4": "CFG_0",
+        "U5": "TMS",
+        "V3": "INITN",
+        "V4": "TDO",
+        "W3": "PROGRAMN",
+        "Y3": "DONE"
+      },
+      "otherPins": "no_connect",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 94,
+        "where": "Test and Programming and Configuration Pads (dedicated pins); RESERVED, p. 93"
+      },
+      "note": "Unit I, the dedicated configuration and JTAG pins, each on its own net for the pull resistors below. The two RESERVED balls in this unit (W10, W11) are left open."
+    },
+    {
+      "ref": "C1",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        325.12,
+        45.72
+      ],
+      "pins": {
+        "1": "+1V1",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball H8 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C2",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        332.74,
+        45.72
+      ],
+      "pins": {
+        "1": "+1V1",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball H9 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C3",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        340.36,
+        45.72
+      ],
+      "pins": {
+        "1": "+1V1",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball H10 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C4",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        347.98,
+        45.72
+      ],
+      "pins": {
+        "1": "+1V1",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball H11 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C5",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        355.6,
+        45.72
+      ],
+      "pins": {
+        "1": "+1V1",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball H12 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C6",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        363.22,
+        45.72
+      ],
+      "pins": {
+        "1": "+1V1",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball H13 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C7",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        370.84,
+        45.72
+      ],
+      "pins": {
+        "1": "+1V1",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball J8 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C8",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        378.46,
+        45.72
+      ],
+      "pins": {
+        "1": "+1V1",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball J13 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C9",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        386.08,
+        45.72
+      ],
+      "pins": {
+        "1": "+1V1",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball K8 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C10",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        393.7,
+        45.72
+      ],
+      "pins": {
+        "1": "+1V1",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball K13 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C11",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        401.32,
+        45.72
+      ],
+      "pins": {
+        "1": "+1V1",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball L8 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C12",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        408.94,
+        45.72
+      ],
+      "pins": {
+        "1": "+1V1",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball L13 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C13",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        325.12,
+        71.12
+      ],
+      "pins": {
+        "1": "+1V1",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball M8 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C14",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        332.74,
+        71.12
+      ],
+      "pins": {
+        "1": "+1V1",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball M13 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C15",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        340.36,
+        71.12
+      ],
+      "pins": {
+        "1": "+1V1",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball N8 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C16",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        347.98,
+        71.12
+      ],
+      "pins": {
+        "1": "+1V1",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball N9 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C17",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        355.6,
+        71.12
+      ],
+      "pins": {
+        "1": "+1V1",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball N10 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C18",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        363.22,
+        71.12
+      ],
+      "pins": {
+        "1": "+1V1",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball N11 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C19",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        370.84,
+        71.12
+      ],
+      "pins": {
+        "1": "+1V1",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball N12 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C20",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        378.46,
+        71.12
+      ],
+      "pins": {
+        "1": "+1V1",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball N13 (VCC). TN: 100 nF per VCC pin."
+    },
+    {
+      "ref": "C21",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "at": [
+        386.08,
+        71.12
+      ],
+      "pins": {
+        "1": "+1V1",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Core bulk, one of three (TN: 3 x 10 uF on VCC). 0603, not 0402: TN Table 3.2 (p. 12) gives 0603 as the preferred size for 10 uF (0805 next best); a 10 uF 0402 also keeps much less of its value under DC bias."
+    },
+    {
+      "ref": "C22",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "at": [
+        393.7,
+        71.12
+      ],
+      "pins": {
+        "1": "+1V1",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Core bulk, one of three (TN: 3 x 10 uF on VCC). 0603, not 0402: TN Table 3.2 (p. 12) gives 0603 as the preferred size for 10 uF (0805 next best); a 10 uF 0402 also keeps much less of its value under DC bias."
+    },
+    {
+      "ref": "C23",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "at": [
+        401.32,
+        71.12
+      ],
+      "pins": {
+        "1": "+1V1",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Core bulk, one of three (TN: 3 x 10 uF on VCC). 0603, not 0402: TN Table 3.2 (p. 12) gives 0603 as the preferred size for 10 uF (0805 next best); a 10 uF 0402 also keeps much less of its value under DC bias."
+    },
+    {
+      "ref": "FB1",
+      "symbol": "Device:FerriteBead",
+      "value": "120R@100MHz",
+      "footprint": "Inductor_SMD:L_0603_1608Metric",
+      "at": [
+        314.96,
+        100.33
+      ],
+      "rotate": 90,
+      "pins": {
+        "1": "+2V5",
+        "2": "VCCAUX"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1: VCCAUX 120 Ohm FB + 10 uF + 100 nF per pin; bead notes Sec. 3.2, p. 11"
+      },
+      "note": "120 Ohm at 100 MHz (TN: 120 to 240 Ohm suit most designs). Pick one with DC resistance 0.025 to 0.10 Ohm (TN p. 11); 0603 rather than 0402 because a smaller bead of the same impedance has a higher resistance (TN p. 11). VCCAUX draws 26 mA typical static on the -85F (DS p. 54)."
+    },
+    {
+      "ref": "C24",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        325.12,
+        104.14
+      ],
+      "pins": {
+        "1": "VCCAUX",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball F6 (VCCAUX), after the bead. TN: 100 nF per VCCAUX pin."
+    },
+    {
+      "ref": "C25",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        332.74,
+        104.14
+      ],
+      "pins": {
+        "1": "VCCAUX",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball F15 (VCCAUX), after the bead. TN: 100 nF per VCCAUX pin."
+    },
+    {
+      "ref": "C26",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        340.36,
+        104.14
+      ],
+      "pins": {
+        "1": "VCCAUX",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball P6 (VCCAUX), after the bead. TN: 100 nF per VCCAUX pin."
+    },
+    {
+      "ref": "C27",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        347.98,
+        104.14
+      ],
+      "pins": {
+        "1": "VCCAUX",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball P15 (VCCAUX), after the bead. TN: 100 nF per VCCAUX pin."
+    },
+    {
+      "ref": "C28",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "at": [
+        355.6,
+        104.14
+      ],
+      "pins": {
+        "1": "VCCAUX",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "VCCAUX bulk, after the bead. 0603, not 0402: TN Table 3.2 (p. 12) gives 0603 as the preferred size for 10 uF (0805 next best); a 10 uF 0402 also keeps much less of its value under DC bias."
+    },
+    {
+      "ref": "C29",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        325.12,
+        139.7
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball F9 (VCCIO0). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C30",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        332.74,
+        139.7
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball F10 (VCCIO0). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C31",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "at": [
+        340.36,
+        139.7
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Bank 0 bulk (TN: 10 uF per VCCIO bank). 0603, not 0402: TN Table 3.2 (p. 12) gives 0603 as the preferred size for 10 uF (0805 next best); a 10 uF 0402 also keeps much less of its value under DC bias."
+    },
+    {
+      "ref": "C32",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        347.98,
+        139.7
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball F11 (VCCIO1). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C33",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        355.6,
+        139.7
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball F12 (VCCIO1). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C34",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "at": [
+        363.22,
+        139.7
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Bank 1 bulk (TN: 10 uF per VCCIO bank). 0603, not 0402: TN Table 3.2 (p. 12) gives 0603 as the preferred size for 10 uF (0805 next best); a 10 uF 0402 also keeps much less of its value under DC bias."
+    },
+    {
+      "ref": "C35",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        370.84,
+        139.7
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball H14 (VCCIO2). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C36",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        378.46,
+        139.7
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball H15 (VCCIO2). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C37",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        386.08,
+        139.7
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball J15 (VCCIO2). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C38",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "at": [
+        393.7,
+        139.7
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Bank 2 bulk (TN: 10 uF per VCCIO bank). 0603, not 0402: TN Table 3.2 (p. 12) gives 0603 as the preferred size for 10 uF (0805 next best); a 10 uF 0402 also keeps much less of its value under DC bias."
+    },
+    {
+      "ref": "C39",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        401.32,
+        139.7
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball L14 (VCCIO3). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C40",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        408.94,
+        139.7
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball L15 (VCCIO3). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C41",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        416.56,
+        139.7
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball M15 (VCCIO3). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C42",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "at": [
+        424.18,
+        139.7
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Bank 3 bulk (TN: 10 uF per VCCIO bank). 0603, not 0402: TN Table 3.2 (p. 12) gives 0603 as the preferred size for 10 uF (0805 next best); a 10 uF 0402 also keeps much less of its value under DC bias."
+    },
+    {
+      "ref": "C43",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        325.12,
+        167.64
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball L6 (VCCIO6). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C44",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        332.74,
+        167.64
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball L7 (VCCIO6). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C45",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        340.36,
+        167.64
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball M6 (VCCIO6). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C46",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "at": [
+        347.98,
+        167.64
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Bank 6 bulk (TN: 10 uF per VCCIO bank). 0603, not 0402: TN Table 3.2 (p. 12) gives 0603 as the preferred size for 10 uF (0805 next best); a 10 uF 0402 also keeps much less of its value under DC bias."
+    },
+    {
+      "ref": "C47",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        355.6,
+        167.64
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball H6 (VCCIO7). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C48",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        363.22,
+        167.64
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball H7 (VCCIO7). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C49",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        370.84,
+        167.64
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball J6 (VCCIO7). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C50",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "at": [
+        378.46,
+        167.64
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Bank 7 bulk (TN: 10 uF per VCCIO bank). 0603, not 0402: TN Table 3.2 (p. 12) gives 0603 as the preferred size for 10 uF (0805 next best); a 10 uF 0402 also keeps much less of its value under DC bias."
+    },
+    {
+      "ref": "C51",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        386.08,
+        167.64
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball P9 (VCCIO8). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C52",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        393.7,
+        167.64
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Ball P10 (VCCIO8). TN: 100 nF per VCCIO pin."
+    },
+    {
+      "ref": "C53",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "at": [
+        401.32,
+        167.64
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1, Recommended Power Filtering Groups and Components; Figure 3.1, p. 11"
+      },
+      "note": "Bank 8 bulk (TN: 10 uF per VCCIO bank). 0603, not 0402: TN Table 3.2 (p. 12) gives 0603 as the preferred size for 10 uF (0805 next best); a 10 uF 0402 also keeps much less of its value under DC bias."
+    },
+    {
+      "ref": "R1",
+      "symbol": "Device:R",
+      "value": "4.7k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "at": [
+        243.84,
+        198.12
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "TDI"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.1, JTAG Pin Recommendations; Figure 6.1, p. 16"
+      },
+      "note": "TDI pull-up to VCCIO8 (+3V3)."
+    },
+    {
+      "ref": "R2",
+      "symbol": "Device:R",
+      "value": "4.7k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "at": [
+        251.46,
+        198.12
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "TMS"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.1, JTAG Pin Recommendations; Figure 6.1, p. 16"
+      },
+      "note": "TMS pull-up to VCCIO8 (+3V3)."
+    },
+    {
+      "ref": "R3",
+      "symbol": "Device:R",
+      "value": "4.7k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "at": [
+        259.08,
+        198.12
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "TDO"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.1, JTAG Pin Recommendations; Figure 6.1, p. 16"
+      },
+      "note": "TDO pull-up to VCCIO8 (+3V3)."
+    },
+    {
+      "ref": "R5",
+      "symbol": "Device:R",
+      "value": "4.7k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "at": [
+        266.7,
+        198.12
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "PROGRAMN"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.2, Pull-up/Pull-down Recommendations for Configuration Pins; Figure 6.1, p. 16"
+      },
+      "note": "PROGRAMN pull-up to VCCIO8. Pulling PROGRAMN low starts a new configuration."
+    },
+    {
+      "ref": "R6",
+      "symbol": "Device:R",
+      "value": "4.7k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "at": [
+        274.32,
+        198.12
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "INITN"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.2, Pull-up/Pull-down Recommendations for Configuration Pins; Figure 6.1, p. 16"
+      },
+      "note": "INITN pull-up to VCCIO8 (open drain)."
+    },
+    {
+      "ref": "R7",
+      "symbol": "Device:R",
+      "value": "4.7k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "at": [
+        281.94,
+        198.12
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "DONE"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 16,
+        "where": "Figure 6.1: 4.7 kOhm pull-up on DONE; also Figure 6.2, p. 17"
+      },
+      "note": "DONE pull-up to VCCIO8 (open drain). Table 6.2 does not list DONE; Figures 6.1 to 6.3 draw 4.7 kOhm."
+    },
+    {
+      "ref": "R9",
+      "symbol": "Device:R",
+      "value": "4.7k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "at": [
+        289.56,
+        198.12
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "CFG_1"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.2: CFG[2:0] 1 to 10 kOhm pull-up to VCCIO8, 0 = GND; Table 6.3: MSPI = 010"
+      },
+      "note": "CFG_1 high: with CFG_2 and CFG_0 low this selects master SPI (010)."
+    },
+    {
+      "ref": "R11",
+      "symbol": "Device:R",
+      "value": "1k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "at": [
+        297.18,
+        198.12
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "CCLK"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.2: MCLK/CCLK 510 Ohm to 1 kOhm pull-up to VCCIO8; Figure 6.2 (p. 17) draws 1 kOhm"
+      },
+      "note": "CCLK (MCLK in master SPI) pull-up."
+    },
+    {
+      "ref": "R13",
+      "symbol": "Device:R",
+      "value": "4.7k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "at": [
+        304.8,
+        198.12
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "MSPI_CSN"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.2: CSSPIN 4.7 to 10 kOhm pull-up to VCCIO8, note 2"
+      },
+      "note": "CSSPIN pull-up. The TN puts this strong pull-up close to the SPI flash; move it there on the board."
+    },
+    {
+      "ref": "R4",
+      "symbol": "Device:R",
+      "value": "4.7k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "at": [
+        243.84,
+        236.22
+      ],
+      "pins": {
+        "1": "TCK",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.1, JTAG Pin Recommendations; Figure 6.1, p. 16"
+      },
+      "note": "TCK pull-down to GND."
+    },
+    {
+      "ref": "R8",
+      "symbol": "Device:R",
+      "value": "0",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "at": [
+        251.46,
+        236.22
+      ],
+      "pins": {
+        "1": "CFG_0",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.2: CFG[2:0] 0 = GND; Table 6.3: MSPI = 010; Figure 6.1 (p. 16) draws 0 kOhm to GND"
+      },
+      "note": "CFG_0 to GND (0 Ohm link, as TN Figure 6.1 draws it). For another mode see TN Table 6.3."
+    },
+    {
+      "ref": "R10",
+      "symbol": "Device:R",
+      "value": "0",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "at": [
+        259.08,
+        236.22
+      ],
+      "pins": {
+        "1": "CFG_2",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.2: CFG[2:0] 0 = GND; Table 6.3: MSPI = 010; Figure 6.1 (p. 16) draws 0 kOhm to GND"
+      },
+      "note": "CFG_2 to GND (0 Ohm link, as TN Figure 6.1 draws it)."
+    },
+    {
+      "ref": "R12",
+      "symbol": "Device:R",
+      "value": "33",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "at": [
+        281.94,
+        236.22
+      ],
+      "rotate": 90,
+      "pins": {
+        "1": "CCLK",
+        "2": "MSPI_SCK"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.2: series resistor near the TX side, note 1: 22 to 80 Ohm"
+      },
+      "note": "Series resistor in the configuration clock, near the FPGA (the driver in master SPI). The TN gives 22 to 80 Ohm depending on the board; 33 Ohm is a starting value within that range. The flash's clock goes on MSPI_SCK."
+    }
+  ],
+  "join": [
+    [
+      "C1.1",
+      "C2.1",
+      "C3.1",
+      "C4.1",
+      "C5.1",
+      "C6.1",
+      "C7.1",
+      "C8.1",
+      "C9.1",
+      "C10.1",
+      "C11.1",
+      "C12.1"
+    ],
+    [
+      "C1.2",
+      "C2.2",
+      "C3.2",
+      "C4.2",
+      "C5.2",
+      "C6.2",
+      "C7.2",
+      "C8.2",
+      "C9.2",
+      "C10.2",
+      "C11.2",
+      "C12.2"
+    ],
+    [
+      "C13.1",
+      "C14.1",
+      "C15.1",
+      "C16.1",
+      "C17.1",
+      "C18.1",
+      "C19.1",
+      "C20.1",
+      "C21.1",
+      "C22.1",
+      "C23.1"
+    ],
+    [
+      "C13.2",
+      "C14.2",
+      "C15.2",
+      "C16.2",
+      "C17.2",
+      "C18.2",
+      "C19.2",
+      "C20.2",
+      "C21.2",
+      "C22.2",
+      "C23.2"
+    ],
+    [
+      "C24.1",
+      "FB1.2",
+      "C25.1",
+      "C26.1",
+      "C27.1",
+      "C28.1"
+    ],
+    [
+      "C24.2",
+      "C25.2",
+      "C26.2",
+      "C27.2",
+      "C28.2"
+    ],
+    [
+      "C29.1",
+      "C30.1",
+      "C31.1",
+      "C32.1",
+      "C33.1",
+      "C34.1",
+      "C35.1",
+      "C36.1",
+      "C37.1",
+      "C38.1",
+      "C39.1",
+      "C40.1",
+      "C41.1",
+      "C42.1"
+    ],
+    [
+      "C29.2",
+      "C30.2",
+      "C31.2",
+      "C32.2",
+      "C33.2",
+      "C34.2",
+      "C35.2",
+      "C36.2",
+      "C37.2",
+      "C38.2",
+      "C39.2",
+      "C40.2",
+      "C41.2",
+      "C42.2"
+    ],
+    [
+      "C43.1",
+      "C44.1",
+      "C45.1",
+      "C46.1",
+      "C47.1",
+      "C48.1",
+      "C49.1",
+      "C50.1",
+      "C51.1",
+      "C52.1",
+      "C53.1"
+    ],
+    [
+      "C43.2",
+      "C44.2",
+      "C45.2",
+      "C46.2",
+      "C47.2",
+      "C48.2",
+      "C49.2",
+      "C50.2",
+      "C51.2",
+      "C52.2",
+      "C53.2"
+    ],
+    [
+      "R1.1",
+      "R2.1",
+      "R3.1",
+      "R5.1",
+      "R6.1",
+      "R7.1",
+      "R9.1",
+      "R11.1",
+      "R13.1"
+    ],
+    [
+      "R4.2",
+      "R8.2",
+      "R10.2"
+    ]
+  ],
+  "notes": [
+    {
+      "at": [
+        323.85,
+        153.67
+      ],
+      "text": "Bank 0"
+    },
+    {
+      "at": [
+        346.71,
+        153.67
+      ],
+      "text": "Bank 1"
+    },
+    {
+      "at": [
+        369.57,
+        153.67
+      ],
+      "text": "Bank 2"
+    },
+    {
+      "at": [
+        400.05,
+        153.67
+      ],
+      "text": "Bank 3"
+    },
+    {
+      "at": [
+        323.85,
+        181.61
+      ],
+      "text": "Bank 6"
+    },
+    {
+      "at": [
+        354.33,
+        181.61
+      ],
+      "text": "Bank 7"
+    },
+    {
+      "at": [
+        384.81,
+        181.61
+      ],
+      "text": "Bank 8"
+    },
+    {
+      "at": [
+        25.4,
+        13.97
+      ],
+      "text": "Lattice ECP5 LFE5U-85F, caBGA-381",
+      "heading": true
+    },
+    {
+      "at": [
+        25.4,
+        17.78
+      ],
+      "text": "Every user I/O ball has a net label named after its pin (PT4A, PL47B, ...), so the PCB fan-out escapes each one. All VCCIO banks on +3V3."
+    },
+    {
+      "at": [
+        25.4,
+        21.59
+      ],
+      "text": "I/O are tri-stated with a weak pull-down during configuration, and unused ones after it (DS p. 93)."
+    },
+    {
+      "at": [
+        322.58,
+        13.97
+      ],
+      "text": "Supplies and decoupling",
+      "heading": true
+    },
+    {
+      "at": [
+        322.58,
+        17.78
+      ],
+      "text": "TN Table 3.1 (p. 10), followed per ball: 100 nF at every supply ball,"
+    },
+    {
+      "at": [
+        322.58,
+        21.59
+      ],
+      "text": "on the back under the BGA; 10 uF bulk. 42 x 100 nF and 11 x 10 uF in all."
+    },
+    {
+      "at": [
+        322.58,
+        27.94
+      ],
+      "text": "Core VCC: +1V1 (1.045-1.155 V, DS p. 51), 20 balls, 3 x 10 uF",
+      "heading": true
+    },
+    {
+      "at": [
+        322.58,
+        86.36
+      ],
+      "text": "VCCAUX: +2V5 through a 120 Ohm bead (2.375-2.625 V), 4 balls",
+      "heading": true
+    },
+    {
+      "at": [
+        322.58,
+        121.92
+      ],
+      "text": "VCCIO, every bank on +3V3: 10 uF per bank + 100 nF per ball",
+      "heading": true
+    },
+    {
+      "at": [
+        322.58,
+        190.5
+      ],
+      "text": "Power, ground and reserved balls",
+      "heading": true
+    },
+    {
+      "at": [
+        322.58,
+        194.31
+      ],
+      "text": "113 GND balls to the ground plane (TN p. 11). The 10 RESERVED balls stay open (DS p. 93)."
+    },
+    {
+      "at": [
+        322.58,
+        198.12
+      ],
+      "text": "No SerDes on the LFE5U: no VCCA/VCCHRX/VCCHTX balls here (DS p. 98)."
+    },
+    {
+      "at": [
+        241.3,
+        157.48
+      ],
+      "text": "Configuration and JTAG",
+      "heading": true
+    },
+    {
+      "at": [
+        241.3,
+        161.29
+      ],
+      "text": "Master SPI boot: CFG[2:0] = 010 (TN Table 6.3, p. 15)"
+    },
+    {
+      "at": [
+        241.3,
+        165.1
+      ],
+      "text": "4.7k pull-ups to VCCIO8: TDI, TMS, TDO, PROGRAMN, INITN,"
+    },
+    {
+      "at": [
+        241.3,
+        168.91
+      ],
+      "text": "DONE; 4.7k pull-down on TCK (TN pp. 15-16)"
+    },
+    {
+      "at": [
+        241.3,
+        172.72
+      ],
+      "text": "CCLK: 1k pull-up, 33R in series; CSSPIN 4.7k (TN p. 15)"
+    },
+    {
+      "at": [
+        241.3,
+        176.53
+      ],
+      "text": "Flash nets: MSPI_SCK, MSPI_CSN, MSPI_MOSI, MSPI_MISO,"
+    },
+    {
+      "at": [
+        241.3,
+        180.34
+      ],
+      "text": "MSPI_IO2, MSPI_IO3 (quad mode)"
+    },
+    {
+      "at": [
+        322.58,
+        250.19
+      ],
+      "text": "Clock",
+      "heading": true
+    },
+    {
+      "at": [
+        322.58,
+        254.0
+      ],
+      "text": "No oscillator. Bring a clock in on a PCLKT pin, e.g. PCLKT0_0 = PT65A (ball B11);"
+    },
+    {
+      "at": [
+        322.58,
+        257.81
+      ],
+      "text": "single-ended clocks on PCLKT pins only (TN p. 23; ECP5U-85 pinout)."
+    }
+  ],
+  "checklist": [
+    {
+      "severity": "required",
+      "text": "Core supply VCC (20 balls, +1V1): 1.1 V, held within 1.045 to 1.155 V. This block is for the LFE5U and LFE5UM; the ECP5-5G (LFE5UM5G) needs 1.2 V instead.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 51,
+        "where": "Table 3.2, Recommended Operating Conditions; TN checklist item 1.1, p. 29"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "VCCAUX (4 balls): 2.5 V, within 2.375 to 2.625 V, and ramping no faster than 30 mV/us between 0 and 3 V at power-up.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 51,
+        "where": "Table 3.2 and note 4"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "VCCIO: 1.14 to 3.465 V per bank. Every bank runs at 3.3 V here. VCCIO8 sets the level of the configuration and JTAG pins, so the SPI flash must run at the VCCIO8 voltage (3.3 V here). Connect the VCCIO balls of an unused bank to a rail too, never leave them open.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 19,
+        "where": "Sec. 7, flash voltage matches VCCIO8; unused VCCIO, Sec. 3.6, p. 12; limits DS Table 3.2, p. 51"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "Supplies of the same voltage (other than SerDes supplies) should be connected together, which is why every VCCIO bank shares +3V3 here.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 51,
+        "where": "Table 3.2, note 2"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Decoupling as TN Table 3.1 gives it, followed per ball: VCC 3 x 10 uF + 100 nF per ball (20); VCCAUX 120 Ohm ferrite bead + 10 uF + 100 nF per ball (4); each VCCIO bank 10 uF + 100 nF per ball (18 balls, 7 banks). The documents give no per-group rule, so this block has 42 x 100 nF and 11 x 10 uF. A bank that is not used may have 1 uF instead of its 10 uF; a bank with many outputs or heavy loads, 22 uF (or a second 10 uF).",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 10,
+        "where": "Table 3.1; Figure 3.1, p. 11; layout item 2, p. 28"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "Place every 100 nF as close to its ball as possible: on the back, under the BGA, between the fan-out vias. Feed every supply from a plane (VCC core on a plane of its own).",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 28,
+        "where": "Sec. 15, items 1 and 2; checklist item 1.1.1, p. 29"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "Capacitors: X5R or X7R (tolerance 20% or better over temperature), voltage rating at least 80% above the rail (6.3 V for 3.3 V). Sizes: 100 nF in 0201 or 0402, 10 uF in 0603 or 0805. This block uses 0402 and 0603.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 12,
+        "where": "Sec. 3.5, Table 3.2"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "Ferrite bead on VCCAUX: 120 to 240 Ohm at 100 MHz, DC resistance 0.025 to 0.10 Ohm, so that its resistance times the VCCAUX current stays below 1% of 2.5 V.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 11,
+        "where": "Sec. 3.2, Ferrite Bead Selection Notes"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "Regulators accurate to 3%, leaving 2% of the 5% operating tolerance for noise and layout; the 1.1 V rail is the most sensitive.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 9,
+        "where": "Sec. 2.2; 5% tolerance, Sec. 2.1, p. 8"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Power-up: bring VCCIO up before or together with VCC and VCCAUX. With master SPI boot, VCCIO8 must be above the flash's VIH before VCC or VCCAUX reaches its power-on-reset level; if VCCIO8 has to come up last, hold PROGRAMN or INITN low until it is.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 52,
+        "where": "Sec. 3.5, Power up Sequence; TN Sec. 4, p. 13"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Supply ramps monotonic, 0.01 to 10 V/ms. Power-on reset releases once VCC, VCCAUX and VCCIO8 all pass their trip points (about 0.9 V, 2.0 V and 0.95 V).",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 52,
+        "where": "Tables 3.3 and 3.4; TN p. 8"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "Static supply current, typical, LFE5U-85F: VCC 212 mA, VCCAUX 26 mA, 0.5 mA per VCCIO bank. Size the regulators from the Power Calculator in Lattice Diamond for the design's in-rush, configuration and operating current.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 54,
+        "where": "Table 3.8; TN Sec. 5, p. 14"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "The LFE5U has no SerDes: its caBGA-381 pinout has no VCCA, VCCAUXA, VCCHRX or VCCHTX balls (KiCad's symbol and Lattice's pinout make those positions GND or RESERVED). To keep the option of fitting an LFE5UM later, lay the board out for the LFE5UM pinout with SerDes supplies; on the LFE5U those power balls are grounded when no migration is planned.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 27,
+        "where": "Sec. 14, LFE5U to LFE5UM migration; DS Pin Information Summary, p. 98"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Connect every GND ball to the board's ground plane.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 11,
+        "where": "Sec. 3.3"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Leave the 10 RESERVED balls (W4, W5, W8, W9, W10, W11, W13, W14, W17, W18) unconnected.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 93,
+        "where": "Signal Descriptions: RESERVED"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "JTAG: 4.7 kOhm pull-ups to VCCIO8 on TDI, TMS and TDO (R1-R3), 4.7 kOhm pull-down on TCK (R4).",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.1; checklist items 8.1 and 8.2, p. 30"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "Bring TCK, TMS, TDI and TDO to a test header with VCCIO8 and ground, even when the FPGA boots from flash: it is the way to debug the finished board.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Sec. 6"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "PROGRAMN, INITN and DONE: 4.7 kOhm pull-ups to VCCIO8 (R5-R7). DONE is not in Table 6.2; the TN's figures draw it with 4.7 kOhm.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.2; Figure 6.1, p. 16"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Boot mode: CFG[2:0] = 010 selects master SPI (the FPGA reads its bitstream from SPI flash). CFG_1 is pulled up with 4.7 kOhm (R9); CFG_0 and CFG_2 go to GND through 0 Ohm links (R8, R10). The CFG pins are read on the rising edge of INITN. For JTAG-only use the CFG pins do not matter.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Tables 6.2 and 6.3; CFG latched on INITN, DS p. 94"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Configuration clock: in master SPI the FPGA drives MCLK on CCLK (U3). Pull it up with 510 Ohm to 1 kOhm (R11, 1 kOhm) and put a 22 to 80 Ohm series resistor at the driving end (R12, 33 Ohm; tune it to the board). The flash takes its clock from MSPI_SCK.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.2 and note 1"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "CSSPIN (R2, net MSPI_CSN): 4.7 to 10 kOhm pull-up to VCCIO8 (R13), placed close to the SPI flash.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 15,
+        "where": "Table 6.2 and note 2"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "Flash connections in this package: CSSPIN = R2, D0/MOSI = W2, D1/MISO = V2, D2 = Y2, D3 = W1, MCLK = CCLK (U3). Single-bit SPI uses MOSI and MISO; dual uses D[1:0]; quad D[3:0]. In x1 or x2 mode, Y2 and W1 are free I/O (they keep their MSPI_ names here).",
+      "basis": "datasheet",
+      "source": {
+        "doc": "pinout",
+        "where": "CABGA381 and Dual Function columns; modes in TN Table 6.3, p. 15"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "When the flash runs in x1 or x2 mode, pull its WP# and HOLD# (or IO2/IO3) pins high at the flash so it is not write-protected or paused. Not from the cited documents.",
+      "basis": "convention"
+    },
+    {
+      "severity": "recommended",
+      "text": "Use an SPI flash that Lattice Diamond Programmer supports (its Help lists them), at the VCCIO8 voltage.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 19,
+        "where": "Sec. 7"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "MCLK starts at 2.4 MHz; the bitstream can select up to 62 MHz once its clock setting has been read.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 50,
+        "where": "Sec. 2.18.3, Table 2.16"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "No oscillator on this block. Bring a clock in on a PCLK pin (shared I/O, two per bank), e.g. PCLKT0_0 on PT65A (ball B11). Single-ended clocks go on PCLKT pins only; a differential clock on a PCLKT/PCLKC pair. Keep the oscillator's output within its bank's VCCIO and decouple its supply (the TN draws a 600 Ohm bead, 1 uF and 0.1 uF).",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 23,
+        "where": "Sec. 10, Figure 10.1; PCLK pins in the pinout's Dual Function column; checklist items 6.3 and 6.4, p. 30"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "Dual-function balls labelled as I/O here: in master SPI, DOUT/CSON (PB15B, R3) can chain a second FPGA; GPLL inputs, PCLK and VREF1 pins are listed in the pinout's Dual Function column.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "pinout",
+        "where": "Dual Function column; DOUT in MSPI, TN Table 6.3, p. 15"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "True LVDS inputs and outputs are only on the left and right banks (2, 3, 6, 7) and outputs only on A/B pairs; the top and bottom banks can emulate LVDS outputs with external resistors.",
+      "basis": "guideline",
+      "source": {
+        "doc": "tn",
+        "page": 25,
+        "where": "Sec. 12"
+      }
+    }
+  ],
+  "ercExpected": [
+    {
+      "type": "isolated_pin_label",
+      "why": "Every I/O ball carries a label named after its pin, and the MSPI_ balls a flash net, each on that pin alone: the board the block goes into connects them."
+    }
+  ],
+  "layout": {
+    "layers": 6,
+    "parts": {
+      "U1": {
+        "at": [
+          100.0,
+          100.0
+        ]
+      },
+      "FB1": {
+        "at": [
+          92.0,
+          89.3
+        ],
+        "side": "back"
+      },
+      "C24": {
+        "at": [
+          94.5,
+          89.3
+        ],
+        "side": "back"
+      },
+      "C25": {
+        "at": [
+          96.5,
+          89.3
+        ],
+        "side": "back"
+      },
+      "C26": {
+        "at": [
+          98.5,
+          89.3
+        ],
+        "side": "back"
+      },
+      "C27": {
+        "at": [
+          100.5,
+          89.3
+        ],
+        "side": "back"
+      },
+      "C28": {
+        "at": [
+          103.0,
+          89.3
+        ],
+        "side": "back"
+      },
+      "C29": {
+        "at": [
+          105.5,
+          89.3
+        ],
+        "side": "back"
+      },
+      "C30": {
+        "at": [
+          107.5,
+          89.3
+        ],
+        "side": "back"
+      },
+      "C32": {
+        "at": [
+          91.5,
+          87.8
+        ],
+        "side": "back"
+      },
+      "C33": {
+        "at": [
+          93.5,
+          87.8
+        ],
+        "side": "back"
+      },
+      "C35": {
+        "at": [
+          112.3,
+          91.5
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C36": {
+        "at": [
+          112.3,
+          93.5
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C37": {
+        "at": [
+          112.3,
+          95.5
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C39": {
+        "at": [
+          112.3,
+          97.5
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C40": {
+        "at": [
+          112.3,
+          99.5
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C41": {
+        "at": [
+          112.3,
+          101.5
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C31": {
+        "at": [
+          87.7,
+          92.0
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C34": {
+        "at": [
+          87.7,
+          95.0
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C38": {
+        "at": [
+          87.7,
+          98.0
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C42": {
+        "at": [
+          87.7,
+          101.0
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C43": {
+        "at": [
+          87.7,
+          103.5
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C44": {
+        "at": [
+          87.7,
+          105.5
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C45": {
+        "at": [
+          87.7,
+          107.5
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C46": {
+        "at": [
+          86.2,
+          92.0
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C47": {
+        "at": [
+          86.2,
+          94.5
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C48": {
+        "at": [
+          86.2,
+          96.5
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C49": {
+        "at": [
+          86.2,
+          98.5
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C50": {
+        "at": [
+          86.2,
+          101.0
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C51": {
+        "at": [
+          86.2,
+          103.5
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C52": {
+        "at": [
+          86.2,
+          105.5
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C53": {
+        "at": [
+          86.2,
+          108.0
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "R1": {
+        "at": [
+          82.5,
+          112.2
+        ],
+        "side": "back"
+      },
+      "R2": {
+        "at": [
+          85.5,
+          112.2
+        ],
+        "side": "back"
+      },
+      "R3": {
+        "at": [
+          88.5,
+          112.2
+        ],
+        "side": "back"
+      },
+      "R5": {
+        "at": [
+          91.5,
+          112.2
+        ],
+        "side": "back"
+      },
+      "R6": {
+        "at": [
+          82.5,
+          115.0
+        ],
+        "side": "back"
+      },
+      "R7": {
+        "at": [
+          85.5,
+          115.0
+        ],
+        "side": "back"
+      },
+      "R9": {
+        "at": [
+          88.5,
+          115.0
+        ],
+        "side": "back"
+      },
+      "R11": {
+        "at": [
+          91.5,
+          115.0
+        ],
+        "side": "back"
+      },
+      "R13": {
+        "at": [
+          82.5,
+          117.8
+        ],
+        "side": "back"
+      },
+      "R4": {
+        "at": [
+          85.5,
+          117.8
+        ],
+        "side": "back"
+      },
+      "R8": {
+        "at": [
+          88.5,
+          117.8
+        ],
+        "side": "back"
+      },
+      "R10": {
+        "at": [
+          91.5,
+          117.8
+        ],
+        "side": "back"
+      },
+      "R12": {
+        "at": [
+          82.5,
+          120.6
+        ],
+        "side": "back"
+      },
+      "C1": {
+        "at": [
+          96.0,
+          110.7
+        ],
+        "side": "back"
+      },
+      "C2": {
+        "at": [
+          98.0,
+          110.7
+        ],
+        "side": "back"
+      },
+      "C3": {
+        "at": [
+          100.0,
+          110.7
+        ],
+        "side": "back"
+      },
+      "C4": {
+        "at": [
+          102.0,
+          110.7
+        ],
+        "side": "back"
+      },
+      "C5": {
+        "at": [
+          104.0,
+          110.7
+        ],
+        "side": "back"
+      },
+      "C6": {
+        "at": [
+          106.0,
+          110.7
+        ],
+        "side": "back"
+      },
+      "C7": {
+        "at": [
+          108.0,
+          110.7
+        ],
+        "side": "back"
+      },
+      "C8": {
+        "at": [
+          110.0,
+          110.7
+        ],
+        "side": "back"
+      },
+      "C9": {
+        "at": [
+          112.0,
+          110.7
+        ],
+        "side": "back"
+      },
+      "C10": {
+        "at": [
+          96.0,
+          112.2
+        ],
+        "side": "back"
+      },
+      "C11": {
+        "at": [
+          98.0,
+          112.2
+        ],
+        "side": "back"
+      },
+      "C12": {
+        "at": [
+          100.0,
+          112.2
+        ],
+        "side": "back"
+      },
+      "C13": {
+        "at": [
+          102.0,
+          112.2
+        ],
+        "side": "back"
+      },
+      "C14": {
+        "at": [
+          104.0,
+          112.2
+        ],
+        "side": "back"
+      },
+      "C15": {
+        "at": [
+          106.0,
+          112.2
+        ],
+        "side": "back"
+      },
+      "C16": {
+        "at": [
+          108.0,
+          112.2
+        ],
+        "side": "back"
+      },
+      "C17": {
+        "at": [
+          110.0,
+          112.2
+        ],
+        "side": "back"
+      },
+      "C18": {
+        "at": [
+          112.0,
+          112.2
+        ],
+        "side": "back"
+      },
+      "C19": {
+        "at": [
+          96.0,
+          113.7
+        ],
+        "side": "back"
+      },
+      "C20": {
+        "at": [
+          98.0,
+          113.7
+        ],
+        "side": "back"
+      },
+      "C21": {
+        "at": [
+          100.5,
+          113.7
+        ],
+        "side": "back"
+      },
+      "C22": {
+        "at": [
+          103.5,
+          113.7
+        ],
+        "side": "back"
+      },
+      "C23": {
+        "at": [
+          106.5,
+          113.7
+        ],
+        "side": "back"
+      }
+    },
+    "zones": [
+      {
+        "net": "GND",
+        "layer": "In1.Cu",
+        "outline": [
+          [
+            80.0,
+            80.0
+          ],
+          [
+            120.0,
+            80.0
+          ],
+          [
+            120.0,
+            120.0
+          ],
+          [
+            80.0,
+            120.0
+          ]
+        ],
+        "clearance": 0.1,
+        "minThickness": 0.1
+      },
+      {
+        "net": "+3V3",
+        "layer": "In4.Cu",
+        "outline": [
+          [
+            80.0,
+            80.0
+          ],
+          [
+            120.0,
+            80.0
+          ],
+          [
+            120.0,
+            120.0
+          ],
+          [
+            80.0,
+            120.0
+          ]
+        ],
+        "clearance": 0.1,
+        "minThickness": 0.1
+      },
+      {
+        "net": "+1V1",
+        "layer": "In4.Cu",
+        "outline": [
+          [
+            97.76,
+            97.76
+          ],
+          [
+            102.24,
+            97.76
+          ],
+          [
+            102.24,
+            109.6
+          ],
+          [
+            120.0,
+            109.6
+          ],
+          [
+            120.0,
+            120.0
+          ],
+          [
+            94.5,
+            120.0
+          ],
+          [
+            94.5,
+            109.6
+          ],
+          [
+            100.56,
+            109.6
+          ],
+          [
+            100.56,
+            102.24
+          ],
+          [
+            97.76,
+            102.24
+          ]
+        ],
+        "priority": 1,
+        "clearance": 0.1,
+        "minThickness": 0.1
+      }
+    ],
+    "netClasses": [
+      {
+        "name": "BGA",
+        "nets": [
+          "P*",
+          "TCK",
+          "TMS",
+          "TDI",
+          "TDO",
+          "INITN",
+          "DONE",
+          "CCLK",
+          "CFG_*",
+          "MSPI_*",
+          "VCCAUX",
+          "unconnected-(U1*"
+        ],
+        "trackWidth": 0.1,
+        "clearance": 0.1,
+        "viaDiameter": 0.45,
+        "viaDrill": 0.2
+      },
+      {
+        "name": "BGA power",
+        "nets": [
+          "GND",
+          "+1V1",
+          "+2V5",
+          "+3V3"
+        ],
+        "trackWidth": 0.2,
+        "clearance": 0.1,
+        "viaDiameter": 0.45,
+        "viaDrill": 0.2
+      }
+    ],
+    "boardRules": {
+      "min_clearance": 0.1,
+      "min_track_width": 0.1,
+      "min_via_diameter": 0.45,
+      "min_through_hole_diameter": 0.2,
+      "min_via_annular_width": 0.1,
+      "min_hole_clearance": 0.2,
+      "min_hole_to_hole": 0.25
+    },
+    "fanout": [
+      "U1"
+    ],
+    "fabReferences": true,
+    "rules": [
+      {
+        "severity": "required",
+        "text": "A 6-layer board. In1.Cu is a GND plane. In2.Cu and In3.Cu take the escapes of the inner balls: a breakout of all 200 I/O of this package does not fit on fewer layers. In4.Cu is split: +3V3 for the VCCIO balls, and a +1V1 island over the ring of VCC balls that runs south, through rows of ground balls only, to the +1V1 decoupling south of the part. Keep the planes whole under the BGA.",
+        "basis": "convention"
+      },
+      {
+        "severity": "recommended",
+        "text": "Lattice: all power from power planes, and each power pin with its own decoupling capacitor as close as possible. GND, +1V1 and +3V3 come from planes here; the four VCCAUX balls are a filtered rail routed as 0.1 mm tracks (it draws little current), each with its own escape. 0402 capacitors do not fit between the vias under the BGA, so they sit on the back round the ball field.",
+        "basis": "guideline",
+        "source": {
+          "doc": "tn",
+          "page": 28,
+          "where": "Section 15, Layout Recommendations, items 1 and 2"
+        }
+      },
+      {
+        "severity": "required",
+        "text": "The layout's net classes go into your board before you route on: BGA signals (and VCCAUX) 0.1 mm tracks with 0.1 mm clearance and 0.45/0.2 mm vias; power the same clearance and via. 0.1 mm track and space and a 0.2 mm drill are a fine-line process: check that your board house offers it.",
+        "basis": "convention"
+      },
+      {
+        "severity": "info",
+        "text": "Fanned out when the block is built: the outer two rings leave on the top layer, every other ball takes a short 45° track to a via in the gap between four balls (never in a pad) and leaves on an inner layer or the bottom. Every escape ends two pitches (1.6 mm) outside the ball field: route on from there.",
+        "basis": "convention"
+      }
+    ]
+  }
+}

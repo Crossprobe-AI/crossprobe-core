@@ -177,9 +177,9 @@ stroke-linecap:round; stroke-linejoin:round;"
 <circle cx="15.600" cy="14.010" r="0.225" /> 
 <circle cx="11.510" cy="2.400" r="0.225" /> 
 <circle cx="2.945" cy="11.485" r="0.225" /> 
-<circle cx="3.500" cy="10.200" r="0.225" /> 
 <circle cx="3.000" cy="10.700" r="0.225" /> 
 <circle cx="1.800" cy="13.000" r="0.225" /> 
+<circle cx="3.500" cy="10.200" r="0.225" /> 
 <circle cx="10.425" cy="15.600" r="0.225" /> 
 <circle cx="6.970" cy="2.400" r="0.225" /> 
 <circle cx="11.275" cy="16.300" r="0.225" /> 
@@ -576,23 +576,6 @@ L8.200 9.800
 <path d="M9.400 9.400
 L9.800 9.800
 " />
-</g>
-<g style="fill:none; 
-stroke:#C83434; stroke-width:0.100; stroke-opacity:1; 
-stroke-linecap:round; stroke-linejoin:round;">
-<path d="M5.400 8.600
-L4.100 8.600
-" />
-<path d="M4.100 8.600
-L3.500 9.200
-" />
-<path d="M3.500 9.200
-L3.500 10.200
-" />
-</g>
-<g style="fill:none; 
-stroke:#C83434; stroke-width:0.200; stroke-opacity:1; 
-stroke-linecap:round; stroke-linejoin:round;">
 <path d="M10.200 8.600
 L11.000 9.400
 " />
@@ -613,6 +596,19 @@ L1.800 11.800
 " />
 <path d="M1.800 11.800
 L1.800 13.000
+" />
+</g>
+<g style="fill:none; 
+stroke:#C83434; stroke-width:0.100; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<path d="M5.400 8.600
+L4.100 8.600
+" />
+<path d="M4.100 8.600
+L3.500 9.200
+" />
+<path d="M3.500 9.200
+L3.500 10.200
 " />
 <path style="fill:#4D7FC4; fill-opacity:1.000; stroke:none;fill-rule:evenodd;"
 d="M 2.230,5.760
@@ -1383,9 +1379,9 @@ Z" />
 <circle cx="15.600" cy="14.010" r="0.225" /> 
 <circle cx="11.510" cy="2.400" r="0.225" /> 
 <circle cx="2.945" cy="11.485" r="0.225" /> 
-<circle cx="3.500" cy="10.200" r="0.225" /> 
 <circle cx="3.000" cy="10.700" r="0.225" /> 
 <circle cx="1.800" cy="13.000" r="0.225" /> 
+<circle cx="3.500" cy="10.200" r="0.225" /> 
 <circle cx="10.425" cy="15.600" r="0.225" /> 
 <circle cx="6.970" cy="2.400" r="0.225" /> 
 <circle cx="11.275" cy="16.300" r="0.225" /> 
@@ -1588,29 +1584,6 @@ L11.510 2.400
 <path d="M2.400 11.485
 L2.945 11.485
 " />
-</g>
-<g style="fill:none; 
-stroke:#4D7FC4; stroke-width:0.100; stroke-opacity:1; 
-stroke-linecap:round; stroke-linejoin:round;">
-<path d="M8.600 3.800
-L8.600 2.500
-" />
-<path d="M8.600 2.500
-L8.510 2.400
-" />
-<path d="M3.500 10.200
-L3.500 12.600
-" />
-<path d="M3.500 12.600
-L6.400 15.500
-" />
-<path d="M6.400 15.500
-L6.480 15.600
-" />
-</g>
-<g style="fill:none; 
-stroke:#4D7FC4; stroke-width:0.200; stroke-opacity:1; 
-stroke-linecap:round; stroke-linejoin:round;">
 <path d="M14.200 9.800
 L15.300 9.800
 " />
@@ -1659,6 +1632,29 @@ L4.500 15.500
 <path d="M4.500 15.500
 L4.480 15.600
 " />
+</g>
+<g style="fill:none; 
+stroke:#4D7FC4; stroke-width:0.100; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<path d="M8.600 3.800
+L8.600 2.500
+" />
+<path d="M8.600 2.500
+L8.510 2.400
+" />
+<path d="M3.500 10.200
+L3.500 12.600
+" />
+<path d="M3.500 12.600
+L6.400 15.500
+" />
+<path d="M6.400 15.500
+L6.480 15.600
+" />
+</g>
+<g style="fill:none; 
+stroke:#4D7FC4; stroke-width:0.200; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
 <path d="M9.725 15.600
 L10.425 15.600
 " />
@@ -1769,9 +1765,9 @@ Z" />
 <circle cx="15.600" cy="14.010" r="0.100" /> 
 <circle cx="11.510" cy="2.400" r="0.100" /> 
 <circle cx="2.945" cy="11.485" r="0.100" /> 
-<circle cx="3.500" cy="10.200" r="0.100" /> 
 <circle cx="3.000" cy="10.700" r="0.100" /> 
 <circle cx="1.800" cy="13.000" r="0.100" /> 
+<circle cx="3.500" cy="10.200" r="0.100" /> 
 <circle cx="10.425" cy="15.600" r="0.100" /> 
 <circle cx="6.970" cy="2.400" r="0.100" /> 
 <circle cx="11.275" cy="16.300" r="0.100" /> 
