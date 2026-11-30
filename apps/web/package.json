@@ -22,6 +22,8 @@
     "./plot/plot": "./src/plot/plot.ts",
     "./render/types": "./src/render/types.ts",
     "./requirements/requirements": "./src/requirements/requirements.ts",
+    "./three/board3d": "./src/three/board3d.ts",
+    "./three/models": "./src/three/models.ts",
     "./server/bundled-libs": "./server/bundled-libs.ts",
     "./ui/Compact": "./src/ui/Compact.tsx",
     "./ui/CopyField": "./src/ui/CopyField.tsx",
