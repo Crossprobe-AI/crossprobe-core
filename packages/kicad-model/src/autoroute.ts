@@ -1804,8 +1804,9 @@ function viaBeside(pad: Pad, cls: { trackWidth: number }, rules: DesignRules, ne
  * Before routing, as designers fan out the ground pins of fine-pitch parts: each SMD pad of a
  * poured net that has another pad within 1 mm (QFP, QFN, connector contacts) and nothing on it
  * yet gets a via beside it into the net's zone on another layer, so signal routes can't hem it in.
+ * With `every`, every SMD pad of the net does (a power plane: its pins take vias into it, not tracks).
  */
-export function fanoutPours(board: Board, rules: DesignRules, net: string): MultiLayerRoute[] {
+export function fanoutPours(board: Board, rules: DesignRules, net: string, every = false): MultiLayerRoute[] {
   const zones = board.zones.filter((z) => !z.keepout && z.net === net);
   if (!zones.length) return [];
   const cls = netClassOf(rules, net);
@@ -1817,10 +1818,17 @@ export function fanoutPours(board: Board, rules: DesignRules, net: string): Mult
   for (const fp of board.footprints)
     for (const pad of fp.pads) {
       if (pad.net !== net || pad.type !== "smd" || used(pad.at)) continue;
-      if (!fp.pads.some((q) => q !== pad && Math.hypot(q.at.x - pad.at.x, q.at.y - pad.at.y) < 1)) continue;
+      if (!every && !fp.pads.some((q) => q !== pad && Math.hypot(q.at.x - pad.at.x, q.at.y - pad.at.y) < 1)) continue;
       const others = [...items, ...placed];
+      // Over a zone of the net on another layer, where no other net's zone of higher priority takes
+      // that layer (a split plane's island).
+      const over = (v: Point, layer: string) =>
+        zones.some((z) =>
+          z.layers.some((l) => l !== layer && board.copperLayers.includes(l) && !board.zones.some((o) => !o.keepout && o.net !== net && o.priority > z.priority && o.layers.includes(l) && insidePolygon(o.outline, v))) &&
+          insidePolygon(z.outline, v),
+        );
       const ok = (v: Point, layer: string) =>
-        zones.some((z) => z.layers.some((l) => l !== layer && board.copperLayers.includes(l)) && insidePolygon(z.outline, v)) &&
+        over(v, layer) &&
         !inNoViaArea(board, v, cls.viaDiameter / 2) &&
     holesClear(board, rules, v, { size: cls.viaDiameter, drill: cls.viaDrill }, out.flatMap((o) => o.vias)) &&
         holeClearOfCopper(others, rules, v, cls.viaDrill, net) &&
@@ -1908,8 +1916,10 @@ export interface FanoutEvent {
    * "dogbone": a short 45° track from a ball to the gap between it and three others.
    * "via": the via at the end of a dogbone: into the net's plane (`plane`), or for a signal routed on from there.
    * "unused": after routing, fan-out copper the net's route didn't need (unusedFanout), taken up again.
+   * "join": a track under the part from this ball's via to another via of its net (a supply with
+   * several balls, routed like a signal).
    */
-  kind: "escape" | "dogbone" | "via" | "unused";
+  kind: "escape" | "dogbone" | "via" | "unused" | "join";
   reference: string;
   pad: string;
   /** The board's net name, with its sheet path ("/PB4A", "GND"): a design spec's nets are named without it. */
@@ -2164,10 +2174,23 @@ export function fanoutBga(board: Board, rules: DesignRules, references?: string[
       if (!t) taken.set(layer, (t = { points: new Uint8Array(Wd * Hd), diagonals: new Set() }));
       return t;
     };
+    /**
+     * A track's width between two vias a pitch apart: its class's, or necked down to what passes there
+     * (a supply's wider track, inside the field only: it widens again where the route goes on), clear
+     * of both vias' copper and of their holes by the rules.
+     */
+    const neck = (cls: { trackWidth: number; clearance: number; viaDiameter: number; viaDrill: number }) => {
+      const copper = grid.pitch - cls.viaDiameter - 2 * Math.max(cls.clearance, rules.minClearance);
+      const holes = grid.pitch - cls.viaDrill - 2 * (rules.holeClearance ?? 0);
+      const fits = Math.floor(Math.min(copper, holes) * 1000 + 1e-6) / 1000;
+      return cls.trackWidth <= fits || fits < Math.max(rules.minTrackWidth ?? 0, 0.05) ? cls.trackWidth : Math.max(fits, rules.minTrackWidth ?? 0);
+    };
     const DIR8: Array<[number, number]> = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
-    const escape = (from: [number, number], quadrant: BgaQuadrant, t: { points: Uint8Array; diagonals: Set<number> }): Array<[number, number]> | undefined => {
+    // To an edge (a quadrant's side), or to another via of the field ([X, Y], doubled coordinates).
+    const escape = (from: [number, number], quadrant: BgaQuadrant | [number, number], t: { points: Uint8Array; diagonals: Set<number> }): Array<[number, number]> | undefined => {
+      const target = Array.isArray(quadrant) ? key(quadrant[0], quadrant[1]) : -1;
       const goal = (X: number, Y: number) =>
-        quadrant === "top" ? Y === -off : quadrant === "bottom" ? Y === 2 * (grid.rows - 1) + off : quadrant === "left" ? X === -off : X === 2 * (grid.cols - 1) + off;
+        target >= 0 ? key(X, Y) === target : quadrant === "top" ? Y === -off : quadrant === "bottom" ? Y === 2 * (grid.rows - 1) + off : quadrant === "left" ? X === -off : X === 2 * (grid.cols - 1) + off;
       // Dijkstra over (point, direction): length, and a little for each turn.
       const cost = new Map<number, number>();
       const prev = new Map<number, number>();
@@ -2193,7 +2216,7 @@ export function fanoutBga(board: Board, rules: DesignRules, references?: string[
           const nX = X + dx, nY = Y + dy;
           if (!inside(nX, nY)) return;
           const nk = key(nX, nY);
-          if (viaAt[nk] || t.points[nk]) return;
+          if ((viaAt[nk] && nk !== target) || t.points[nk]) return;
           if (dx && dy && (viaAt[key(X + dx, Y)] || viaAt[key(X, Y + dy)] || t.diagonals.has(Math.min(key(X + dx, Y), key(X, Y + dy)) * Wd * Hd + Math.max(key(X + dx, Y), key(X, Y + dy))))) return;
           const nc = c + (dx && dy ? Math.SQRT2 : 1) + (d !== 8 && d !== nd ? 0.3 : 0);
           const ns = state(nk, nd);
@@ -2222,25 +2245,70 @@ export function fanoutBga(board: Board, rules: DesignRules, references?: string[
     const several = (n: string) => ((balls.get(n) ?? 0) > 1 ? 0 : 1);
     for (const { b, via } of dogbones.sort((p, q) => several(p.b.net) - several(q.b.net) || p.b.ring - q.b.ring)) {
       const cls = netClassOf(rules, b.net);
-      const width = cls.trackWidth;
+      // Its class's width, or necked down to what passes between two vias a pitch apart (a supply's
+      // wider track, inside the field only: it widens again where the route goes on from the escape).
+      const width = neck(cls);
       const from = onLattice(via);
       if (!from) continue;
       const layers = [...routingLayers(board, b.net)].filter((l) => l !== b.layer).sort((p, q) => (p.startsWith("In") ? 0 : 1) - (q.startsWith("In") ? 0 : 1));
-      for (const layer of layers) {
-        const t = takenOn(layer);
-        const path = escape(from, b.quadrant, t);
-        if (!path) continue;
-        // Its corners, in board coordinates.
-        const corners = path.filter((q, i) => {
-          const p = path[i - 1], n = path[i + 1];
-          return !p || !n || q[0] - p[0] !== n[0] - q[0] || q[1] - p[1] !== n[1] - q[1];
-        });
-        const pts = corners.map(([X, Y], i) => (i ? grid.toBoard(X / 2, Y / 2) : via));
-        if (!trackOk(b.net, layer, pts, width)) continue;
-        mark(path, t);
-        add(b.net, layer, pts, width);
-        emit(b, "escape", pts, undefined, layer);
-        break;
+      // Its own side first, on every layer; then the other sides, nearest edge first (a side walled
+      // in by the vias of a field of ground balls has no way out).
+      const edge: Record<BgaQuadrant, number> = { left: b.col, right: grid.cols - 1 - b.col, top: b.row, bottom: grid.rows - 1 - b.row };
+      const sides = [b.quadrant, ...(Object.keys(edge) as BgaQuadrant[]).filter((q) => q !== b.quadrant).sort((p, q) => edge[p] - edge[q])];
+      escaping: for (const side of sides)
+        for (const layer of layers) {
+          const t = takenOn(layer);
+          const path = escape(from, side, t);
+          if (!path) continue;
+          // Its corners, in board coordinates.
+          const corners = path.filter((q, i) => {
+            const p = path[i - 1], n = path[i + 1];
+            return !p || !n || q[0] - p[0] !== n[0] - q[0] || q[1] - p[1] !== n[1] - q[1];
+          });
+          const pts = corners.map(([X, Y], i) => (i ? grid.toBoard(X / 2, Y / 2) : via));
+          if (!trackOk(b.net, layer, pts, width)) continue;
+          mark(path, t);
+          add(b.net, layer, pts, width);
+          emit(b, "escape", pts, undefined, layer);
+          break escaping;
+        }
+    }
+    // A net with several balls here, routed like a signal (a supply with no plane): its vias are
+    // joined to each other under the part as well, nearest first, on whichever layer has a way
+    // between the vias (the router's grid would not find one), so the balls connect even where an
+    // escape found no way out.
+    const byNet = new Map<string, Array<{ b: Ball; via: Point }>>();
+    for (const d of dogbones) if ((balls.get(d.b.net) ?? 0) > 1) (byNet.get(d.b.net) ?? byNet.set(d.b.net, []).get(d.b.net)!).push(d);
+    for (const [net, list] of byNet) {
+      const width = neck(netClassOf(rules, net));
+      // Prim's: each via not yet joined to its nearest joined one.
+      const joined = [list[0]!];
+      const rest = list.slice(1);
+      while (rest.length) {
+        let best = { i: 0, from: joined[0]!, d: Infinity };
+        rest.forEach((r, i) => joined.forEach((j) => {
+          const d = Math.hypot(r.via.x - j.via.x, r.via.y - j.via.y);
+          if (d < best.d) best = { i, from: j, d };
+        }));
+        const next = rest.splice(best.i, 1)[0]!;
+        joined.push(next);
+        const a = onLattice(best.from.via), z = onLattice(next.via);
+        if (!a || !z) continue;
+        for (const layer of [...routingLayers(board, net)].filter((l) => l !== next.b.layer)) {
+          const t = takenOn(layer);
+          const path = escape(a, z, t);
+          if (!path) continue;
+          const corners = path.filter((q, i) => {
+            const p = path[i - 1], n = path[i + 1];
+            return !p || !n || q[0] - p[0] !== n[0] - q[0] || q[1] - p[1] !== n[1] - q[1];
+          });
+          const pts = corners.map(([X, Y], i) => (i === 0 ? best.from.via : i === corners.length - 1 ? next.via : grid.toBoard(X / 2, Y / 2)));
+          if (!trackOk(net, layer, pts, width)) continue;
+          mark(path, t);
+          add(net, layer, pts, width);
+          emit(next.b, "join", pts, undefined, layer);
+          break;
+        }
       }
     }
   }

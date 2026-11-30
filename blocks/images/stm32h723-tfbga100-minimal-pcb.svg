@@ -126,6 +126,7 @@ stroke-linecap:round; stroke-linejoin:round;"
 <circle cx="11.400" cy="8.200" r="0.225" /> 
 <circle cx="6.600" cy="9.800" r="0.225" /> 
 <circle cx="11.400" cy="9.800" r="0.225" /> 
+<circle cx="10.600" cy="8.200" r="0.225" /> 
 <circle cx="6.600" cy="10.600" r="0.225" /> 
 <circle cx="11.400" cy="10.600" r="0.225" /> 
 <circle cx="6.600" cy="11.400" r="0.225" /> 
@@ -481,6 +482,9 @@ stroke-linecap:round; stroke-linejoin:round;">
 <path d="M11.000 9.400
 L11.400 9.800
 " />
+<path d="M10.200 8.600
+L10.600 8.200
+" />
 </g>
 <g style="fill:none; 
 stroke:#C83434; stroke-width:0.100; stroke-opacity:1; 
@@ -575,9 +579,6 @@ L8.200 9.800
 " />
 <path d="M9.400 9.400
 L9.800 9.800
-" />
-<path d="M10.200 8.600
-L11.000 9.400
 " />
 <path d="M3.800 11.000
 L3.300 11.000
@@ -1328,6 +1329,7 @@ Z" />
 <circle cx="11.400" cy="8.200" r="0.225" /> 
 <circle cx="6.600" cy="9.800" r="0.225" /> 
 <circle cx="11.400" cy="9.800" r="0.225" /> 
+<circle cx="10.600" cy="8.200" r="0.225" /> 
 <circle cx="6.600" cy="10.600" r="0.225" /> 
 <circle cx="11.400" cy="10.600" r="0.225" /> 
 <circle cx="6.600" cy="11.400" r="0.225" /> 
@@ -1430,10 +1432,22 @@ L3.800 9.800
 " />
 </g>
 <g style="fill:none; 
-stroke:#4D7FC4; stroke-width:0.200; stroke-opacity:1; 
+stroke:#4D7FC4; stroke-width:0.150; stroke-opacity:1; 
 stroke-linecap:round; stroke-linejoin:round;">
 <path d="M11.400 9.800
 L14.200 9.800
+" />
+<path d="M10.600 8.200
+L11.000 8.600
+" />
+<path d="M11.000 8.600
+L14.200 8.600
+" />
+<path d="M11.400 9.800
+L10.600 9.000
+" />
+<path d="M10.600 9.000
+L10.600 8.200
 " />
 </g>
 <g style="fill:none; 
@@ -1593,16 +1607,10 @@ L15.500 9.600
 <path d="M15.500 9.600
 L15.600 9.480
 " />
-<path d="M15.600 9.480
-L15.500 9.500
+<path d="M14.200 8.600
+L14.500 8.600
 " />
-<path d="M15.500 9.500
-L15.000 9.000
-" />
-<path d="M15.000 9.000
-L15.000 8.100
-" />
-<path d="M15.000 8.100
+<path d="M14.500 8.600
 L15.500 7.600
 " />
 <path d="M15.500 7.600
@@ -1714,6 +1722,7 @@ Z" />
 <circle cx="11.400" cy="8.200" r="0.100" /> 
 <circle cx="6.600" cy="9.800" r="0.100" /> 
 <circle cx="11.400" cy="9.800" r="0.100" /> 
+<circle cx="10.600" cy="8.200" r="0.100" /> 
 <circle cx="6.600" cy="10.600" r="0.100" /> 
 <circle cx="11.400" cy="10.600" r="0.100" /> 
 <circle cx="6.600" cy="11.400" r="0.100" /> 
