@@ -911,10 +911,16 @@ export class Editor {
               return t;
             });
             const fresh = new Set(inserted.symbolUuids);
+            // The units of one block part (U1 unit A, B, …) share the reference its first unit gets.
+            const blockRef = new Map(inserted.symbols.map((x) => [x.uuid, x.blockReference]));
+            const given = new Map<string, string>();
             for (const a of planAnnotation(schematic, { mode: "unannotated" })) {
               if (!fresh.has(a.symbolUuid)) continue; // leave the user's own unnumbered parts alone
+              const key = `${a.sheetPath}\u0000${blockRef.get(a.symbolUuid) ?? a.symbolUuid}`;
+              const reference = given.get(key) ?? a.reference;
+              given.set(key, reference);
               const n = findItem(root, a.symbolUuid);
-              if (n) setSymbolField(n, "Reference", a.reference, a.sheetPath);
+              if (n) setSymbolField(n, "Reference", reference, a.sheetPath);
             }
           }
           // The block's board, if it has one and the project has a board: footprints linked to the new
