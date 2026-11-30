@@ -127,12 +127,16 @@ export interface BlockLayout {
    * screen). `side: "back"` flips it to the back after rotating, mirrored left/right in place.
    */
   parts: Record<string, { at: [number, number]; rotate?: number; side?: "front" | "back" }>;
-  /** Copper layers: 2 (F.Cu, B.Cu; the default) or 4 (F.Cu, In1.Cu, In2.Cu, B.Cu). */
-  layers?: 2 | 4;
+  /** Copper layers: 2 (F.Cu, B.Cu; the default), 4 or 6 (F.Cu, In1.Cu … B.Cu). */
+  layers?: 2 | 4 | 6;
   tracks?: Array<{ net: string; layer?: string; width: number; path: BoardPoint[] }>;
   vias?: Array<{ net: string; at: BoardPoint; size?: number; drill?: number }>;
-  /** Copper pours (planes): a net on one layer inside an outline (board coordinates); filled by the build. */
-  zones?: Array<{ net: string; layer: string; outline: Array<[number, number]>; clearance?: number; minThickness?: number; thermalGap?: number; thermalWidth?: number }>;
+  /**
+   * Copper pours (planes): a net on one layer inside an outline (board coordinates); filled by the
+   * build. A zone of higher `priority` fills first and the others keep clear of it (a split plane:
+   * a core supply's island inside the I/O supply's plane).
+   */
+  zones?: Array<{ net: string; layer: string; outline: Array<[number, number]>; priority?: number; clearance?: number; minThickness?: number; thermalGap?: number; thermalWidth?: number }>;
   /**
    * Net classes the layout is drawn with, by the spec's net names (KiCad's wildcards * and ?). They go into
    * the project the block is checked in, and the block's page lists them: a board the block goes into needs them too.

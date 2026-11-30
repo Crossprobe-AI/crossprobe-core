@@ -10,11 +10,12 @@
  * by name ("C1.1"), so a route stays attached when a footprint moves.
  */
 import { arg, findChild, findChildren, format, headOf, insertAt, isList, parse, serialize, setArg, str, type List } from "@crossprobe/kicad-sexpr";
-import { autorouteAll, fanoutBga, fanoutPours, stitchToPours, unusedFanout, type MultiLayerRoute } from "./autoroute.js";
+import { autorouteAll, bgaGrid, fanoutBga, fanoutPours, stitchToPours, unusedFanout, type MultiLayerRoute } from "./autoroute.js";
 import { parseBoard } from "./board.js";
+import type { Point } from "./geometry.js";
 import { addTrack, addVia, addZone, boardRoot, deleteBoardItem, findBoardItem, flipFootprint, moveBoardItem, newBoardUuid, rotateBoardItem, rotatePoint, setCopperLayerCount, setFootprintField, setPadNet, setZoneFills } from "./board-edit.js";
 import { footprintPath, placeFootprint } from "./board-update.js";
-import { findUnconnected } from "./copper.js";
+import { findUnconnected, netIslands } from "./copper.js";
 import { buildNetlist } from "./connectivity.js";
 import { stableUuids, type BlockSpec, type BoardPoint, type InsertedBlock } from "./design-block.js";
 import { netClassOf, projectDesignRules } from "./drc.js";
@@ -101,7 +102,8 @@ export function generateBlockBoard(spec: BlockSpec, schematicText: string, footp
   const placed = new Map<string, { node: List; at: { x: number; y: number }; angle: number }>();
   for (const part of spec.parts) {
     const place = layout.parts[part.ref];
-    if (!place) continue;
+    // A part of several units is one footprint: placed for its first unit's entry, with every unit's pads.
+    if (!place || placed.has(part.ref)) continue;
     if (!part.footprint) throw new Error(`${part.ref} is placed but has no footprint`);
     const symbol = symbols.get(part.ref);
     if (!symbol) throw new Error(`${part.ref} is not in the schematic`);
@@ -169,7 +171,7 @@ export function generateBlockBoard(spec: BlockSpec, schematicText: string, footp
   }
   for (const v of layout.vias ?? []) addVia(root, { at: where(v.at), size: v.size ?? SIDE.via, drill: v.drill ?? SIDE.drill, layers: ["F.Cu", "B.Cu"], net: netName(v.net) });
   for (const z of layout.zones ?? [])
-    addZone(root, { net: netName(z.net), layers: [z.layer], outline: z.outline.map(([x, y]) => ({ x, y })), clearance: z.clearance, minThickness: z.minThickness, thermalGap: z.thermalGap, thermalWidth: z.thermalWidth });
+    addZone(root, { net: netName(z.net), layers: [z.layer], outline: z.outline.map(([x, y]) => ({ x, y })), priority: z.priority, clearance: z.clearance, minThickness: z.minThickness, thermalGap: z.thermalGap, thermalWidth: z.thermalWidth });
 
   /** Fill the zones (stitching to a pour looks for its fill). */
   const refill = () => {
@@ -205,14 +207,44 @@ export function generateBlockBoard(spec: BlockSpec, schematicText: string, footp
     const poured = [...new Set((layout.zones ?? []).map((z) => netName(z.net)))];
     for (const net of poured) for (const r of fanoutPours(board(), rules, net)) lay(net, r);
     const b = board();
-    const todo = findUnconnected(b).filter((u) => !poured.includes(u.net)).map((u) => ({ from: u.a.at, to: u.b.at, net: u.net }));
+    // Nets with the most pads first (a supply routed like a signal goes round the field: it needs the room).
+    const pads = new Map<string, number>();
+    for (const fp of b.footprints) for (const q of fp.pads) if (q.net) pads.set(q.net, (pads.get(q.net) ?? 0) + 1);
+    const todo = findUnconnected(b)
+      .filter((u) => !poured.includes(u.net))
+      .map((u) => ({ from: u.a.at, to: u.b.at, net: u.net }))
+      .sort((p, q) => (pads.get(q.net) ?? 0) - (pads.get(p.net) ?? 0));
     autorouteAll(b, rules, todo).forEach((r, i) => r && lay(todo[i]!.net, r));
+    // What is left often joins balls inside a ball field, the nearest anchors but no way between them:
+    // route again from each side's copper outside the fields (the escapes' ends, the parts' pads).
+    const fields = layout.fanout.flatMap((ref) => {
+      const fp = b.footprints.find((f) => f.reference === ref);
+      const g = fp && bgaGrid(fp);
+      if (!g) return [];
+      const c = [g.toBoard(-0.5, -0.5), g.toBoard(g.cols - 0.5, -0.5), g.toBoard(-0.5, g.rows - 0.5), g.toBoard(g.cols - 0.5, g.rows - 0.5)];
+      return [{ x0: Math.min(...c.map((q) => q.x)), y0: Math.min(...c.map((q) => q.y)), x1: Math.max(...c.map((q) => q.x)), y1: Math.max(...c.map((q) => q.y)) }];
+    });
+    const outside = (q: { x: number; y: number }) => !fields.some((f) => q.x > f.x0 && q.x < f.x1 && q.y > f.y0 && q.y < f.y1);
+    const again = board();
+    const retry: Array<{ from: Point; to: Point; net: string }> = [];
+    for (const u of findUnconnected(again)) {
+      if (poured.includes(u.net) || (outside(u.a.at) && outside(u.b.at))) continue;
+      const islands = netIslands(again, u.net);
+      const of = (q: Point) => islands.find((isl) => isl.some((x) => Math.hypot(x.at.x - q.x, x.at.y - q.y) < 1e-6)) ?? [];
+      const A = of(u.a.at).map((x) => x.at).filter(outside);
+      const B = of(u.b.at).map((x) => x.at).filter(outside);
+      let best: { from: Point; to: Point; d: number } | undefined;
+      for (const a of A) for (const c of B) {
+        const d = Math.hypot(a.x - c.x, a.y - c.y);
+        if (!best || d < best.d) best = { from: a, to: c, d };
+      }
+      if (best) retry.push({ from: best.from, to: best.to, net: u.net });
+    }
+    if (retry.length) autorouteAll(again, rules, retry).forEach((r, i) => r && lay(retry[i]!.net, r));
     refill();
     for (const net of poured) for (const r of stitchToPours(board(), rules, net)) lay(net, r);
     // The fan-out the routes didn't need, on nets with more than one pad here (a lone pad's escape stays).
     const done = board();
-    const pads = new Map<string, number>();
-    for (const fp of done.footprints) for (const q of fp.pads) if (q.net) pads.set(q.net, (pads.get(q.net) ?? 0) + 1);
     const netOf = new Map<string, string>([...done.tracks, ...done.vias].map((t) => [t.uuid, t.net]));
     for (const u of unusedFanout(done, layout.fanout)) if ((pads.get(netOf.get(u) ?? "") ?? 0) > 1) deleteBoardItem(root, u);
     root.children.splice(root.children.indexOf(edge), 1);
