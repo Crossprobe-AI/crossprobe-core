@@ -1508,7 +1508,9 @@ export function App() {
                         // (Before the ground pins' vias, which would otherwise take the gaps between the balls.)
                         const bga: EditOp[] = bgas.length ? [{ op: "fanoutBga", file: f, references: bgas }] : [];
                         const route: EditOp[] = bgas.length ? [{ op: "autoroute", file: f }] : todo.length ? [{ op: "autoroute", file: f, connections: todo.map((u) => ({ from: u.a.at, to: u.b.at, net: u.net })) }] : [];
-                        if (todo.length || stitch.length) edit([...bga, ...fanout, ...route, ...stitch]);
+                        // Last, what of the fan-out the routes didn't need.
+                        const unused: EditOp[] = bgas.length ? [{ op: "fanoutBga", file: f, references: bgas, unused: true }, ...(poured.size ? [{ op: "refillZones" as const, file: f }] : [])] : [];
+                        if (todo.length || stitch.length) edit([...bga, ...fanout, ...route, ...stitch, ...unused]);
                       }}
                                   title="Route every unrouted connection automatically (nets with a copper pour are left to it); undo if you don't like it"
                                 >

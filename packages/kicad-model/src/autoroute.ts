@@ -16,6 +16,7 @@ import { copperItems, netClassOf, shapeBox, shapeDistance, slotted, trackConflic
 import type { Point } from "./geometry.js";
 import { boardArea } from "./zone-fill.js";
 import { netIslands, type CopperAnchor } from "./copper.js";
+import { planCleanup } from "./cleanup.js";
 import { textPen, textStrokes } from "./fab.js";
 import { coupledRoute, diffPairSizes, diffPartnerOnBoard, pairEscape, pairObstacles, partnerPads } from "./diff-pair.js";
 
@@ -1891,20 +1892,28 @@ export function bgaGrid(fp: Board["footprints"][number]): BgaGrid | undefined {
   return undefined;
 }
 
+/**
+ * How far past the outer ring the escapes end, in pitches: past the row of vias one pitch out (an
+ * outer ground ball's, when the gaps round it are taken), which would leave the router's grid no
+ * room to start from an end beside one.
+ */
+const REACH = 2;
+
 /** What fanoutBga reports to traceRouting, ball by ball. */
 export interface FanoutEvent {
   /**
    * "escape": a ball of the outer two rings leaves on its own layer, out past the outer ring (no via).
    * "dogbone": a short 45° track from a ball to the gap between it and three others.
    * "via": the via at the end of a dogbone: into the net's plane (`plane`), or for a signal routed on from there.
+   * "unused": after routing, fan-out copper the net's route didn't need (unusedFanout), taken up again.
    */
-  kind: "escape" | "dogbone" | "via";
+  kind: "escape" | "dogbone" | "via" | "unused";
   reference: string;
   pad: string;
   net: string;
   ring: number;
   quadrant: BgaQuadrant;
-  /** The copper layer of the track (escape, dogbone); for a via, the layer it starts on. */
+  /** The copper layer of the track (escape, dogbone, unused); for a via, the layer it starts on. */
   layer: string;
   /** The track, from the ball out (escape, dogbone); for a via, its centre alone. */
   points: Point[];
@@ -2032,7 +2041,7 @@ export function fanoutBga(board: Board, rules: DesignRules, references?: string[
         // Straight out (diagonally at a corner); the second ring first to the gap on its side
         // between two of the outermost, then out through it.
         const o = outward(b);
-        const pts = escapeOf(b, b.ring === 0 ? grid.toBoard(b.col + o.x, b.row + o.y) : grid.toBoard(b.col + o.along.x / 2 + o.x * 2, b.row + o.along.y / 2 + o.y * 2));
+        const pts = escapeOf(b, b.ring === 0 ? grid.toBoard(b.col + o.x * REACH, b.row + o.y * REACH) : grid.toBoard(b.col + o.along.x / 2 + o.x * (REACH + 1), b.row + o.along.y / 2 + o.y * (REACH + 1)));
         if (!trackOk(b.net, b.layer, pts, width)) {
           skipped.push({ reference: grid.reference, pad: b.pad.number, why: "its escape between the outer balls does not clear them with its net class" });
           continue;
@@ -2071,8 +2080,8 @@ export function fanoutBga(board: Board, rules: DesignRules, references?: string[
       const s = o.x ? b.sy : b.sx;
       const at = (dc: number, dr: number) => grid.toBoard(b.col + dc, b.row + dr);
       const vc = b.sx / 2, vr = b.sy / 2;
-      // The via is half a pitch out from its ball; the end is one pitch past the outer ring.
-      const out = b.ring + 0.5;
+      // The via is half a pitch out from its ball; the end is as far past the outer ring as the escapes on top.
+      const out = b.ring + REACH - 0.5;
       const ways = [
         [at(vc, vr), at(vc + o.x * out, vr + o.y * out)],
         ...[s, -s].map((t) => [at(vc, vr), at(vc + (along.x * t + o.x) / 2, vr + (along.y * t + o.y) / 2), at(vc + (along.x * t) / 2 + o.x * out, vr + (along.y * t) / 2 + o.y * out)]),
@@ -2092,6 +2101,44 @@ export function fanoutBga(board: Board, rules: DesignRules, references?: string[
     }
   }
   return { fanouts: [...out].map(([net, route]) => ({ net, route })), skipped };
+}
+
+/**
+ * After routing: the fan-out copper of the BGAs (`references`, else every one) that its net turned out
+ * not to need, because the route went another way when the escape's end was crowded: tracks with an
+ * end that touches nothing and vias joined on one layer only, over and over (KiCad's cleanup of
+ * dangling tracks and vias). Only on nets now fully routed with no pour (a net still open keeps its
+ * fan-out to be routed from), and only round the BGA. The uuids to delete; traceRouting hears each as
+ * an "unused" fan-out event.
+ */
+export function unusedFanout(board: Board, references?: string[]): string[] {
+  const out: string[] = [];
+  for (const fp of board.footprints) {
+    if (references && !references.includes(fp.reference)) continue;
+    const grid = bgaGrid(fp);
+    if (!grid) continue;
+    const poured = new Set(board.zones.filter((z) => !z.keepout && z.net).map((z) => z.net));
+    const nets = new Set(grid.balls.map((b) => b.pad.net).filter((n): n is string => !!n && !poured.has(n) && netIslands(board, n).length === 1));
+    if (!nets.size) continue;
+    // Round the BGA: its grid and as far out as its escapes reach.
+    const pts = [grid.toBoard(-REACH - 1, -REACH - 1), grid.toBoard(grid.cols + REACH, -REACH - 1), grid.toBoard(-REACH - 1, grid.rows + REACH), grid.toBoard(grid.cols + REACH, grid.rows + REACH)];
+    const box = { x0: Math.min(...pts.map((p) => p.x)), y0: Math.min(...pts.map((p) => p.y)), x1: Math.max(...pts.map((p) => p.x)), y1: Math.max(...pts.map((p) => p.y)) };
+    const inBox = (p: Point) => p.x >= box.x0 && p.x <= box.x1 && p.y >= box.y0 && p.y <= box.y1;
+    const mine = { ...board, tracks: board.tracks.filter((t) => nets.has(t.net)), vias: board.vias.filter((v) => nets.has(v.net)) };
+    const plan = planCleanup(mine, { vias: false, merge: false, inPads: false, dangling: true, danglingVias: true });
+    for (const it of plan.items) {
+      if (!inBox(it.at)) continue;
+      for (const uuid of it.uuids) {
+        const t = board.tracks.find((x) => x.uuid === uuid);
+        const v = t ? undefined : board.vias.find((x) => x.uuid === uuid);
+        if ((t && !(inBox(t.start) && inBox(t.end))) || (!t && !v)) continue;
+        out.push(uuid);
+        const ball = grid.balls.find((b) => b.pad.net === it.net);
+        if (ball) trace?.fanout?.({ kind: "unused", reference: grid.reference, pad: ball.pad.number, net: it.net, ring: ball.ring, quadrant: ball.quadrant, layer: t ? t.layer : board.copperLayers[0]!, points: t ? [t.start, t.end] : [v!.at] });
+      }
+    }
+  }
+  return out;
 }
 
 /**

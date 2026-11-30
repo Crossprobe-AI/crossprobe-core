@@ -152,6 +152,7 @@ import {
   fanoutPours,
   fanoutBga,
   findUnconnected,
+  unusedFanout,
   routeWithVias,
   copperItems,
   netClassOf,
@@ -324,8 +325,11 @@ export type EditOp =
   /** `deadline` (a `Date.now()` time): connections not started by then are left unrouted. */
   /** Without `connections`: what is unconnected when it runs, nets with a copper pour excepted (after a fan-out, say). */
   | { op: "autoroute"; file: string; connections?: Array<{ from: Point; to: Point; net: string }>; deadline?: number }
-  /** Dogbone fan-out of the BGAs (`references`, else every one): see fanoutBga. */
-  | { op: "fanoutBga"; file: string; references?: string[] }
+  /**
+   * Dogbone fan-out of the BGAs (`references`, else every one): see fanoutBga. With `unused`, after
+   * routing: takes up the fan-out copper the routes didn't need instead (unusedFanout).
+   */
+  | { op: "fanoutBga"; file: string; references?: string[]; unused?: boolean }
   /**
    * One route of a net through points chosen by hand, each optionally on a layer (routeThrough);
    * fails if a stretch finds no way, or none by `deadline` (a `Date.now()` time).
@@ -548,7 +552,7 @@ export function describeOp(op: EditOp): string {
     case "setGraphicPoints": return op.label ?? "Resize shape";
     case "setZoneOutline": return op.label ?? "Edit zone outline";
     case "autoroute": return !op.connections ? "Autoroute" : op.connections.length === 1 ? `Autoroute ${op.connections[0]!.net}` : `Autoroute ${op.connections.length} connections`;
-    case "fanoutBga": return "Fan out BGA";
+    case "fanoutBga": return op.unused ? "Take up unused fan-out" : "Fan out BGA";
     case "setProjectRules": return op.exclude ? "Exclude DRC finding" : op.include ? "Include DRC finding" : op.removeClass ? `Remove net class ${op.removeClass}` : op.classPatterns ? `Nets of ${op.classPatterns.name}` : "Board setup";
     case "setSchematicDrawing": return "Schematic formatting";
     case "setErcExclusions": return op.exclude ? "Exclude ERC finding" : "Include ERC finding";
@@ -1066,6 +1070,12 @@ function applyBoardOp(root: List, op: EditOp, doc: Document, read: (file: string
     case "fanoutBga": {
       const rules = projectDesignRules(read(op.file.replace(/\.kicad_pcb$/, ".kicad_pro")));
       const board = parseBoard(serialize(doc));
+      if (op.unused) {
+        const gone = unusedFanout(board, op.references);
+        for (const u of gone) deleteBoardItem(root, u);
+        pruneGroups(root, gone);
+        break;
+      }
       const span: [string, string] = [board.copperLayers[0]!, board.copperLayers[board.copperLayers.length - 1]!];
       for (const { net, route } of fanoutBga(board, rules, op.references).fanouts) {
         const cls = netClassOf(rules, net);
