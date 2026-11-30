@@ -2068,35 +2068,109 @@ export function fanoutBga(board: Board, rules: DesignRules, references?: string[
       emit(b, "via", [spot], b.planeLayer);
       if (!b.planeLayer) dogbones.push({ b, via: spot });
     }
-    // Then each signal's via on out past the outer ring, on a layer below (inner ones first): straight
-    // along the via's own column, else half a pitch aside into the channel between two columns of vias
-    // (the side away from the centre first). The router's grid keeps more room round a via than the
-    // exact rules do, and would not find these ways between the vias itself; past the BGA it can.
-    for (const { b } of dogbones.sort((p, q) => p.b.ring - q.b.ring)) {
+    // Then each signal's via on out past the outer ring, on a layer below (outer rings first, inner
+    // layers before the bottom). The router's grid keeps more room round a via than the exact rules do
+    // and would not find the ways between the vias itself, so this is routed here, on a lattice of half
+    // a pitch: the ball positions, the gaps between them and the points halfway (a track there passes
+    // a via half a pitch away). A track takes a point no via or other track has, and a diagonal step
+    // passes no via and crosses no other diagonal. The way found is checked exactly, as any track is.
+    const Wd = 2 * (grid.cols - 1) + 4 * REACH + 1, Hd = 2 * (grid.rows - 1) + 4 * REACH + 1;
+    const off = 2 * REACH; // doubled grid coordinates start at -2·REACH
+    const key = (X: number, Y: number) => (Y + off) * Wd + (X + off);
+    const inside = (X: number, Y: number) => X >= -off && Y >= -off && X + off < Wd && Y + off < Hd;
+    // Doubled grid coordinates of a board point, when it lies on the lattice.
+    const o0 = grid.toBoard(0, 0), ox = grid.toBoard(1, 0), oy = grid.toBoard(0, 1);
+    const ex = { x: ox.x - o0.x, y: ox.y - o0.y }, ey = { x: oy.x - o0.x, y: oy.y - o0.y };
+    const det = ex.x * ey.y - ex.y * ey.x;
+    const onLattice = (p: Point): [number, number] | undefined => {
+      const dx = p.x - o0.x, dy = p.y - o0.y;
+      const c = (dx * ey.y - dy * ey.x) / det, r = (ex.x * dy - ex.y * dx) / det;
+      const X = Math.round(2 * c), Y = Math.round(2 * r);
+      return Math.abs(2 * c - X) < 0.05 && Math.abs(2 * r - Y) < 0.05 && inside(X, Y) ? [X, Y] : undefined;
+    };
+    const viaAt = new Uint8Array(Wd * Hd);
+    for (const v of made) {
+      const q = onLattice(v);
+      if (q) viaAt[key(q[0], q[1])] = 1;
+    }
+    const taken = new Map<string, { points: Uint8Array; diagonals: Set<number> }>();
+    const takenOn = (layer: string) => {
+      let t = taken.get(layer);
+      if (!t) taken.set(layer, (t = { points: new Uint8Array(Wd * Hd), diagonals: new Set() }));
+      return t;
+    };
+    const DIR8: Array<[number, number]> = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+    const escape = (from: [number, number], quadrant: BgaQuadrant, t: { points: Uint8Array; diagonals: Set<number> }): Array<[number, number]> | undefined => {
+      const goal = (X: number, Y: number) =>
+        quadrant === "top" ? Y === -off : quadrant === "bottom" ? Y === 2 * (grid.rows - 1) + off : quadrant === "left" ? X === -off : X === 2 * (grid.cols - 1) + off;
+      // Dijkstra over (point, direction): length, and a little for each turn.
+      const cost = new Map<number, number>();
+      const prev = new Map<number, number>();
+      const state = (k: number, d: number) => k * 9 + d;
+      const open: Array<[number, number]> = [[0, state(key(from[0], from[1]), 8)]];
+      cost.set(open[0]![1], 0);
+      while (open.length) {
+        let bi = 0;
+        for (let i = 1; i < open.length; i++) if (open[i]![0] < open[bi]![0]) bi = i;
+        const [c, s] = open.splice(bi, 1)[0]!;
+        if (c > (cost.get(s) ?? Infinity)) continue;
+        const k = Math.floor(s / 9), d = s % 9;
+        const X = (k % Wd) - off, Y = Math.floor(k / Wd) - off;
+        if (goal(X, Y)) {
+          const path: Array<[number, number]> = [];
+          for (let at: number | undefined = s; at !== undefined; at = prev.get(at)) {
+            const kk = Math.floor(at / 9);
+            path.unshift([(kk % Wd) - off, Math.floor(kk / Wd) - off]);
+          }
+          return path;
+        }
+        DIR8.forEach(([dx, dy], nd) => {
+          const nX = X + dx, nY = Y + dy;
+          if (!inside(nX, nY)) return;
+          const nk = key(nX, nY);
+          if (viaAt[nk] || t.points[nk]) return;
+          if (dx && dy && (viaAt[key(X + dx, Y)] || viaAt[key(X, Y + dy)] || t.diagonals.has(Math.min(key(X + dx, Y), key(X, Y + dy)) * Wd * Hd + Math.max(key(X + dx, Y), key(X, Y + dy))))) return;
+          const nc = c + (dx && dy ? Math.SQRT2 : 1) + (d !== 8 && d !== nd ? 0.3 : 0);
+          const ns = state(nk, nd);
+          if (nc >= (cost.get(ns) ?? Infinity)) return;
+          cost.set(ns, nc);
+          prev.set(ns, s);
+          open.push([nc, ns]);
+        });
+      }
+      return undefined;
+    };
+    const mark = (path: Array<[number, number]>, t: { points: Uint8Array; diagonals: Set<number> }) => {
+      path.forEach(([X, Y], i) => {
+        if (i) t.points[key(X, Y)] = 1;
+        const p = path[i - 1];
+        if (p && p[0] !== X && p[1] !== Y) {
+          const a = key(X, p[1]), b = key(p[0], Y);
+          t.diagonals.add(Math.min(a, b) * Wd * Hd + Math.max(a, b));
+        }
+      });
+    };
+    for (const { b, via } of dogbones.sort((p, q) => p.b.ring - q.b.ring)) {
       const cls = netClassOf(rules, b.net);
       const width = cls.trackWidth;
-      const o = outward(b);
-      const along = o.x ? { x: 0, y: 1 } : { x: 1, y: 0 };
-      const s = o.x ? b.sy : b.sx;
-      const at = (dc: number, dr: number) => grid.toBoard(b.col + dc, b.row + dr);
-      const vc = b.sx / 2, vr = b.sy / 2;
-      // The via is half a pitch out from its ball; the end is as far past the outer ring as the escapes on top.
-      const out = b.ring + REACH - 0.5;
-      const ways = [
-        [at(vc, vr), at(vc + o.x * out, vr + o.y * out)],
-        ...[s, -s].map((t) => [at(vc, vr), at(vc + (along.x * t + o.x) / 2, vr + (along.y * t + o.y) / 2), at(vc + (along.x * t) / 2 + o.x * out, vr + (along.y * t) / 2 + o.y * out)]),
-      ];
+      const from = onLattice(via);
+      if (!from) continue;
       const layers = [...routingLayers(board, b.net)].filter((l) => l !== b.layer).sort((p, q) => (p.startsWith("In") ? 0 : 1) - (q.startsWith("In") ? 0 : 1));
-      let done = false;
-      for (const pts of ways) {
-        for (const layer of layers)
-          if (trackOk(b.net, layer, pts, width)) {
-            add(b.net, layer, pts, width);
-            emit(b, "escape", pts, undefined, layer);
-            done = true;
-            break;
-          }
-        if (done) break;
+      for (const layer of layers) {
+        const t = takenOn(layer);
+        const path = escape(from, b.quadrant, t);
+        if (!path) continue;
+        // Its corners, in board coordinates.
+        const corners = path.filter((q, i) => {
+          const p = path[i - 1], n = path[i + 1];
+          return !p || !n || q[0] - p[0] !== n[0] - q[0] || q[1] - p[1] !== n[1] - q[1];
+        });
+        const pts = corners.map(([X, Y], i) => (i ? grid.toBoard(X / 2, Y / 2) : via));
+        if (!trackOk(b.net, layer, pts, width)) continue;
+        mark(path, t);
+        add(b.net, layer, pts, width);
+        emit(b, "escape", pts, undefined, layer);
+        break;
       }
     }
   }
