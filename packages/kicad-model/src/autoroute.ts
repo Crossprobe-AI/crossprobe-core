@@ -462,6 +462,36 @@ function reachable(g: Grid, masks: Uint8Array[], via: Uint8Array | undefined, st
  */
 let stopAt = Infinity;
 
+/**
+ * What the router does, step by step, for a picture of it at work (an animation of Route all).
+ * Nothing is reported unless traceRouting is running.
+ */
+export interface RouteTrace {
+  /** A search for one route starts: on this grid (cell k is at x0 + (k % W)·pitch, y0 + ⌊k / W⌋·pitch), over these layers. */
+  search?(s: { net: string; layers: string[]; x0: number; y0: number; W: number; H: number; pitch: number }): void;
+  /** The search looks at a cell on layers[layer] (a cell is looked at once per direction it is reached from). */
+  expand?(layer: number, cell: number): void;
+  /** Route all starts on these connections (the `index` below is into them). */
+  begin?(connections: Array<{ from: Point; to: Point; net: string }>): void;
+  /** Route all puts down copper for connection `index` (its tracks and vias), or takes it up again. */
+  placed?(index: number, copper: CopperItem[]): void;
+  lifted?(index: number): void;
+}
+let trace: RouteTrace | undefined;
+/** The search reporting to `trace` (a route's own search, not the probes around it). */
+let watched = false;
+
+/** Run `f` (autorouteAll, say) reporting what the router does to `t`. */
+export function traceRouting<T>(t: RouteTrace, f: () => T): T {
+  const was = trace;
+  trace = t;
+  try {
+    return f();
+  } finally {
+    trace = was;
+  }
+}
+
 function search(
   g: Grid,
   masks: Uint8Array[],
@@ -695,6 +725,7 @@ function searchWith(
         break;
       }
       if (++expanded > cap) return "capped";
+      if (watched) trace!.expand?.(l, c);
       if ((expanded & 4095) === 0 && Date.now() > stopAt) return "capped";
       const base = gs[st]!;
       const i = c % W;
@@ -872,7 +903,14 @@ export function routeWithVias(board: Board, rules: DesignRules, req: MultiLayerR
   let vias: Point[] = [];
   // Two vias of one route can still end up too close to each other: the second is then ruled out and the search run again.
   for (let tries = 0; ; tries++) {
-    const path = search(g, masks, via, 25, { cell: s, layers: startLayers }, { cell: t, layers: goalLayers }, undefined, req.costly && layers.map((l) => req.costly![l] ?? 1));
+    if (trace) trace.search?.({ net: req.net, layers, x0: g.x0, y0: g.y0, W: g.W, H: g.H, pitch: g.pitch });
+    watched = !!trace;
+    let path: Array<[number, number]> | undefined;
+    try {
+      path = search(g, masks, via, 25, { cell: s, layers: startLayers }, { cell: t, layers: goalLayers }, undefined, req.costly && layers.map((l) => req.costly![l] ?? 1));
+    } finally {
+      watched = false;
+    }
     if (!path) return undefined;
     // Split into runs at layer changes; each change is a via.
     runs = [];
@@ -1393,6 +1431,16 @@ function routeAll(board: Board, rules: DesignRules, connections: Array<{ from: P
   const base = copperItems(board);
   const routes: Array<MultiLayerRoute | undefined> = [];
   const made = new Map<number, CopperItem[]>();
+  trace?.begin?.(connections);
+  if (trace) {
+    // Every change to the copper put down, as it happens.
+    const t = trace;
+    const set = made.set.bind(made);
+    const del = made.delete.bind(made);
+    made.set = (k, v) => (t.placed?.(k, v), set(k, v));
+    made.delete = (k) => (made.has(k) && t.lifted?.(k), del(k));
+    made.clear = () => [...made.keys()].forEach((k) => made.delete(k));
+  }
   const all = () => plus(base, [...made.values()].flat());
   const itemsOf = (r: MultiLayerRoute, net: string): CopperItem[] => {
     const cls = netClassOf(rules, net);
