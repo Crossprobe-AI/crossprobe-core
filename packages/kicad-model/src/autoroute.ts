@@ -144,6 +144,45 @@ function rasterize(g: Grid, it: CopperItem, clr: number, mark: (k: number) => vo
   }
 }
 
+/**
+ * How far a new via's ring keeps from every pad, its own net's too: none of it may lie on a pad, as
+ * solder would wick down the hole. It may come right up to one (a BGA's dogbone vias sit that close
+ * between the balls). Vias a part asks for in its pads are placed by the caller, not by the router.
+ */
+const VIA_PAD_GAP = 0;
+
+/** Is a via of radius r at v clear of every pad by VIA_PAD_GAP? */
+function viaOffPads(items: CopperItem[], v: Point, r: number): boolean {
+  const disc: Shape = { kind: "seg", a: v, b: v, r };
+  const reach = r + VIA_PAD_GAP;
+  for (const it of items) {
+    if (it.item.kind !== "pad") continue;
+    if (v.x < it.box.x0 - reach || v.x > it.box.x1 + reach || v.y < it.box.y0 - reach || v.y > it.box.y1 + reach) continue;
+    for (const sh of it.shapes) if (shapeDistance(disc, sh, reach).dist < VIA_PAD_GAP - 1e-9) return false;
+  }
+  return true;
+}
+
+/**
+ * Cells where a via of radius r would be in or against a pad, kept per board (the pads are in the
+ * base items; the routes Route all adds on top have none).
+ */
+const padViaCache = new WeakMap<CopperItem[], Map<string, Uint8Array>>();
+function padViaMask(g: Grid, items: CopperItem[], r: number): Uint8Array {
+  const base = layered.get(items)?.base ?? items;
+  let m = padViaCache.get(base);
+  if (!m) padViaCache.set(base, (m = new Map()));
+  const key = `${r}\0${g.pitch}\0${g.x0},${g.y0},${g.W},${g.H}`;
+  let mask = m.get(key);
+  if (!mask) {
+    mask = new Uint8Array(g.W * g.H);
+    const out = mask;
+    for (const it of base) if (it.item.kind === "pad") rasterize(g, it, r + VIA_PAD_GAP + g.pitch / 2, (k) => (out[k] = 1));
+    m.set(key, mask);
+  }
+  return mask;
+}
+
 /** Enough slack that a straight or diagonal step between two free cells stays clear. */
 const slackOf = (g: Grid) => g.pitch * 0.75;
 
@@ -874,6 +913,9 @@ export function routeWithVias(board: Board, rules: DesignRules, req: MultiLayerR
       const m = cachedObstacles(g, board, rules, items, req.net, l, reach);
       for (let k = 0; k < via.length; k++) if (m.blocked[k]) via[k] = 0;
     }
+    // Nor in or against a pad, its own net's included (viaOffPads has the last word).
+    const nearPads = padViaMask(g, items, req.via.size / 2);
+    for (let k = 0; k < via.length; k++) if (nearPads[k]) via[k] = 0;
   }
   const at = (c: number) => ({ x: g.x0 + (c % g.W) * g.pitch, y: g.y0 + Math.floor(c / g.W) * g.pitch });
   // No via where its hole would be too close to another hole. Copper clearance already keeps other
@@ -947,6 +989,7 @@ export function routeWithVias(board: Board, rules: DesignRules, req: MultiLayerR
   for (const v of vias) {
     for (const l of layers) if (trackConflicts(solid, rules, { a: v, b: v, width: req.via.size, layer: l, net: req.net }).length) return undefined;
     if (!holesClear(board, rules, v, req.via, vias.filter((o) => o !== v), madeVias) || !holeClearOfCopper(solid, rules, v, req.via.drill, req.net)) return undefined;
+    if (!viaOffPads(items, v, req.via.size / 2)) return undefined;
   }
   return { runs: runs.filter((r) => r.points.length > 1), vias };
 }
@@ -1675,6 +1718,7 @@ export function stitchToPours(board: Board, rules: DesignRules, net: string): Mu
     !inNoViaArea(board, v, cls.viaDiameter / 2) &&
     holesClear(board, rules, v, { size: cls.viaDiameter, drill: cls.viaDrill }, out.flatMap((o) => o.vias)) &&
     holeClearOfCopper(others, rules, v, cls.viaDrill, net) &&
+    viaOffPads(others, v, r) &&
     !board.copperLayers.some((l) => trackConflicts(others, rules, { a: v, b: v, width: cls.viaDiameter, layer: l, net }).length);
   for (const isl of islands) {
     if (isl === main) continue;
@@ -1730,7 +1774,7 @@ function viaBeside(pad: Pad, cls: { trackWidth: number }, rules: DesignRules, ne
   const layer = pad.layers.find((l) => copper.includes(l));
   if (!layer || pad.type !== "smd") return undefined; // through-hole pads reach every layer's pour already
   let best: { points: Point[]; via: Point; layer: string; d: number } | undefined;
-  // From just off the pad (a via may touch its own pad, not sit in it: solder would wick away) outwards.
+  // From just off the pad outwards (`ok` keeps the via's ring off every pad: see viaOffPads).
   const reach = Math.min(pad.size.x, pad.size.y) / 2 + 0.05;
   for (let k = 0; k < 16; k++) {
     const a = (k * Math.PI) / 8;
@@ -1771,6 +1815,7 @@ export function fanoutPours(board: Board, rules: DesignRules, net: string): Mult
         !inNoViaArea(board, v, cls.viaDiameter / 2) &&
     holesClear(board, rules, v, { size: cls.viaDiameter, drill: cls.viaDrill }, out.flatMap((o) => o.vias)) &&
         holeClearOfCopper(others, rules, v, cls.viaDrill, net) &&
+        viaOffPads(others, v, r) &&
         !board.copperLayers.some((l) => trackConflicts(others, rules, { a: v, b: v, width: cls.viaDiameter, layer: l, net }).length);
       const b = viaBeside(pad, cls, rules, net, others, ok, board.copperLayers, 1.5);
       if (!b) continue;
