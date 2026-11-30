@@ -1440,7 +1440,9 @@ export function pouredLayers(board: Board, net: string): string[] {
  * at least half the board on a layer that carries nothing else of note, like In1.Cu = GND).
  */
 export function routingLayers(board: Board, net: string): string[] {
-  const xs = board.outline.flatMap((o) => o.points);
+  // The board's extent; one with no outline yet (a design block) spans its parts and pours.
+  let xs = board.outline.flatMap((o) => o.points);
+  if (!xs.length) xs = [...board.footprints.map((f) => f.at), ...board.zones.filter((z) => !z.keepout).flatMap((z) => z.outline)];
   if (!xs.length) return board.copperLayers;
   const bw = Math.max(...xs.map((p) => p.x)) - Math.min(...xs.map((p) => p.x));
   const bh = Math.max(...xs.map((p) => p.y)) - Math.min(...xs.map((p) => p.y));
@@ -1937,12 +1939,15 @@ export interface BgaFanout {
  * A ball of a net poured on another layer (ground, a power plane) gets that via whatever its ring:
  * it lands in the plane and takes no track. Balls of no net, of a net with no other pad, or with
  * copper on them already are left alone, as is anything that would not clear what is on the board
- * (it is listed in `skipped`). `references` limits it to those parts.
+ * (it is listed in `skipped`). `references` limits it to those parts. With `alone`, a ball whose net
+ * has no other pad is fanned out too (a breakout: what it connects to comes later), though not a pin
+ * left open (KiCad's "unconnected-(…)" nets). A plane ball with no gap of its own left shares a
+ * neighbour's via of its net.
  *
  * The vias are the net class's (a 0.8 mm pitch takes a 0.45/0.2 mm via or smaller, and a clearance
  * under 0.15 mm). Route all then routes the balls on from the vias and the escapes' ends.
  */
-export function fanoutBga(board: Board, rules: DesignRules, references?: string[]): { fanouts: BgaFanout[]; skipped: Array<{ reference: string; pad: string; why: string }> } {
+export function fanoutBga(board: Board, rules: DesignRules, references?: string[], options: { alone?: boolean } = {}): { fanouts: BgaFanout[]; skipped: Array<{ reference: string; pad: string; why: string }> } {
   const items = copperItems(board).filter((it) => it.item.kind !== "zone");
   const placed: CopperItem[] = [];
   const made: Point[] = [];
@@ -1990,7 +1995,7 @@ export function fanoutBga(board: Board, rules: DesignRules, references?: string[
     const cc = (grid.cols - 1) / 2, rc = (grid.rows - 1) / 2;
     const plan = grid.balls.flatMap((b) => {
       const net = b.pad.net;
-      if (!net || (padsOf.get(net) ?? 0) < 2 || used(net, b.pad.at)) return [];
+      if (!net || (padsOf.get(net) ?? 0) < (options.alone && !net.startsWith("unconnected-(") ? 1 : 2) || used(net, b.pad.at)) return [];
       const layer = b.pad.layers.find((l) => board.copperLayers.includes(l));
       if (!layer) return [];
       // Away from the centre (a ball on a centre line goes the same way as those right of or below it).
@@ -2061,7 +2066,17 @@ export function fanoutBga(board: Board, rules: DesignRules, references?: string[
       const pathTo = (v: Point) => (v === spots[4] ? escapeOf(b, v) : [b.pad.at, v]);
       const spot = spots.find((v) => trackOk(b.net, b.layer, pathTo(v), width) && viaOk(b.net, v, via));
       if (!spot) {
-        skipped.push({ reference: grid.reference, pad: b.pad.number, why: `a ${via.size}/${via.drill} mm via (its net class) does not fit in the gap between four balls` });
+        // No gap of its own left: a via of its net in a gap round it already (a neighbour's) takes it too.
+        const mine = out.get(b.net)?.vias ?? [];
+        const shared = [[b.sx, b.sy], [-b.sx, b.sy], [b.sx, -b.sy], [-b.sx, -b.sy]]
+          .map(([dx, dy]) => b.corner(dx!, dy!))
+          .find((v) => mine.some((m) => Math.hypot(m.x - v.x, m.y - v.y) < 1e-6) && trackOk(b.net, b.layer, [b.pad.at, v], width));
+        if (shared) {
+          add(b.net, b.layer, [b.pad.at, shared], width);
+          emit(b, "dogbone", [b.pad.at, shared]);
+          continue;
+        }
+        skipped.push({ reference: grid.reference, pad: b.pad.number, why: `a ${via.size}/${via.drill} mm via (its net class) does not fit in the gap between four balls, and no via of its net is in one` });
         continue;
       }
       add(b.net, b.layer, pathTo(spot), width, spot, via.size / 2);
