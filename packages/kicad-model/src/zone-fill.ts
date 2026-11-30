@@ -453,7 +453,12 @@ function fillZoneLayer(zone: Zone, layer: string, ctx: FillContext): Paths {
       } else if (on) anchors.push(v.at);
       continue;
     }
-    if (on && ctx.flashed(v, layer)) holes.push(...circle(v.at, v.size / 2 + clearanceTo(v.net)));
+    if (on && ctx.flashed(v, layer)) {
+      holes.push(...circle(v.at, v.size / 2 + clearanceTo(v.net)));
+      // Its hole keeps the board's hole clearance as well, which reaches further than the ring's
+      // clearance when the ring is thin (a 0.45/0.2 mm via, 0.1 mm clearance, 0.25 mm hole clearance).
+      if ((rules.holeClearance ?? 0) > 0 && v.drill / 2 + rules.holeClearance! > v.size / 2 + clearanceTo(v.net)) holes.push(...circle(v.at, v.drill / 2 + rules.holeClearance!));
+    }
     // Not on this layer, or no copper here: just the drilled hole.
     else holes.push(...circle(v.at, v.drill / 2 + Math.max(rules.holeClearance ?? 0, clearanceTo(v.net))));
   }
