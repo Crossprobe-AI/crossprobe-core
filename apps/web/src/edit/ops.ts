@@ -150,6 +150,8 @@ import {
   STACKUPS,
   exclusionKey,
   fanoutPours,
+  connectionsOutsideBgas,
+  type MultiLayerRoute,
   fanoutBga,
   findUnconnected,
   unusedFanout,
@@ -1064,13 +1066,18 @@ function applyBoardOp(root: List, op: EditOp, doc: Document, read: (file: string
       const span: [string, string] = [board.copperLayers[0]!, board.copperLayers[board.copperLayers.length - 1]!];
       const poured = new Set(board.zones.filter((z) => !z.keepout && z.net).map((z) => z.net));
       const connections = op.connections ?? findUnconnected(board).filter((u) => !poured.has(u.net)).map((u) => ({ from: u.a.at, to: u.b.at, net: u.net }));
-      autorouteAll(board, rules, connections, op.deadline).forEach((r, i) => {
-        const net = connections[i]!.net;
-        if (!r) return;
+      const lay = (net: string, r: MultiLayerRoute) => {
         const cls = netClassOf(rules, net);
         for (const run of r.runs) for (let k = 1; k < run.points.length; k++) addTrack(root, { start: run.points[k - 1]!, end: run.points[k]!, width: run.width ?? cls.trackWidth, layer: run.layer, net });
         for (const v of r.vias) addVia(root, { at: v, size: cls.viaDiameter, drill: cls.viaDrill, layers: span, net });
-      });
+      };
+      autorouteAll(board, rules, connections, op.deadline).forEach((r, i) => r && lay(connections[i]!.net, r));
+      // Route all: what is left joining balls inside a BGA's field goes again from outside the fields.
+      if (!op.connections) {
+        const again = parseBoard(serialize(doc));
+        const retry = connectionsOutsideBgas(again, (net) => poured.has(net));
+        if (retry.length) autorouteAll(again, rules, retry, op.deadline).forEach((r, i) => r && lay(retry[i]!.net, r));
+      }
       break;
     }
     case "fanoutBga": {

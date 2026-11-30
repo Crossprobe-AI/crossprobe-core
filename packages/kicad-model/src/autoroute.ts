@@ -15,7 +15,7 @@ import type { Board, Pad } from "./board.js";
 import { copperItems, netClassOf, shapeBox, shapeDistance, slotted, trackConflicts, type CopperItem, type DesignRules, type Shape } from "./drc.js";
 import type { Point } from "./geometry.js";
 import { boardArea } from "./zone-fill.js";
-import { netIslands, type CopperAnchor } from "./copper.js";
+import { findUnconnected, netIslands, type CopperAnchor } from "./copper.js";
 import { planCleanup } from "./cleanup.js";
 import { textPen, textStrokes } from "./fab.js";
 import { coupledRoute, diffPairSizes, diffPartnerOnBoard, pairEscape, pairObstacles, partnerPads } from "./diff-pair.js";
@@ -1924,6 +1924,39 @@ export interface FanoutEvent {
   plane?: string;
 }
 
+/**
+ * Connections to route again from outside the BGAs' ball fields. The ratsnest joins two pieces of a
+ * net by their nearest anchors, which are often balls inside one field (two supply balls of the same
+ * net), with no way between them there; the pieces' copper outside the fields (escape ends, other
+ * parts' pads) can still be joined round them. For each unconnected pair with an anchor inside a field,
+ * the nearest pair of the two pieces' anchors outside every field. `skip`: nets left out (poured ones).
+ */
+export function connectionsOutsideBgas(board: Board, skip: (net: string) => boolean = () => false): Array<{ from: Point; to: Point; net: string }> {
+  const fields = board.footprints.flatMap((fp) => {
+    const g = bgaGrid(fp);
+    if (!g) return [];
+    const c = [g.toBoard(-0.5, -0.5), g.toBoard(g.cols - 0.5, -0.5), g.toBoard(-0.5, g.rows - 0.5), g.toBoard(g.cols - 0.5, g.rows - 0.5)];
+    return [{ x0: Math.min(...c.map((q) => q.x)), y0: Math.min(...c.map((q) => q.y)), x1: Math.max(...c.map((q) => q.x)), y1: Math.max(...c.map((q) => q.y)) }];
+  });
+  if (!fields.length) return [];
+  const outside = (q: Point) => !fields.some((f) => q.x > f.x0 && q.x < f.x1 && q.y > f.y0 && q.y < f.y1);
+  const out: Array<{ from: Point; to: Point; net: string }> = [];
+  for (const u of findUnconnected(board)) {
+    if (skip(u.net) || (outside(u.a.at) && outside(u.b.at))) continue;
+    const islands = netIslands(board, u.net);
+    const of = (q: Point) => islands.find((isl) => isl.some((x) => Math.hypot(x.at.x - q.x, x.at.y - q.y) < 1e-6)) ?? [];
+    const A = of(u.a.at).map((x) => x.at).filter(outside);
+    const B = of(u.b.at).map((x) => x.at).filter(outside);
+    let best: { from: Point; to: Point; d: number } | undefined;
+    for (const a of A) for (const c of B) {
+      const d = Math.hypot(a.x - c.x, a.y - c.y);
+      if (!best || d < best.d) best = { from: a, to: c, d };
+    }
+    if (best) out.push({ from: best.from, to: best.to, net: u.net });
+  }
+  return out;
+}
+
 /** One net's fan-out copper (tracks from balls, vias), for the caller to put on the board. */
 export interface BgaFanout {
   net: string;
@@ -2192,13 +2225,7 @@ export function fanoutBga(board: Board, rules: DesignRules, references?: string[
       const width = cls.trackWidth;
       const from = onLattice(via);
       if (!from) continue;
-      const open = routingLayers(board, b.net);
-      // Free layers (inner ones first); then, as a last resort, other nets' plane layers, the one
-      // nearest the bottom first (the ground plane is usually the one next to the parts on top).
-      const layers = [
-        ...open.filter((l) => l !== b.layer).sort((p, q) => (p.startsWith("In") ? 0 : 1) - (q.startsWith("In") ? 0 : 1)),
-        ...board.copperLayers.filter((l) => l !== b.layer && !open.includes(l)).reverse(),
-      ];
+      const layers = [...routingLayers(board, b.net)].filter((l) => l !== b.layer).sort((p, q) => (p.startsWith("In") ? 0 : 1) - (q.startsWith("In") ? 0 : 1));
       for (const layer of layers) {
         const t = takenOn(layer);
         const path = escape(from, b.quadrant, t);

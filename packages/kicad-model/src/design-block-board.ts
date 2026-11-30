@@ -10,12 +10,11 @@
  * by name ("C1.1"), so a route stays attached when a footprint moves.
  */
 import { arg, findChild, findChildren, format, headOf, insertAt, isList, parse, serialize, setArg, str, type List } from "@crossprobe/kicad-sexpr";
-import { autorouteAll, bgaGrid, fanoutBga, fanoutPours, stitchToPours, unusedFanout, type MultiLayerRoute } from "./autoroute.js";
+import { autorouteAll, connectionsOutsideBgas, fanoutBga, fanoutPours, stitchToPours, unusedFanout, type MultiLayerRoute } from "./autoroute.js";
 import { parseBoard } from "./board.js";
-import type { Point } from "./geometry.js";
 import { addTrack, addVia, addZone, boardRoot, deleteBoardItem, findBoardItem, flipFootprint, moveBoardItem, newBoardUuid, rotateBoardItem, rotatePoint, setCopperLayerCount, setFootprintField, setPadNet, setZoneFills } from "./board-edit.js";
 import { footprintPath, placeFootprint } from "./board-update.js";
-import { findUnconnected, netIslands } from "./copper.js";
+import { findUnconnected } from "./copper.js";
 import { buildNetlist } from "./connectivity.js";
 import { stableUuids, type BlockSpec, type BoardPoint, type InsertedBlock } from "./design-block.js";
 import { netClassOf, projectDesignRules } from "./drc.js";
@@ -215,31 +214,9 @@ export function generateBlockBoard(spec: BlockSpec, schematicText: string, footp
       .map((u) => ({ from: u.a.at, to: u.b.at, net: u.net }))
       .sort((p, q) => (pads.get(q.net) ?? 0) - (pads.get(p.net) ?? 0));
     autorouteAll(b, rules, todo).forEach((r, i) => r && lay(todo[i]!.net, r));
-    // What is left often joins balls inside a ball field, the nearest anchors but no way between them:
-    // route again from each side's copper outside the fields (the escapes' ends, the parts' pads).
-    const fields = layout.fanout.flatMap((ref) => {
-      const fp = b.footprints.find((f) => f.reference === ref);
-      const g = fp && bgaGrid(fp);
-      if (!g) return [];
-      const c = [g.toBoard(-0.5, -0.5), g.toBoard(g.cols - 0.5, -0.5), g.toBoard(-0.5, g.rows - 0.5), g.toBoard(g.cols - 0.5, g.rows - 0.5)];
-      return [{ x0: Math.min(...c.map((q) => q.x)), y0: Math.min(...c.map((q) => q.y)), x1: Math.max(...c.map((q) => q.x)), y1: Math.max(...c.map((q) => q.y)) }];
-    });
-    const outside = (q: { x: number; y: number }) => !fields.some((f) => q.x > f.x0 && q.x < f.x1 && q.y > f.y0 && q.y < f.y1);
+    // What is left often joins balls inside a ball field: route it again from outside the fields.
     const again = board();
-    const retry: Array<{ from: Point; to: Point; net: string }> = [];
-    for (const u of findUnconnected(again)) {
-      if (poured.includes(u.net) || (outside(u.a.at) && outside(u.b.at))) continue;
-      const islands = netIslands(again, u.net);
-      const of = (q: Point) => islands.find((isl) => isl.some((x) => Math.hypot(x.at.x - q.x, x.at.y - q.y) < 1e-6)) ?? [];
-      const A = of(u.a.at).map((x) => x.at).filter(outside);
-      const B = of(u.b.at).map((x) => x.at).filter(outside);
-      let best: { from: Point; to: Point; d: number } | undefined;
-      for (const a of A) for (const c of B) {
-        const d = Math.hypot(a.x - c.x, a.y - c.y);
-        if (!best || d < best.d) best = { from: a, to: c, d };
-      }
-      if (best) retry.push({ from: best.from, to: best.to, net: u.net });
-    }
+    const retry = connectionsOutsideBgas(again, (net) => poured.includes(net));
     if (retry.length) autorouteAll(again, rules, retry).forEach((r, i) => r && lay(retry[i]!.net, r));
     refill();
     for (const net of poured) for (const r of stitchToPours(board(), rules, net)) lay(net, r);
