@@ -101,11 +101,13 @@ export interface DesignBoard {
   pour?: string | null;
   /**
    * Power planes on the inner layers of a 4-layer board, besides the ground pour (which takes In1.Cu):
-   * each a net on one layer, over the whole board or an area of it. A pin of a plane's net gets a via
-   * into it rather than a track (a BGA's supply balls one each, between the balls), and the net is not
-   * routed otherwise. Several nets may share a layer, each in its area (a split plane: +3V3 over the
-   * board with a +1V1 island under an FPGA's core balls): an area is poured over a whole-layer plane,
-   * and a later area over an earlier one.
+   * each a net on one layer, over the whole board or an area of it. Every SMD pin of a plane's net gets
+   * a via into it (a BGA's supply balls one each, between the balls); what the plane doesn't reach is
+   * routed. Several nets may share a layer, each in its area (a split plane: +3V3 over the board with a
+   * +1V1 island under an FPGA's core balls): an area is poured over a whole-layer plane, a net's areas
+   * on one layer merge into one pour (overlapping rectangles make an L or a corridor), and a net listed
+   * later is poured over one listed earlier. A plane takes its layer from the escapes of a fanned-out
+   * BGA's inner balls: on 4 layers, a whole-layer plane on In2.Cu leaves them the bottom layer only.
    */
   planes?: DesignPlane[];
   /** Wider tracks for nets, e.g. [{ "nets": ["+5V", "+3V3"], "width": 0.5 }]. Net names may use * and ?. */
