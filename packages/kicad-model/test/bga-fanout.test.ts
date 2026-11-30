@@ -5,7 +5,7 @@
  * fine net class (0.1 mm tracks and clearance, 0.45/0.2 mm vias).
  */
 import { describe, expect, it } from "vitest";
-import { autorouteAll, autorouteConnection, bgaGrid, checkClearance, fanoutBga, findUnconnected, parseBoard, projectDesignRules, traceRouting, type FanoutEvent, type MultiLayerRoute } from "../src/index.js";
+import { autorouteAll, bgaGrid, checkClearance, fanoutBga, findUnconnected, parseBoard, projectDesignRules, traceRouting, type FanoutEvent, type MultiLayerRoute } from "../src/index.js";
 
 const rules = projectDesignRules(
   JSON.stringify({
@@ -117,7 +117,6 @@ describe("BGA fan-out", () => {
     const todo = findUnconnected(after).filter((u) => u.net !== "GND").map((u) => ({ from: u.a.at, to: u.b.at, net: u.net }));
     const routes = autorouteAll(after, rules, todo, Date.now() + 120_000);
     const missed = todo.filter((_, i) => !routes[i]).map((c) => c.net);
-    if (process.env.DIAG) for (const [i, c] of todo.entries()) if (!routes[i]) { const u = findUnconnected(after).find((x) => x.net === c.net)!; console.log(c.net, u.a.kind, u.a.at, u.b.kind, u.b.at, "alone:", !!autorouteConnection(after, rules, c)); }
     expect(missed).toEqual([]);
     const routed = withCopper(after, routes.map((r, i) => ({ net: todo[i]!.net, route: r! })));
     expect(checkClearance(routed, rules)).toEqual([]);

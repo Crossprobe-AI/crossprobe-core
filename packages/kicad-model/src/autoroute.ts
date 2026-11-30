@@ -1342,10 +1342,12 @@ export function autorouteConnection(board: Board, rules: DesignRules, c: { from:
   };
   const r = between(c.from, c.to);
   if (r || !alternates) return r;
-  // The nearest pads aren't reachable from each other: any other pad of the two pieces joins them as well.
+  // The nearest pads aren't reachable from each other: any other pad of the two pieces joins them as
+  // well, and so do its vias and track ends (a BGA's ball shut in by its neighbours is reached through
+  // its fan-out's via or escape, not its pad).
   const islands = netIslands(board, c.net);
   const islandOf = (p: Point) => islands.find((isl) => isl.some((q) => Math.hypot(q.at.x - p.x, q.at.y - p.y) < 1e-6)) ?? [];
-  const pads = (isl: CopperAnchor[]) => isl.filter((q) => q.kind === "pad").map((q) => q.at);
+  const pads = (isl: CopperAnchor[]) => isl.map((q) => q.at);
   const tries = [...pads(islandOf(c.to)).map((to) => ({ from: c.from, to })), ...pads(islandOf(c.from)).map((from) => ({ from, to: c.to }))]
     .filter((t) => Math.hypot(t.from.x - t.to.x, t.from.y - t.to.y) > 1e-6 && !(t.from === c.from && t.to === c.to))
     .sort((p, q) => Math.hypot(p.from.x - p.to.x, p.from.y - p.to.y) - Math.hypot(q.from.x - q.to.x, q.from.y - q.to.y))
@@ -1986,7 +1988,21 @@ export function fanoutBga(board: Board, rules: DesignRules, references?: string[
       const corner = (dx: number, dy: number) => grid.toBoard(b.col + dx / 2, b.row + dy / 2);
       const plane = board.zones.find((z) => !z.keepout && z.net === net && z.layers.some((l) => l !== layer && board.copperLayers.includes(l)) && insidePolygon(z.outline, corner(sx, sy)));
       const planeLayer = plane?.layers.find((l) => l !== layer && board.copperLayers.includes(l));
-      return [{ ...b, net, layer, sx, sy, corner, planeLayer }];
+      // A ball as near (or, under the outer two rings, nearly as near) another edge leaves by the one
+      // that faces where its net goes: the other pads of its net, off this part.
+      let quadrant = b.quadrant;
+      const elsewhere = board.footprints.filter((f) => f !== fp).flatMap((f) => f.pads.filter((p) => p.net === net));
+      if (!planeLayer && elsewhere.length) {
+        const to = { x: elsewhere.reduce((s, p) => s + p.at.x, 0) / elsewhere.length - b.pad.at.x, y: elsewhere.reduce((s, p) => s + p.at.y, 0) / elsewhere.length - b.pad.at.y };
+        const edges: Array<[BgaQuadrant, number, number, number]> = [["left", b.col, -1, 0], ["right", grid.cols - 1 - b.col, 1, 0], ["top", b.row, 0, -1], ["bottom", grid.rows - 1 - b.row, 0, 1]];
+        const near = edges.filter((e) => e[1] <= b.ring + (b.ring >= 2 ? 1 : 0));
+        const facing = (e: (typeof edges)[number]) => {
+          const p = grid.toBoard(b.col + e[2], b.row + e[3]);
+          return (p.x - b.pad.at.x) * to.x + (p.y - b.pad.at.y) * to.y;
+        };
+        if (near.length > 1) quadrant = near.reduce((m, e) => (facing(e) > facing(m) ? e : m))[0];
+      }
+      return [{ ...b, quadrant, net, layer, sx, sy, corner, planeLayer }];
     });
     type Ball = (typeof plan)[number];
     /** Which way a ball of the outer two rings leaves: `along` the edge to its gap, then out. */
