@@ -155,7 +155,7 @@ export function BlockPicker({
             <p className="muted small">
               Its layout also sets the board up for it:
               {manifest.layout.layers ? ` ${manifest.layout.layers} copper layers if it has fewer, with its planes;` : ""}
-              {manifest.layout.netClasses?.length ? ` the net classes ${manifest.layout.netClasses.map((c) => c.name).join(", ")} for its nets (a class the board has keeps its values), and finer rule minimums where it needs them.` : ""}
+              {manifest.layout.netClasses?.length ? ` the net classes ${manifest.layout.netClasses.map((c) => c.name).join(", ")} for its nets (a class the board has keeps its values), and finer rule minimums where it needs them. Over a BGA's fan-out, a rule area and a custom rule hold the block's minimums for nets the board already has (GND and the like).` : ""}
             </p>
           ) : null}
           <div className="block-actions">

@@ -173,7 +173,7 @@ describe.skipIf(!existsSync(DEMO) || !existsSync(BGA))("a BGA block inserted int
     expect(before.board!.copperLayers.length).toBe(2);
     expect(after.board!.copperLayers).toEqual(["F.Cu", "In1.Cu", "In2.Cu", "B.Cu"]);
     // Its planes, on the target's nets, filled as in the block.
-    const planes = after.board!.zones.filter((z) => !before.board!.zones.some((b) => b.uuid === z.uuid));
+    const planes = after.board!.zones.filter((z) => !z.keepout && !before.board!.zones.some((b) => b.uuid === z.uuid));
     expect(planes.map((z) => `${z.layers.join()} ${z.net}`).sort()).toEqual(["In1.Cu GND", "In2.Cu +3V3"]);
     expect(planes.every((z) => z.fills.length > 0)).toBe(true);
     // Every escape of the block on a net it brought is in one of its classes, with the class's sizes. (A net
@@ -188,5 +188,15 @@ describe.skipIf(!existsSync(DEMO) || !existsSync(BGA))("a BGA block inserted int
     // The board's minimums come down to what the layout is drawn with.
     expect(rules.minTrackWidth).toBeLessThanOrEqual(0.1);
     expect(rules.minClearance).toBeLessThanOrEqual(0.1);
+    // GND keeps the board's 0.28 mm, coarser than the fan-out is drawn at: a rule area over the block, and a
+    // custom rule with the block's minimums inside it. Without it, 129 clearance findings, as KiCad's DRC
+    // reports with --all-track-errors; with it, none.
+    const bga = after.board!.footprints.find((f) => f.pads.length === 100 && !before.board!.footprints.some((b) => b.uuid === f.uuid))!;
+    const area = after.board!.zones.find((z) => z.name === `${bga.reference} fan-out`)!;
+    expect(area).toMatchObject({ keepout: true, net: "", layers: ["F.Cu", "In1.Cu", "In2.Cu", "B.Cu"] });
+    const dru = changed[proFile.replace(/\.kicad_pro$/, ".kicad_dru")]!;
+    expect(dru).toContain(`(condition "A.intersectsArea('${bga.reference} fan-out')")`);
+    expect(dru).toContain("(constraint clearance (min 0.1mm))");
+    expect(after.clearance).toEqual([]);
   });
 });

@@ -10,7 +10,8 @@
  * by name ("C1.1"), so a route stays attached when a footprint moves.
  */
 import { arg, findChild, findChildren, format, headOf, insertAt, isList, parse, serialize, setArg, str, type List } from "@crossprobe/kicad-sexpr";
-import { autorouteAll, connectionsOutsideBgas, fanoutBga, fanoutPours, stitchToPours, unusedFanout, type MultiLayerRoute } from "./autoroute.js";
+import { footprintBoxNoText } from "./arrange.js";
+import { autorouteAll, bgaGrid, connectionsOutsideBgas, fanoutBga, fanoutPours, stitchToPours, unusedFanout, type MultiLayerRoute } from "./autoroute.js";
 import { parseBoard } from "./board.js";
 import { addTrack, addVia, addZone, boardRoot, deleteBoardItem, findBoardItem, flipFootprint, moveBoardItem, newBoardUuid, rotateBoardItem, rotatePoint, setCopperLayerCount, setFootprintField, setPadNet, setZoneFills } from "./board-edit.js";
 import { footprintPath, placeFootprint } from "./board-update.js";
@@ -430,6 +431,42 @@ export function insertedNetClasses(classes: BlockNetClass[], nets: Map<string, s
       return { name: c.name, fields: { clearance: c.clearance, track_width: c.trackWidth, via_diameter: c.viaDiameter, via_drill: c.viaDrill }, nets: [...new Set(mine)] };
     })
     .filter((c) => c.nets.length);
+}
+
+/**
+ * A rule area for a BGA block's fan-out, and the custom rule that holds the block's minimums inside
+ * it: what KiCad users do round a BGA. The block's own nets get its net classes, but a net the board
+ * already has (GND, +3V3) keeps the board's class, coarser than the fan-out is drawn at. The area is
+ * the box round the block's footprints, on every copper layer, named after the BGA ("U5 fan-out").
+ * Undefined when the block has no BGA or no net classes.
+ */
+export function blockRuleArea(boardText: string, footprints: string[] /* uuids, as insertBlockBoard gives them */, classes: BlockNetClass[]): { name: string; layers: string[]; outline: Array<{ x: number; y: number }>; rule: string } | undefined {
+  if (!classes.length) return undefined;
+  const board = parseBoard(boardText);
+  const mine = board.footprints.filter((f) => footprints.includes(f.uuid));
+  const bga = mine.find((f) => bgaGrid(f));
+  if (!bga) return undefined;
+  const boxes = mine.map(footprintBoxNoText);
+  const x0 = Math.min(...boxes.map((b) => b.x0)), y0 = Math.min(...boxes.map((b) => b.y0));
+  const x1 = Math.max(...boxes.map((b) => b.x1)), y1 = Math.max(...boxes.map((b) => b.y1));
+  const name = `${bga.reference} fan-out`;
+  const min = (k: "clearance" | "trackWidth" | "viaDiameter" | "viaDrill") => Math.min(...classes.map((c) => c[k]));
+  const rule = [
+    `(rule "${name}"`,
+    `  (condition "A.intersectsArea('${name}')")`,
+    `  (constraint clearance (min ${min("clearance")}mm))`,
+    `  (constraint track_width (min ${min("trackWidth")}mm))`,
+    `  (constraint via_diameter (min ${min("viaDiameter")}mm))`,
+    `  (constraint hole_size (min ${min("viaDrill")}mm)))`,
+  ].join("\n");
+  return { name, layers: board.copperLayers, outline: [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }], rule };
+}
+
+/** A project's custom rules (.kicad_dru text, or none yet) with `rule` added; unchanged if it has a rule of that name. */
+export function withDruRule(text: string | undefined, name: string, rule: string): string {
+  const doc = text?.trim() ? text.replace(/\s*$/, "\n") : "(version 1)\n";
+  if (doc.includes(`(rule "${name}"`)) return doc;
+  return `${doc}\n${rule}\n`;
 }
 
 function renewIds(n: List): void {
