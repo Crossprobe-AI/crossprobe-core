@@ -19,6 +19,24 @@ function board(j1Rotate: number): PlaceItem[] {
 }
 
 describe("placeParts", () => {
+  it("lets a part on the back sit under a surface-mount part on the front, pads clear of pads, but not under a through-hole one", () => {
+    const area = { x: 0, y: 0, w: 24, h: 12 };
+    const u1 = (through: boolean): PlaceItem => ({ reference: "U1", extent: { x: -4, y: -3, w: 8, h: 6 }, pads: [{ x: 0, y: 0, net: "V", r: 0.5 }], at: { x: 12, y: 6 }, rotate: 0, through });
+    const c1 = (side: "front" | "back"): PlaceItem => ({ reference: "C1", extent: { x: -1, y: -0.5, w: 2, h: 1 }, pads: [{ x: -0.5, y: 0, net: "V", r: 0.4 }, { x: 0.5, y: 0, net: "G", r: 0.4 }], side });
+    const place = (through: boolean, side: "front" | "back") => {
+      const { placed, unplaced } = placeParts([u1(through), c1(side)], area, { margin: 0.5, gap: 0.5 });
+      expect(unplaced).toEqual([]);
+      const at = placed.C1!;
+      return { under: Math.abs(at.at.x - 12) < 5 && Math.abs(at.at.y - 6) < 3.5, pads: c1(side).pads.map((p) => footprintPoint(p, at.at, at.rotate)) };
+    };
+    const back = place(false, "back");
+    expect(back.under).toBe(true);
+    // Its pads keep U1's pad (and the room for a via beside it) clear: 0.5 + 0.4 mm of pads, 0.5 mm of gap.
+    for (const p of back.pads) expect(Math.hypot(p.x - 12, p.y - 6)).toBeGreaterThanOrEqual(1.4 - 1e-9);
+    expect(place(false, "front").under).toBe(false);
+    expect(place(true, "back").under).toBe(false);
+  });
+
   it.each([90, 270])("puts an edge connector beside the pins it connects to, though it is placed first (J1 at %i°)", (rotate) => {
     const items = board(rotate);
     const { placed, unplaced } = placeParts(items, AREA);
