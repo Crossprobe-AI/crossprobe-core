@@ -605,10 +605,14 @@ function fillZoneLayer(zone: Zone, layer: string, ctx: FillContext): Paths {
     if (half > 0) fill = offset(fill, -half);
     const tileRings = zone.hatch ? nearBox(iRingsDeflated, gx0, gy0, gx1, gy1) : [];
     if (zone.hatch) fill = cutHatch(fill, hatchHoles(zone.hatch, zone.minThickness, t.x0 / S - holeReach, t.y0 / S - holeReach, (t.x0 + T) / S + holeReach, (t.y0 + T) / S + holeReach), zone.hatch, zone.minThickness, hatchOutline, [...nearBox(iHoles, gx0, gy0, gx1, gy1), ...tileRings]);
-    if (half > 0) fill = offset(fill, half);
+    if (half > 0) {
+      fill = offset(fill, half);
+      // Re-inflated arcs are chords, which cut a concave corner by a few µm (the corner of a
+      // keep-out or a clearance hole): back inside the zone and out of the holes, as KiCad trims.
+      fill = difference(intersection(fill, t.area), [...nearBox(iHoles, gx0, gy0, gx1, gy1), ...tileDrills]);
+    }
     // Rings back where a hatch hole or the deflation notched them, then clear of the zone's
     // edge, other nets' clearances and drills again (KiCad: BooleanAdd( thermalRings ), then trims).
-    // (Only the rings need the trim: the fill is already clear.)
     if (tileRings.length) {
       const back = difference(intersection(tileRings, t.area), [...nearBox(iHoles, gx0, gy0, gx1, gy1), ...tileDrills]);
       if (back.length) fill = union([...fill, ...back]);

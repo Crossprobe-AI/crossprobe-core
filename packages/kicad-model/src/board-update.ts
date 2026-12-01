@@ -6,7 +6,7 @@
  */
 import { arg, findChild, findChildren, format, headOf, insertAt, isAtom, isList, list, parse, removeChild, serialize, setArg, str, sym, type List } from "@crossprobe/kicad-sexpr";
 import { arcThreePoints, parseBoard, type Board, type Footprint } from "./board.js";
-import { flipFootprint, newBoardUuid, rotateBoardItem, setFootprintAttributes, setFootprintField, setPadNet } from "./board-edit.js";
+import { flipFootprint, inBoardFrame, moveBoardItem, newBoardUuid, rotateBoardItem, setFootprintAttributes, setFootprintField, setPadNet } from "./board-edit.js";
 import type { Point } from "./geometry.js";
 import type { Netlist } from "./connectivity.js";
 import type { Component, Schematic } from "./project.js";
@@ -203,6 +203,8 @@ export function placeFootprint(root: List, modText: string, o: PlaceFootprintOpt
   const after = layer ? fp.children.indexOf(layer) + 1 : 1;
   insertAt(fp, after, list("uuid", str(id)));
   insertAt(fp, after + 1, list("at", o.at.x, o.at.y));
+  // The library's zones and dimensions are around its origin; on a board they are in board coordinates.
+  for (const c of inBoardFrame(fp)) moveBoardItem(c, o.at.x, o.at.y);
   // Fresh UUIDs for every child item.
   const renew = (n: List) => {
     for (const c of n.children) {
