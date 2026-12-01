@@ -16,7 +16,7 @@ import { appendChild, arg, findChild, findChildren, format, headOf, insertAt, is
 import { buildNetlist } from "./connectivity.js";
 import { pointKey, transformLibPoint, type Point } from "./geometry.js";
 import { strokeAdvance } from "./stroke-font.js";
-import { resolveLibrarySymbol } from "./library.js";
+import { librarySymbolResolver } from "./library.js";
 import { loadSchematic } from "./project.js";
 import { addJunction, addLabel, addNoConnect, addWire, duplicateItems, findItem, newSheetFile, newUuid, placeSymbol, setSymbolField, sheetRoot, TABLE_BY_CELL } from "./schematic-edit.js";
 
@@ -401,13 +401,10 @@ export function generateBlockSchematic(spec: BlockSpec, symbols: SymbolLibraryTe
   const root = sheetRoot(doc);
   const sheetPaths = [`/${rootUuid}`];
   const defs = new Map<string, List>();
+  const fromLibrary = typeof symbols === "function" ? librarySymbolResolver(symbols) : undefined;
   const def = (libId: string): List => {
     let d = defs.get(libId);
-    if (!d) {
-      const [lib, name] = libId.split(":");
-      if (!lib || !name) throw new Error(`Bad symbol id "${libId}"`);
-      defs.set(libId, (d = typeof symbols === "function" ? resolveLibrarySymbol(symbols(lib), lib, name) : symbols.resolve(libId)));
-    }
+    if (!d) defs.set(libId, (d = fromLibrary ? fromLibrary(libId) : (symbols as SymbolResolver).resolve(libId)));
     return d;
   };
 
@@ -648,9 +645,9 @@ export function verifyBlock(spec: BlockSpec, schematicText: string, symbols: Sym
   // Expected: net → set of "REF.pin"; pins marked no-connect each sit alone on an "unconnected-…" net.
   const expected = new Map<string, Set<string>>();
   const noConnect = new Set<string>();
+  const resolve = librarySymbolResolver(symbols);
   for (const part of spec.parts) {
-    const [lib, name] = part.symbol.split(":");
-    const pins = libPins(resolveLibrarySymbol(symbols(lib!), lib!, name!), part.unit ?? 1);
+    const pins = libPins(resolve(part.symbol), part.unit ?? 1);
     const used = new Set<string>();
     for (const [key, net] of Object.entries(part.pins)) {
       const matches = pins.filter((p) => p.number === key);
@@ -739,9 +736,9 @@ export interface BlockManifest {
 export function blockManifest(spec: BlockSpec, symbols?: SymbolLibraryText, pcb?: string): BlockManifest {
   // Pin numbers and names come from the KiCad symbols (when given); a spec may address pins by name.
   const pins: ManifestPin[] = [];
+  const resolve = symbols && librarySymbolResolver(symbols);
   for (const part of spec.parts) {
-    const [lib, name] = part.symbol.split(":");
-    const geom = symbols ? libPins(resolveLibrarySymbol(symbols(lib!), lib!, name!), part.unit ?? 1) : [];
+    const geom = resolve ? libPins(resolve(part.symbol), part.unit ?? 1) : [];
     for (const [key, net] of Object.entries(part.pins)) {
       const byNumber = geom.filter((p) => p.number === key);
       const found = byNumber.length ? byNumber : geom.filter((p) => p.name === key);
