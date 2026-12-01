@@ -1,0 +1,5 @@
+{
+  "description": "Lattice ECP5 LFE5U-85F in the 17 x 17 mm caBGA-381 on three rails: +1V1 core, +2V5 VCCAUX through a ferrite bead, +3V3 on every I/O bank. Decoupling per Lattice's hardware checklist, JTAG and configuration pull-ups, master SPI boot (CFG 010) with nets for the flash, and a net label on every one of the 205 I/O balls, ready for fan-out.",
+  "keywords": "ECP5 LFE5U LFE5U-85F LFE5U-85F-6BG381C Lattice FPGA caBGA-381 BGA master SPI JTAG decoupling programmable logic reference design",
+  "fields": {}
+}

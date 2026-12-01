@@ -110,6 +110,21 @@ describe("BGA fan-out", () => {
       expect(checkClearance(after, rules)).toEqual([]);
     });
 
+  it("fans out a breakout's balls with no other pad when asked (`alone`), but not pins left open", () => {
+    // The BGA alone with its plane: no test points, so no signal has another pad.
+    const full = makeBoard();
+    const board = { ...full, footprints: full.footprints.filter((f) => !f.reference.startsWith("TP-")) } as typeof full;
+    const u1 = board.footprints.find((f) => f.reference === "U1")!;
+    u1.pads.find((p) => p.number === "A1")!.net = "unconnected-(U1-PadA1)";
+    const signals = (r: ReturnType<typeof fanoutBga>) => new Set(r.fanouts.map((f) => f.net).filter((n) => n !== "GND"));
+    expect(signals(fanoutBga(board, rules)).size).toBe(0);
+    const alone = fanoutBga(board, rules, undefined, { alone: true });
+    expect(alone.skipped).toEqual([]);
+    const want = u1.pads.filter((p) => p.net && p.net !== "GND" && !p.net.startsWith("unconnected-(")).map((p) => p.net);
+    expect([...signals(alone)].sort()).toEqual([...want].sort());
+    expect(checkClearance(withCopper(board, alone.fanouts), rules)).toEqual([]);
+  });
+
   it("lets Route all route the signals on from the vias", () => {
     const board = makeBoard();
     const { fanouts } = fanoutBga(board, rules);

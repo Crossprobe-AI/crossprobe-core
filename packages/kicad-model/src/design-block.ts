@@ -105,6 +105,12 @@ export interface BlockSpec {
   /** The block's PCB layout, if it has one (a .kicad_pcb in the block's folder). */
   layout?: BlockLayout;
   checklist: BlockCheckItem[];
+  /**
+   * KiCad ERC findings the block has by design, by type, and why (a breakout's labels each on one
+   * pin until the board it goes into connects them: isolated_pin_label). The block test allows these
+   * besides power_pin_not_driven (a block has no supply of its own).
+   */
+  ercExpected?: Array<{ type: string; why: string }>;
 }
 
 /** A place on the board: coordinates in mm, or a pad as "REF.pad" (its centre). */
@@ -116,16 +122,52 @@ export type BoardPoint = [number, number] | string;
  * board outline: a block is placed into someone's board.
  */
 export interface BlockLayout {
-  /** Where each part's footprint goes, by reference; rotation in degrees (KiCad's: counter-clockwise on screen). */
-  parts: Record<string, { at: [number, number]; rotate?: number }>;
-  tracks?: Array<{ net: string; layer?: "F.Cu" | "B.Cu"; width: number; path: BoardPoint[] }>;
+  /**
+   * Where each part's footprint goes, by reference; rotation in degrees (KiCad's: counter-clockwise on
+   * screen). `side: "back"` flips it to the back after rotating, mirrored left/right in place.
+   */
+  parts: Record<string, { at: [number, number]; rotate?: number; side?: "front" | "back" }>;
+  /** Copper layers: 2 (F.Cu, B.Cu; the default), 4 or 6 (F.Cu, In1.Cu … B.Cu). */
+  layers?: 2 | 4 | 6;
+  tracks?: Array<{ net: string; layer?: string; width: number; path: BoardPoint[] }>;
   vias?: Array<{ net: string; at: BoardPoint; size?: number; drill?: number }>;
+  /**
+   * Copper pours (planes): a net on one layer inside an outline (board coordinates); filled by the
+   * build. A zone of higher `priority` fills first and the others keep clear of it (a split plane:
+   * a core supply's island inside the I/O supply's plane).
+   */
+  zones?: Array<{ net: string; layer: string; outline: Array<[number, number]>; priority?: number; clearance?: number; minThickness?: number; thermalGap?: number; thermalWidth?: number }>;
+  /**
+   * Net classes the layout is drawn with, by the spec's net names (KiCad's wildcards * and ?). They go into
+   * the project the block is checked in, and the block's page lists them: a board the block goes into needs them too.
+   */
+  netClasses?: BlockNetClass[];
+  /** Design-rule minimums the layout needs, by KiCad's names in board.design_settings.rules (mm), e.g. min_via_diameter. */
+  boardRules?: Record<string, number>;
+  /**
+   * BGAs to fan out when the block is built (fanoutBga: dogbones to vias between the balls, outer rings
+   * escaped on the top layer, plane balls to the zones), by reference. Then the remaining connections
+   * are routed (Route all) and the zones filled; the escapes of nets with no other pad in the block are
+   * left for the board the block goes into to route on.
+   */
+  fanout?: string[];
   /** Layout rules the block assumes, and where they come from. Shown on the block's page. */
   rules?: BlockCheckItem[];
   /** false: the layout is a placement only (parts positioned, nets left as a ratsnest). Default true. */
   routed?: boolean;
   /** Put reference designators on the fab layer, not the silkscreen (dense placements). */
   fabReferences?: boolean;
+}
+
+/** A net class of a block's layout (sizes in mm). */
+export interface BlockNetClass {
+  name: string;
+  /** The spec's net names, or wildcards matching them (or the board's: "unconnected-(U1*" for U1's pins left open). */
+  nets: string[];
+  trackWidth: number;
+  clearance: number;
+  viaDiameter: number;
+  viaDrill: number;
 }
 
 export type SymbolLibraryText = (library: string) => string;
@@ -682,15 +724,19 @@ export interface BlockManifest {
   seo?: BlockSpec["seo"];
   sources: BlockSourceDoc[];
   parts: Array<Pick<BlockPart, "ref" | "symbol" | "value" | "footprint" | "dnp" | "basis" | "source" | "note">>;
-  /** Present when the block has a PCB layout: how many tracks and vias, and the layout rules it assumes. */
-  layout?: { footprints: number; tracks: number; vias: number; routed: boolean; rules: BlockCheckItem[] };
+  /**
+   * Present when the block has a PCB layout: how many tracks and vias, and the layout rules it assumes;
+   * a 4-layer layout's layer count, its net classes and the BGAs it fans out.
+   */
+  layout?: { footprints: number; tracks: number; vias: number; routed: boolean; rules: BlockCheckItem[]; layers?: number; netClasses?: BlockNetClass[]; fanout?: string[] };
   /** Every pin the circuit connects, and the nets those make (power nets first). */
   pins: ManifestPin[];
   nets: Array<{ name: string; pins: string[] }>;
   checklist: BlockCheckItem[];
 }
 
-export function blockManifest(spec: BlockSpec, symbols?: SymbolLibraryText): BlockManifest {
+/** `pcb`: the block's generated board, to count its tracks and vias (a fanned-out layout's are made by the build). */
+export function blockManifest(spec: BlockSpec, symbols?: SymbolLibraryText, pcb?: string): BlockManifest {
   // Pin numbers and names come from the KiCad symbols (when given); a spec may address pins by name.
   const pins: ManifestPin[] = [];
   for (const part of spec.parts) {
@@ -728,7 +774,18 @@ export function blockManifest(spec: BlockSpec, symbols?: SymbolLibraryText): Blo
     ...(spec.seo ? { seo: spec.seo } : {}),
     sources: spec.sources,
     ...(spec.layout
-      ? { layout: { footprints: Object.keys(spec.layout.parts).length, tracks: spec.layout.tracks?.length ?? 0, vias: spec.layout.vias?.length ?? 0, routed: spec.layout.routed !== false, rules: spec.layout.rules ?? [] } }
+      ? {
+          layout: {
+            footprints: Object.keys(spec.layout.parts).length,
+            tracks: pcb && spec.layout.fanout ? (pcb.match(/^\t\(segment\b/gm) ?? []).length : (spec.layout.tracks?.length ?? 0),
+            vias: pcb && spec.layout.fanout ? (pcb.match(/^\t\(via\b/gm) ?? []).length : (spec.layout.vias?.length ?? 0),
+            routed: spec.layout.routed !== false,
+            rules: spec.layout.rules ?? [],
+            ...(spec.layout.layers && spec.layout.layers !== 2 ? { layers: spec.layout.layers } : {}),
+            ...(spec.layout.netClasses ? { netClasses: spec.layout.netClasses } : {}),
+            ...(spec.layout.fanout ? { fanout: spec.layout.fanout } : {}),
+          },
+        }
       : {}),
     pins,
     nets,

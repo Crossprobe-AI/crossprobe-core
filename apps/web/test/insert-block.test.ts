@@ -145,7 +145,8 @@ describe.skipIf(!existsSync(DEMO))("every block with a layout, inserted into a p
         project.project.replace(/\.kicad_pro$/, ".kicad_sch"),
       );
       const after = analyze({ project: project.project, files: { ...project.files, ...changed } });
-      const newRefs = after.components.filter((c) => !before.components.some((b) => b.reference === c.reference)).map((c) => c.reference).sort();
+      // One footprint per reference: a part of several units is one footprint.
+      const newRefs = [...new Set(after.components.filter((c) => !before.components.some((b) => b.reference === c.reference)).map((c) => c.reference))].sort();
       const newFps = after.board!.footprints.filter((f) => !before.board!.footprints.some((b) => b.reference === f.reference)).map((f) => f.reference).sort();
       expect(newFps, id).toEqual(newRefs.filter((r) => !r.startsWith("#")));
     }

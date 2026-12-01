@@ -1,0 +1,2853 @@
+{
+  "id": "epm570-bga256-minimal",
+  "title": "MAX II EPM570 CPLD, 256-ball BGA, minimal",
+  "description": "Altera (Intel) MAX II EPM570 CPLD in the 256-ball FineLine BGA on a single 3.3 V supply: VCCINT and both I/O banks on +3V3, decoupling, JTAG pull-up and pull-down, and a net label on every one of the 160 I/O balls, ready for fan-out.",
+  "keywords": [
+    "EPM570",
+    "EPM570F256",
+    "MAX II",
+    "CPLD",
+    "Altera",
+    "Intel",
+    "FineLine BGA",
+    "BGA-256",
+    "JTAG",
+    "programmable logic",
+    "reference design"
+  ],
+  "category": "Programmable logic",
+  "status": "draft",
+  "license": "Apache-2.0",
+  "seo": {
+    "title": "Altera MAX II EPM570 BGA-256 CPLD schematic for KiCad",
+    "description": "KiCad schematic for an EPM570F256 MAX II CPLD on one 3.3 V rail: decoupling, JTAG pull-ups and all 160 I/O balls labelled. Values cited. Free download."
+  },
+  "sources": [
+    {
+      "id": "hb",
+      "title": "MAX II Device Handbook, Section I: MAX II Device Family Data Sheet (Altera, August 2009)",
+      "url": "https://www.farnell.com/datasheets/3541615.pdf",
+      "publisher": "Altera Corporation (now Intel / Altera)",
+      "note": "Copy hosted by Farnell; Altera's original link was http://www.altera.com/literature/hb/max2/max2_mii5v1.pdf. Chapters are dated October 2008 to August 2009. Page numbers are PDF pages (1 to 88); the printed chapter page (e.g. 5-2) is given with them. Values are quoted as facts; the circuit is drawn here, not copied."
+    },
+    {
+      "id": "an428",
+      "title": "AN 428: MAX II CPLD Design Guidelines, version 1.1 (December 2007)",
+      "url": "https://docs.altera.com/api/khub/documents/AHIgUhRuDTskWI5vk_xnhw/content",
+      "publisher": "Altera Corporation (now Intel / Altera)",
+      "note": "Page numbers are PDF pages, which in this document equal the printed ones. Values are quoted as facts."
+    }
+  ],
+  "layout": {
+    "footprints": 14,
+    "tracks": 381,
+    "vias": 132,
+    "routed": true,
+    "rules": [
+      {
+        "severity": "required",
+        "text": "A 4-layer board: In1.Cu is a GND plane and In2.Cu a +3V3 plane under the part. Each ground and supply ball has a via into its plane; keep the planes whole under the BGA.",
+        "basis": "convention"
+      },
+      {
+        "severity": "required",
+        "text": "The layout's net classes go into your board before you route on: BGA signals 0.15 mm tracks with 0.12 mm clearance and 0.6/0.3 mm vias; power the same clearance and via. Most board houses make 0.15 mm track and space and a 0.3 mm drill as standard.",
+        "basis": "convention"
+      },
+      {
+        "severity": "info",
+        "text": "Fanned out when the block is built: the outer two rings leave on the top layer, every other ball takes a short 45° track to a via in the gap between four balls (never in a pad) and leaves on the bottom layer. Every escape ends two pitches (2 mm) outside the ball field: route on from there.",
+        "basis": "convention"
+      },
+      {
+        "severity": "recommended",
+        "text": "Decoupling sits on the back round the ball field, each capacitor with its own vias into the planes: 0402 parts do not fit between the vias under the BGA.",
+        "basis": "convention"
+      }
+    ],
+    "layers": 4,
+    "netClasses": [
+      {
+        "name": "BGA",
+        "nets": [
+          "IO_*",
+          "GCLK*",
+          "DEV_*",
+          "TCK",
+          "TMS",
+          "TDI",
+          "TDO",
+          "unconnected-(U1*"
+        ],
+        "trackWidth": 0.15,
+        "clearance": 0.12,
+        "viaDiameter": 0.6,
+        "viaDrill": 0.3
+      },
+      {
+        "name": "BGA power",
+        "nets": [
+          "GND",
+          "+3V3"
+        ],
+        "trackWidth": 0.25,
+        "clearance": 0.12,
+        "viaDiameter": 0.6,
+        "viaDrill": 0.3
+      }
+    ],
+    "fanout": [
+      "U1"
+    ]
+  },
+  "pins": [
+    {
+      "ref": "C1",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C1",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C2",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C2",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C3",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C3",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C4",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C4",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C5",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C5",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C6",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C6",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C7",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C7",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C8",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C8",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C9",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C9",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C10",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C10",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C11",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "C11",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "R1",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "R1",
+      "number": "2",
+      "name": "",
+      "net": "TMS"
+    },
+    {
+      "ref": "R2",
+      "number": "1",
+      "name": "",
+      "net": "TCK"
+    },
+    {
+      "ref": "R2",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "A1",
+      "name": "GNDIO",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "A2",
+      "name": "IO2_A2",
+      "net": "IO_A2"
+    },
+    {
+      "ref": "U1",
+      "number": "A3",
+      "name": "VCCIO2",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "A4",
+      "name": "IO2_A4",
+      "net": "IO_A4"
+    },
+    {
+      "ref": "U1",
+      "number": "A5",
+      "name": "IO2_A5",
+      "net": "IO_A5"
+    },
+    {
+      "ref": "U1",
+      "number": "A6",
+      "name": "IO2_A6",
+      "net": "IO_A6"
+    },
+    {
+      "ref": "U1",
+      "number": "A7",
+      "name": "IO2_A7",
+      "net": "IO_A7"
+    },
+    {
+      "ref": "U1",
+      "number": "A8",
+      "name": "IO2_A8",
+      "net": "IO_A8"
+    },
+    {
+      "ref": "U1",
+      "number": "A9",
+      "name": "IO2_A9",
+      "net": "IO_A9"
+    },
+    {
+      "ref": "U1",
+      "number": "A10",
+      "name": "IO2_A10",
+      "net": "IO_A10"
+    },
+    {
+      "ref": "U1",
+      "number": "A11",
+      "name": "IO2_A11",
+      "net": "IO_A11"
+    },
+    {
+      "ref": "U1",
+      "number": "A12",
+      "name": "IO2_A12",
+      "net": "IO_A12"
+    },
+    {
+      "ref": "U1",
+      "number": "A13",
+      "name": "IO2_A13",
+      "net": "IO_A13"
+    },
+    {
+      "ref": "U1",
+      "number": "A14",
+      "name": "VCCIO2",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "A15",
+      "name": "IO2_A15",
+      "net": "IO_A15"
+    },
+    {
+      "ref": "U1",
+      "number": "A16",
+      "name": "GNDIO",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "B1",
+      "name": "IO2_B1",
+      "net": "IO_B1"
+    },
+    {
+      "ref": "U1",
+      "number": "B2",
+      "name": "GNDIO",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "B3",
+      "name": "IO2_B3",
+      "net": "IO_B3"
+    },
+    {
+      "ref": "U1",
+      "number": "B4",
+      "name": "IO2_B4",
+      "net": "IO_B4"
+    },
+    {
+      "ref": "U1",
+      "number": "B5",
+      "name": "IO2_B5",
+      "net": "IO_B5"
+    },
+    {
+      "ref": "U1",
+      "number": "B6",
+      "name": "IO2_B6",
+      "net": "IO_B6"
+    },
+    {
+      "ref": "U1",
+      "number": "B7",
+      "name": "IO2_B7",
+      "net": "IO_B7"
+    },
+    {
+      "ref": "U1",
+      "number": "B8",
+      "name": "IO2_B8",
+      "net": "IO_B8"
+    },
+    {
+      "ref": "U1",
+      "number": "B9",
+      "name": "IO2_B9",
+      "net": "IO_B9"
+    },
+    {
+      "ref": "U1",
+      "number": "B10",
+      "name": "IO2_B10",
+      "net": "IO_B10"
+    },
+    {
+      "ref": "U1",
+      "number": "B11",
+      "name": "IO2_B11",
+      "net": "IO_B11"
+    },
+    {
+      "ref": "U1",
+      "number": "B12",
+      "name": "IO2_B12",
+      "net": "IO_B12"
+    },
+    {
+      "ref": "U1",
+      "number": "B13",
+      "name": "IO2_B13",
+      "net": "IO_B13"
+    },
+    {
+      "ref": "U1",
+      "number": "B14",
+      "name": "IO2_B14",
+      "net": "IO_B14"
+    },
+    {
+      "ref": "U1",
+      "number": "B15",
+      "name": "GNDIO",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "B16",
+      "name": "IO2_B16",
+      "net": "IO_B16"
+    },
+    {
+      "ref": "U1",
+      "number": "C1",
+      "name": "VCCIO1",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "C2",
+      "name": "IO1_C2",
+      "net": "IO_C2"
+    },
+    {
+      "ref": "U1",
+      "number": "C3",
+      "name": "IO1_C3",
+      "net": "IO_C3"
+    },
+    {
+      "ref": "U1",
+      "number": "C4",
+      "name": "IO2_C4",
+      "net": "IO_C4"
+    },
+    {
+      "ref": "U1",
+      "number": "C5",
+      "name": "IO2_C5",
+      "net": "IO_C5"
+    },
+    {
+      "ref": "U1",
+      "number": "C6",
+      "name": "IO2_C6",
+      "net": "IO_C6"
+    },
+    {
+      "ref": "U1",
+      "number": "C7",
+      "name": "IO2_C7",
+      "net": "IO_C7"
+    },
+    {
+      "ref": "U1",
+      "number": "C8",
+      "name": "IO2_C8",
+      "net": "IO_C8"
+    },
+    {
+      "ref": "U1",
+      "number": "C9",
+      "name": "IO2_C9",
+      "net": "IO_C9"
+    },
+    {
+      "ref": "U1",
+      "number": "C10",
+      "name": "IO2_C10",
+      "net": "IO_C10"
+    },
+    {
+      "ref": "U1",
+      "number": "C11",
+      "name": "IO2_C11",
+      "net": "IO_C11"
+    },
+    {
+      "ref": "U1",
+      "number": "C12",
+      "name": "IO2_C12",
+      "net": "IO_C12"
+    },
+    {
+      "ref": "U1",
+      "number": "C13",
+      "name": "IO2_C13",
+      "net": "IO_C13"
+    },
+    {
+      "ref": "U1",
+      "number": "C14",
+      "name": "IO2_C14",
+      "net": "IO_C14"
+    },
+    {
+      "ref": "U1",
+      "number": "C15",
+      "name": "IO2_C15",
+      "net": "IO_C15"
+    },
+    {
+      "ref": "U1",
+      "number": "C16",
+      "name": "VCCIO2",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "D1",
+      "name": "IO1_D1",
+      "net": "IO_D1"
+    },
+    {
+      "ref": "U1",
+      "number": "D2",
+      "name": "IO1_D2",
+      "net": "IO_D2"
+    },
+    {
+      "ref": "U1",
+      "number": "D3",
+      "name": "IO1_D3",
+      "net": "IO_D3"
+    },
+    {
+      "ref": "U1",
+      "number": "D4",
+      "name": "IO2_D4",
+      "net": "IO_D4"
+    },
+    {
+      "ref": "U1",
+      "number": "D5",
+      "name": "IO2_D5",
+      "net": "IO_D5"
+    },
+    {
+      "ref": "U1",
+      "number": "D11",
+      "name": "IO2_D11",
+      "net": "IO_D11"
+    },
+    {
+      "ref": "U1",
+      "number": "D12",
+      "name": "IO2_D12",
+      "net": "IO_D12"
+    },
+    {
+      "ref": "U1",
+      "number": "D13",
+      "name": "IO2_D13",
+      "net": "IO_D13"
+    },
+    {
+      "ref": "U1",
+      "number": "D14",
+      "name": "IO2_D14",
+      "net": "IO_D14"
+    },
+    {
+      "ref": "U1",
+      "number": "D15",
+      "name": "IO2_D15",
+      "net": "IO_D15"
+    },
+    {
+      "ref": "U1",
+      "number": "D16",
+      "name": "IO2_D16",
+      "net": "IO_D16"
+    },
+    {
+      "ref": "U1",
+      "number": "E1",
+      "name": "IO1_E1",
+      "net": "IO_E1"
+    },
+    {
+      "ref": "U1",
+      "number": "E2",
+      "name": "IO1_E2",
+      "net": "IO_E2"
+    },
+    {
+      "ref": "U1",
+      "number": "E3",
+      "name": "IO1_E3",
+      "net": "IO_E3"
+    },
+    {
+      "ref": "U1",
+      "number": "E4",
+      "name": "IO1_E4",
+      "net": "IO_E4"
+    },
+    {
+      "ref": "U1",
+      "number": "E13",
+      "name": "IO2_E13",
+      "net": "IO_E13"
+    },
+    {
+      "ref": "U1",
+      "number": "E14",
+      "name": "IO2_E14",
+      "net": "IO_E14"
+    },
+    {
+      "ref": "U1",
+      "number": "E15",
+      "name": "IO2_E15",
+      "net": "IO_E15"
+    },
+    {
+      "ref": "U1",
+      "number": "E16",
+      "name": "IO2_E16",
+      "net": "IO_E16"
+    },
+    {
+      "ref": "U1",
+      "number": "F1",
+      "name": "IO1_F1",
+      "net": "IO_F1"
+    },
+    {
+      "ref": "U1",
+      "number": "F2",
+      "name": "IO1_F2",
+      "net": "IO_F2"
+    },
+    {
+      "ref": "U1",
+      "number": "F3",
+      "name": "IO1_F3",
+      "net": "IO_F3"
+    },
+    {
+      "ref": "U1",
+      "number": "F8",
+      "name": "VCCIO2",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "F9",
+      "name": "VCCIO2",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "F13",
+      "name": "IO2_F13",
+      "net": "IO_F13"
+    },
+    {
+      "ref": "U1",
+      "number": "F14",
+      "name": "IO2_F14",
+      "net": "IO_F14"
+    },
+    {
+      "ref": "U1",
+      "number": "F15",
+      "name": "IO2_F15",
+      "net": "IO_F15"
+    },
+    {
+      "ref": "U1",
+      "number": "F16",
+      "name": "IO2_F16",
+      "net": "IO_F16"
+    },
+    {
+      "ref": "U1",
+      "number": "G1",
+      "name": "IO1_G1",
+      "net": "IO_G1"
+    },
+    {
+      "ref": "U1",
+      "number": "G2",
+      "name": "IO1_G2",
+      "net": "IO_G2"
+    },
+    {
+      "ref": "U1",
+      "number": "G3",
+      "name": "IO1_G3",
+      "net": "IO_G3"
+    },
+    {
+      "ref": "U1",
+      "number": "G7",
+      "name": "GNDIO",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "G8",
+      "name": "GNDIO",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "G9",
+      "name": "GNDIO",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "G10",
+      "name": "GNDIO",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "G14",
+      "name": "IO2_G14",
+      "net": "IO_G14"
+    },
+    {
+      "ref": "U1",
+      "number": "G15",
+      "name": "IO2_G15",
+      "net": "IO_G15"
+    },
+    {
+      "ref": "U1",
+      "number": "G16",
+      "name": "IO2_G16",
+      "net": "IO_G16"
+    },
+    {
+      "ref": "U1",
+      "number": "H1",
+      "name": "IO1_H1",
+      "net": "IO_H1"
+    },
+    {
+      "ref": "U1",
+      "number": "H2",
+      "name": "IO1_H2",
+      "net": "IO_H2"
+    },
+    {
+      "ref": "U1",
+      "number": "H3",
+      "name": "IO1_H3",
+      "net": "IO_H3"
+    },
+    {
+      "ref": "U1",
+      "number": "H5",
+      "name": "IO1_H5/GCLK0",
+      "net": "GCLK0_H5"
+    },
+    {
+      "ref": "U1",
+      "number": "H6",
+      "name": "VCCIO1",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "H7",
+      "name": "GNDINT",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "H8",
+      "name": "VCCINT",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "H9",
+      "name": "GNDINT",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "H10",
+      "name": "VCCINT",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "H11",
+      "name": "VCCIO2",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "H12",
+      "name": "IO2_H12/GCLK3",
+      "net": "GCLK3_H12"
+    },
+    {
+      "ref": "U1",
+      "number": "H14",
+      "name": "IO2_H14",
+      "net": "IO_H14"
+    },
+    {
+      "ref": "U1",
+      "number": "H15",
+      "name": "IO2_H15",
+      "net": "IO_H15"
+    },
+    {
+      "ref": "U1",
+      "number": "H16",
+      "name": "IO2_H16",
+      "net": "IO_H16"
+    },
+    {
+      "ref": "U1",
+      "number": "J1",
+      "name": "IO1_J1",
+      "net": "IO_J1"
+    },
+    {
+      "ref": "U1",
+      "number": "J2",
+      "name": "IO1_J2",
+      "net": "IO_J2"
+    },
+    {
+      "ref": "U1",
+      "number": "J3",
+      "name": "IO1_J3",
+      "net": "IO_J3"
+    },
+    {
+      "ref": "U1",
+      "number": "J5",
+      "name": "IO1_J5/GCLK1",
+      "net": "GCLK1_J5"
+    },
+    {
+      "ref": "U1",
+      "number": "J6",
+      "name": "VCCIO1",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "J7",
+      "name": "VCCINT",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "J8",
+      "name": "GNDINT",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "J9",
+      "name": "VCCINT",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "J10",
+      "name": "GNDINT",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "J11",
+      "name": "VCCIO2",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "J12",
+      "name": "IO2_J12/GCLK2",
+      "net": "GCLK2_J12"
+    },
+    {
+      "ref": "U1",
+      "number": "J14",
+      "name": "IO2_J14",
+      "net": "IO_J14"
+    },
+    {
+      "ref": "U1",
+      "number": "J15",
+      "name": "IO2_J15",
+      "net": "IO_J15"
+    },
+    {
+      "ref": "U1",
+      "number": "J16",
+      "name": "IO2_J16",
+      "net": "IO_J16"
+    },
+    {
+      "ref": "U1",
+      "number": "K1",
+      "name": "IO1_K1",
+      "net": "IO_K1"
+    },
+    {
+      "ref": "U1",
+      "number": "K2",
+      "name": "IO1_K2",
+      "net": "IO_K2"
+    },
+    {
+      "ref": "U1",
+      "number": "K3",
+      "name": "IO1_K3",
+      "net": "IO_K3"
+    },
+    {
+      "ref": "U1",
+      "number": "K7",
+      "name": "GNDIO",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "K8",
+      "name": "GNDIO",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "K9",
+      "name": "GNDIO",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "K10",
+      "name": "GNDIO",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "K14",
+      "name": "IO2_K14",
+      "net": "IO_K14"
+    },
+    {
+      "ref": "U1",
+      "number": "K15",
+      "name": "IO2_K15",
+      "net": "IO_K15"
+    },
+    {
+      "ref": "U1",
+      "number": "K16",
+      "name": "IO2_K16",
+      "net": "IO_K16"
+    },
+    {
+      "ref": "U1",
+      "number": "L1",
+      "name": "IO1_L1",
+      "net": "IO_L1"
+    },
+    {
+      "ref": "U1",
+      "number": "L2",
+      "name": "IO1_L2",
+      "net": "IO_L2"
+    },
+    {
+      "ref": "U1",
+      "number": "L3",
+      "name": "IO1_L3",
+      "net": "IO_L3"
+    },
+    {
+      "ref": "U1",
+      "number": "L4",
+      "name": "IO1_L4",
+      "net": "IO_L4"
+    },
+    {
+      "ref": "U1",
+      "number": "L6",
+      "name": "TDI",
+      "net": "TDI"
+    },
+    {
+      "ref": "U1",
+      "number": "L8",
+      "name": "VCCIO1",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "L9",
+      "name": "VCCIO1",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "L13",
+      "name": "IO2_L13",
+      "net": "IO_L13"
+    },
+    {
+      "ref": "U1",
+      "number": "L14",
+      "name": "IO2_L14",
+      "net": "IO_L14"
+    },
+    {
+      "ref": "U1",
+      "number": "L15",
+      "name": "IO2_L15",
+      "net": "IO_L15"
+    },
+    {
+      "ref": "U1",
+      "number": "L16",
+      "name": "IO2_L16",
+      "net": "IO_L16"
+    },
+    {
+      "ref": "U1",
+      "number": "M1",
+      "name": "IO1_M1",
+      "net": "IO_M1"
+    },
+    {
+      "ref": "U1",
+      "number": "M2",
+      "name": "IO1_M2",
+      "net": "IO_M2"
+    },
+    {
+      "ref": "U1",
+      "number": "M3",
+      "name": "IO1_M3",
+      "net": "IO_M3"
+    },
+    {
+      "ref": "U1",
+      "number": "M4",
+      "name": "IO1_M4",
+      "net": "IO_M4"
+    },
+    {
+      "ref": "U1",
+      "number": "M5",
+      "name": "TDO",
+      "net": "TDO"
+    },
+    {
+      "ref": "U1",
+      "number": "M8",
+      "name": "IO1_M8/DEV_OE",
+      "net": "DEV_OE_M8"
+    },
+    {
+      "ref": "U1",
+      "number": "M9",
+      "name": "IO1_M9/DEV_CLRn",
+      "net": "DEV_CLRn_M9"
+    },
+    {
+      "ref": "U1",
+      "number": "M13",
+      "name": "IO2_M13",
+      "net": "IO_M13"
+    },
+    {
+      "ref": "U1",
+      "number": "M14",
+      "name": "IO2_M14",
+      "net": "IO_M14"
+    },
+    {
+      "ref": "U1",
+      "number": "M15",
+      "name": "IO2_M15",
+      "net": "IO_M15"
+    },
+    {
+      "ref": "U1",
+      "number": "M16",
+      "name": "IO2_M16",
+      "net": "IO_M16"
+    },
+    {
+      "ref": "U1",
+      "number": "N1",
+      "name": "IO1_N1",
+      "net": "IO_N1"
+    },
+    {
+      "ref": "U1",
+      "number": "N2",
+      "name": "IO1_N2",
+      "net": "IO_N2"
+    },
+    {
+      "ref": "U1",
+      "number": "N3",
+      "name": "IO1_N3",
+      "net": "IO_N3"
+    },
+    {
+      "ref": "U1",
+      "number": "N4",
+      "name": "TMS",
+      "net": "TMS"
+    },
+    {
+      "ref": "U1",
+      "number": "N5",
+      "name": "IO1_N5",
+      "net": "IO_N5"
+    },
+    {
+      "ref": "U1",
+      "number": "N12",
+      "name": "IO1_N12",
+      "net": "IO_N12"
+    },
+    {
+      "ref": "U1",
+      "number": "N13",
+      "name": "IO2_N13",
+      "net": "IO_N13"
+    },
+    {
+      "ref": "U1",
+      "number": "N14",
+      "name": "IO2_N14",
+      "net": "IO_N14"
+    },
+    {
+      "ref": "U1",
+      "number": "N15",
+      "name": "IO2_N15",
+      "net": "IO_N15"
+    },
+    {
+      "ref": "U1",
+      "number": "N16",
+      "name": "IO2_N16",
+      "net": "IO_N16"
+    },
+    {
+      "ref": "U1",
+      "number": "P1",
+      "name": "VCCIO1",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "P2",
+      "name": "IO1_P2",
+      "net": "IO_P2"
+    },
+    {
+      "ref": "U1",
+      "number": "P3",
+      "name": "TCK",
+      "net": "TCK"
+    },
+    {
+      "ref": "U1",
+      "number": "P4",
+      "name": "IO1_P4",
+      "net": "IO_P4"
+    },
+    {
+      "ref": "U1",
+      "number": "P5",
+      "name": "IO1_P5",
+      "net": "IO_P5"
+    },
+    {
+      "ref": "U1",
+      "number": "P6",
+      "name": "IO1_P6",
+      "net": "IO_P6"
+    },
+    {
+      "ref": "U1",
+      "number": "P7",
+      "name": "IO1_P7",
+      "net": "IO_P7"
+    },
+    {
+      "ref": "U1",
+      "number": "P8",
+      "name": "IO1_P8",
+      "net": "IO_P8"
+    },
+    {
+      "ref": "U1",
+      "number": "P9",
+      "name": "IO1_P9",
+      "net": "IO_P9"
+    },
+    {
+      "ref": "U1",
+      "number": "P10",
+      "name": "IO1_P10",
+      "net": "IO_P10"
+    },
+    {
+      "ref": "U1",
+      "number": "P11",
+      "name": "IO1_P11",
+      "net": "IO_P11"
+    },
+    {
+      "ref": "U1",
+      "number": "P12",
+      "name": "IO1_P12",
+      "net": "IO_P12"
+    },
+    {
+      "ref": "U1",
+      "number": "P13",
+      "name": "IO1_P13",
+      "net": "IO_P13"
+    },
+    {
+      "ref": "U1",
+      "number": "P14",
+      "name": "IO2_P14",
+      "net": "IO_P14"
+    },
+    {
+      "ref": "U1",
+      "number": "P15",
+      "name": "IO2_P15",
+      "net": "IO_P15"
+    },
+    {
+      "ref": "U1",
+      "number": "P16",
+      "name": "VCCIO2",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "R1",
+      "name": "IO1_R1",
+      "net": "IO_R1"
+    },
+    {
+      "ref": "U1",
+      "number": "R2",
+      "name": "GNDIO",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "R3",
+      "name": "IO1_R3",
+      "net": "IO_R3"
+    },
+    {
+      "ref": "U1",
+      "number": "R4",
+      "name": "IO1_R4",
+      "net": "IO_R4"
+    },
+    {
+      "ref": "U1",
+      "number": "R5",
+      "name": "IO1_R5",
+      "net": "IO_R5"
+    },
+    {
+      "ref": "U1",
+      "number": "R6",
+      "name": "IO1_R6",
+      "net": "IO_R6"
+    },
+    {
+      "ref": "U1",
+      "number": "R7",
+      "name": "IO1_R7",
+      "net": "IO_R7"
+    },
+    {
+      "ref": "U1",
+      "number": "R8",
+      "name": "IO1_R8",
+      "net": "IO_R8"
+    },
+    {
+      "ref": "U1",
+      "number": "R9",
+      "name": "IO1_R9",
+      "net": "IO_R9"
+    },
+    {
+      "ref": "U1",
+      "number": "R10",
+      "name": "IO1_R10",
+      "net": "IO_R10"
+    },
+    {
+      "ref": "U1",
+      "number": "R11",
+      "name": "IO1_R11",
+      "net": "IO_R11"
+    },
+    {
+      "ref": "U1",
+      "number": "R12",
+      "name": "IO1_R12",
+      "net": "IO_R12"
+    },
+    {
+      "ref": "U1",
+      "number": "R13",
+      "name": "IO1_R13",
+      "net": "IO_R13"
+    },
+    {
+      "ref": "U1",
+      "number": "R14",
+      "name": "IO1_R14",
+      "net": "IO_R14"
+    },
+    {
+      "ref": "U1",
+      "number": "R15",
+      "name": "GNDIO",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "R16",
+      "name": "IO1_R16",
+      "net": "IO_R16"
+    },
+    {
+      "ref": "U1",
+      "number": "T1",
+      "name": "GNDIO",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "T2",
+      "name": "IO1_T2",
+      "net": "IO_T2"
+    },
+    {
+      "ref": "U1",
+      "number": "T3",
+      "name": "VCCIO1",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "T4",
+      "name": "IO1_T4",
+      "net": "IO_T4"
+    },
+    {
+      "ref": "U1",
+      "number": "T5",
+      "name": "IO1_T5",
+      "net": "IO_T5"
+    },
+    {
+      "ref": "U1",
+      "number": "T6",
+      "name": "IO1_T6",
+      "net": "IO_T6"
+    },
+    {
+      "ref": "U1",
+      "number": "T7",
+      "name": "IO1_T7",
+      "net": "IO_T7"
+    },
+    {
+      "ref": "U1",
+      "number": "T8",
+      "name": "IO1_T8",
+      "net": "IO_T8"
+    },
+    {
+      "ref": "U1",
+      "number": "T9",
+      "name": "IO1_T9",
+      "net": "IO_T9"
+    },
+    {
+      "ref": "U1",
+      "number": "T10",
+      "name": "IO1_T10",
+      "net": "IO_T10"
+    },
+    {
+      "ref": "U1",
+      "number": "T11",
+      "name": "IO1_T11",
+      "net": "IO_T11"
+    },
+    {
+      "ref": "U1",
+      "number": "T12",
+      "name": "IO1_T12",
+      "net": "IO_T12"
+    },
+    {
+      "ref": "U1",
+      "number": "T13",
+      "name": "IO1_T13",
+      "net": "IO_T13"
+    },
+    {
+      "ref": "U1",
+      "number": "T14",
+      "name": "VCCIO1",
+      "net": "+3V3"
+    },
+    {
+      "ref": "U1",
+      "number": "T15",
+      "name": "IO1_T15",
+      "net": "IO_T15"
+    },
+    {
+      "ref": "U1",
+      "number": "T16",
+      "name": "GNDIO",
+      "net": "GND"
+    }
+  ],
+  "nets": [
+    {
+      "name": "+3V3",
+      "pins": [
+        "C1.1",
+        "C2.1",
+        "C3.1",
+        "C4.1",
+        "C5.1",
+        "C6.1",
+        "C7.1",
+        "C8.1",
+        "C9.1",
+        "C10.1",
+        "C11.1",
+        "R1.1",
+        "U1.A3",
+        "U1.A14",
+        "U1.C1",
+        "U1.C16",
+        "U1.F8",
+        "U1.F9",
+        "U1.H6",
+        "U1.H8",
+        "U1.H10",
+        "U1.H11",
+        "U1.J6",
+        "U1.J7",
+        "U1.J9",
+        "U1.J11",
+        "U1.L8",
+        "U1.L9",
+        "U1.P1",
+        "U1.P16",
+        "U1.T3",
+        "U1.T14"
+      ]
+    },
+    {
+      "name": "GND",
+      "pins": [
+        "C1.2",
+        "C2.2",
+        "C3.2",
+        "C4.2",
+        "C5.2",
+        "C6.2",
+        "C7.2",
+        "C8.2",
+        "C9.2",
+        "C10.2",
+        "C11.2",
+        "R2.2",
+        "U1.A1",
+        "U1.A16",
+        "U1.B2",
+        "U1.B15",
+        "U1.G7",
+        "U1.G8",
+        "U1.G9",
+        "U1.G10",
+        "U1.H7",
+        "U1.H9",
+        "U1.J8",
+        "U1.J10",
+        "U1.K7",
+        "U1.K8",
+        "U1.K9",
+        "U1.K10",
+        "U1.R2",
+        "U1.R15",
+        "U1.T1",
+        "U1.T16"
+      ]
+    },
+    {
+      "name": "DEV_CLRn_M9",
+      "pins": [
+        "U1.M9"
+      ]
+    },
+    {
+      "name": "DEV_OE_M8",
+      "pins": [
+        "U1.M8"
+      ]
+    },
+    {
+      "name": "GCLK0_H5",
+      "pins": [
+        "U1.H5"
+      ]
+    },
+    {
+      "name": "GCLK1_J5",
+      "pins": [
+        "U1.J5"
+      ]
+    },
+    {
+      "name": "GCLK2_J12",
+      "pins": [
+        "U1.J12"
+      ]
+    },
+    {
+      "name": "GCLK3_H12",
+      "pins": [
+        "U1.H12"
+      ]
+    },
+    {
+      "name": "IO_A2",
+      "pins": [
+        "U1.A2"
+      ]
+    },
+    {
+      "name": "IO_A4",
+      "pins": [
+        "U1.A4"
+      ]
+    },
+    {
+      "name": "IO_A5",
+      "pins": [
+        "U1.A5"
+      ]
+    },
+    {
+      "name": "IO_A6",
+      "pins": [
+        "U1.A6"
+      ]
+    },
+    {
+      "name": "IO_A7",
+      "pins": [
+        "U1.A7"
+      ]
+    },
+    {
+      "name": "IO_A8",
+      "pins": [
+        "U1.A8"
+      ]
+    },
+    {
+      "name": "IO_A9",
+      "pins": [
+        "U1.A9"
+      ]
+    },
+    {
+      "name": "IO_A10",
+      "pins": [
+        "U1.A10"
+      ]
+    },
+    {
+      "name": "IO_A11",
+      "pins": [
+        "U1.A11"
+      ]
+    },
+    {
+      "name": "IO_A12",
+      "pins": [
+        "U1.A12"
+      ]
+    },
+    {
+      "name": "IO_A13",
+      "pins": [
+        "U1.A13"
+      ]
+    },
+    {
+      "name": "IO_A15",
+      "pins": [
+        "U1.A15"
+      ]
+    },
+    {
+      "name": "IO_B1",
+      "pins": [
+        "U1.B1"
+      ]
+    },
+    {
+      "name": "IO_B3",
+      "pins": [
+        "U1.B3"
+      ]
+    },
+    {
+      "name": "IO_B4",
+      "pins": [
+        "U1.B4"
+      ]
+    },
+    {
+      "name": "IO_B5",
+      "pins": [
+        "U1.B5"
+      ]
+    },
+    {
+      "name": "IO_B6",
+      "pins": [
+        "U1.B6"
+      ]
+    },
+    {
+      "name": "IO_B7",
+      "pins": [
+        "U1.B7"
+      ]
+    },
+    {
+      "name": "IO_B8",
+      "pins": [
+        "U1.B8"
+      ]
+    },
+    {
+      "name": "IO_B9",
+      "pins": [
+        "U1.B9"
+      ]
+    },
+    {
+      "name": "IO_B10",
+      "pins": [
+        "U1.B10"
+      ]
+    },
+    {
+      "name": "IO_B11",
+      "pins": [
+        "U1.B11"
+      ]
+    },
+    {
+      "name": "IO_B12",
+      "pins": [
+        "U1.B12"
+      ]
+    },
+    {
+      "name": "IO_B13",
+      "pins": [
+        "U1.B13"
+      ]
+    },
+    {
+      "name": "IO_B14",
+      "pins": [
+        "U1.B14"
+      ]
+    },
+    {
+      "name": "IO_B16",
+      "pins": [
+        "U1.B16"
+      ]
+    },
+    {
+      "name": "IO_C2",
+      "pins": [
+        "U1.C2"
+      ]
+    },
+    {
+      "name": "IO_C3",
+      "pins": [
+        "U1.C3"
+      ]
+    },
+    {
+      "name": "IO_C4",
+      "pins": [
+        "U1.C4"
+      ]
+    },
+    {
+      "name": "IO_C5",
+      "pins": [
+        "U1.C5"
+      ]
+    },
+    {
+      "name": "IO_C6",
+      "pins": [
+        "U1.C6"
+      ]
+    },
+    {
+      "name": "IO_C7",
+      "pins": [
+        "U1.C7"
+      ]
+    },
+    {
+      "name": "IO_C8",
+      "pins": [
+        "U1.C8"
+      ]
+    },
+    {
+      "name": "IO_C9",
+      "pins": [
+        "U1.C9"
+      ]
+    },
+    {
+      "name": "IO_C10",
+      "pins": [
+        "U1.C10"
+      ]
+    },
+    {
+      "name": "IO_C11",
+      "pins": [
+        "U1.C11"
+      ]
+    },
+    {
+      "name": "IO_C12",
+      "pins": [
+        "U1.C12"
+      ]
+    },
+    {
+      "name": "IO_C13",
+      "pins": [
+        "U1.C13"
+      ]
+    },
+    {
+      "name": "IO_C14",
+      "pins": [
+        "U1.C14"
+      ]
+    },
+    {
+      "name": "IO_C15",
+      "pins": [
+        "U1.C15"
+      ]
+    },
+    {
+      "name": "IO_D1",
+      "pins": [
+        "U1.D1"
+      ]
+    },
+    {
+      "name": "IO_D2",
+      "pins": [
+        "U1.D2"
+      ]
+    },
+    {
+      "name": "IO_D3",
+      "pins": [
+        "U1.D3"
+      ]
+    },
+    {
+      "name": "IO_D4",
+      "pins": [
+        "U1.D4"
+      ]
+    },
+    {
+      "name": "IO_D5",
+      "pins": [
+        "U1.D5"
+      ]
+    },
+    {
+      "name": "IO_D11",
+      "pins": [
+        "U1.D11"
+      ]
+    },
+    {
+      "name": "IO_D12",
+      "pins": [
+        "U1.D12"
+      ]
+    },
+    {
+      "name": "IO_D13",
+      "pins": [
+        "U1.D13"
+      ]
+    },
+    {
+      "name": "IO_D14",
+      "pins": [
+        "U1.D14"
+      ]
+    },
+    {
+      "name": "IO_D15",
+      "pins": [
+        "U1.D15"
+      ]
+    },
+    {
+      "name": "IO_D16",
+      "pins": [
+        "U1.D16"
+      ]
+    },
+    {
+      "name": "IO_E1",
+      "pins": [
+        "U1.E1"
+      ]
+    },
+    {
+      "name": "IO_E2",
+      "pins": [
+        "U1.E2"
+      ]
+    },
+    {
+      "name": "IO_E3",
+      "pins": [
+        "U1.E3"
+      ]
+    },
+    {
+      "name": "IO_E4",
+      "pins": [
+        "U1.E4"
+      ]
+    },
+    {
+      "name": "IO_E13",
+      "pins": [
+        "U1.E13"
+      ]
+    },
+    {
+      "name": "IO_E14",
+      "pins": [
+        "U1.E14"
+      ]
+    },
+    {
+      "name": "IO_E15",
+      "pins": [
+        "U1.E15"
+      ]
+    },
+    {
+      "name": "IO_E16",
+      "pins": [
+        "U1.E16"
+      ]
+    },
+    {
+      "name": "IO_F1",
+      "pins": [
+        "U1.F1"
+      ]
+    },
+    {
+      "name": "IO_F2",
+      "pins": [
+        "U1.F2"
+      ]
+    },
+    {
+      "name": "IO_F3",
+      "pins": [
+        "U1.F3"
+      ]
+    },
+    {
+      "name": "IO_F13",
+      "pins": [
+        "U1.F13"
+      ]
+    },
+    {
+      "name": "IO_F14",
+      "pins": [
+        "U1.F14"
+      ]
+    },
+    {
+      "name": "IO_F15",
+      "pins": [
+        "U1.F15"
+      ]
+    },
+    {
+      "name": "IO_F16",
+      "pins": [
+        "U1.F16"
+      ]
+    },
+    {
+      "name": "IO_G1",
+      "pins": [
+        "U1.G1"
+      ]
+    },
+    {
+      "name": "IO_G2",
+      "pins": [
+        "U1.G2"
+      ]
+    },
+    {
+      "name": "IO_G3",
+      "pins": [
+        "U1.G3"
+      ]
+    },
+    {
+      "name": "IO_G14",
+      "pins": [
+        "U1.G14"
+      ]
+    },
+    {
+      "name": "IO_G15",
+      "pins": [
+        "U1.G15"
+      ]
+    },
+    {
+      "name": "IO_G16",
+      "pins": [
+        "U1.G16"
+      ]
+    },
+    {
+      "name": "IO_H1",
+      "pins": [
+        "U1.H1"
+      ]
+    },
+    {
+      "name": "IO_H2",
+      "pins": [
+        "U1.H2"
+      ]
+    },
+    {
+      "name": "IO_H3",
+      "pins": [
+        "U1.H3"
+      ]
+    },
+    {
+      "name": "IO_H14",
+      "pins": [
+        "U1.H14"
+      ]
+    },
+    {
+      "name": "IO_H15",
+      "pins": [
+        "U1.H15"
+      ]
+    },
+    {
+      "name": "IO_H16",
+      "pins": [
+        "U1.H16"
+      ]
+    },
+    {
+      "name": "IO_J1",
+      "pins": [
+        "U1.J1"
+      ]
+    },
+    {
+      "name": "IO_J2",
+      "pins": [
+        "U1.J2"
+      ]
+    },
+    {
+      "name": "IO_J3",
+      "pins": [
+        "U1.J3"
+      ]
+    },
+    {
+      "name": "IO_J14",
+      "pins": [
+        "U1.J14"
+      ]
+    },
+    {
+      "name": "IO_J15",
+      "pins": [
+        "U1.J15"
+      ]
+    },
+    {
+      "name": "IO_J16",
+      "pins": [
+        "U1.J16"
+      ]
+    },
+    {
+      "name": "IO_K1",
+      "pins": [
+        "U1.K1"
+      ]
+    },
+    {
+      "name": "IO_K2",
+      "pins": [
+        "U1.K2"
+      ]
+    },
+    {
+      "name": "IO_K3",
+      "pins": [
+        "U1.K3"
+      ]
+    },
+    {
+      "name": "IO_K14",
+      "pins": [
+        "U1.K14"
+      ]
+    },
+    {
+      "name": "IO_K15",
+      "pins": [
+        "U1.K15"
+      ]
+    },
+    {
+      "name": "IO_K16",
+      "pins": [
+        "U1.K16"
+      ]
+    },
+    {
+      "name": "IO_L1",
+      "pins": [
+        "U1.L1"
+      ]
+    },
+    {
+      "name": "IO_L2",
+      "pins": [
+        "U1.L2"
+      ]
+    },
+    {
+      "name": "IO_L3",
+      "pins": [
+        "U1.L3"
+      ]
+    },
+    {
+      "name": "IO_L4",
+      "pins": [
+        "U1.L4"
+      ]
+    },
+    {
+      "name": "IO_L13",
+      "pins": [
+        "U1.L13"
+      ]
+    },
+    {
+      "name": "IO_L14",
+      "pins": [
+        "U1.L14"
+      ]
+    },
+    {
+      "name": "IO_L15",
+      "pins": [
+        "U1.L15"
+      ]
+    },
+    {
+      "name": "IO_L16",
+      "pins": [
+        "U1.L16"
+      ]
+    },
+    {
+      "name": "IO_M1",
+      "pins": [
+        "U1.M1"
+      ]
+    },
+    {
+      "name": "IO_M2",
+      "pins": [
+        "U1.M2"
+      ]
+    },
+    {
+      "name": "IO_M3",
+      "pins": [
+        "U1.M3"
+      ]
+    },
+    {
+      "name": "IO_M4",
+      "pins": [
+        "U1.M4"
+      ]
+    },
+    {
+      "name": "IO_M13",
+      "pins": [
+        "U1.M13"
+      ]
+    },
+    {
+      "name": "IO_M14",
+      "pins": [
+        "U1.M14"
+      ]
+    },
+    {
+      "name": "IO_M15",
+      "pins": [
+        "U1.M15"
+      ]
+    },
+    {
+      "name": "IO_M16",
+      "pins": [
+        "U1.M16"
+      ]
+    },
+    {
+      "name": "IO_N1",
+      "pins": [
+        "U1.N1"
+      ]
+    },
+    {
+      "name": "IO_N2",
+      "pins": [
+        "U1.N2"
+      ]
+    },
+    {
+      "name": "IO_N3",
+      "pins": [
+        "U1.N3"
+      ]
+    },
+    {
+      "name": "IO_N5",
+      "pins": [
+        "U1.N5"
+      ]
+    },
+    {
+      "name": "IO_N12",
+      "pins": [
+        "U1.N12"
+      ]
+    },
+    {
+      "name": "IO_N13",
+      "pins": [
+        "U1.N13"
+      ]
+    },
+    {
+      "name": "IO_N14",
+      "pins": [
+        "U1.N14"
+      ]
+    },
+    {
+      "name": "IO_N15",
+      "pins": [
+        "U1.N15"
+      ]
+    },
+    {
+      "name": "IO_N16",
+      "pins": [
+        "U1.N16"
+      ]
+    },
+    {
+      "name": "IO_P2",
+      "pins": [
+        "U1.P2"
+      ]
+    },
+    {
+      "name": "IO_P4",
+      "pins": [
+        "U1.P4"
+      ]
+    },
+    {
+      "name": "IO_P5",
+      "pins": [
+        "U1.P5"
+      ]
+    },
+    {
+      "name": "IO_P6",
+      "pins": [
+        "U1.P6"
+      ]
+    },
+    {
+      "name": "IO_P7",
+      "pins": [
+        "U1.P7"
+      ]
+    },
+    {
+      "name": "IO_P8",
+      "pins": [
+        "U1.P8"
+      ]
+    },
+    {
+      "name": "IO_P9",
+      "pins": [
+        "U1.P9"
+      ]
+    },
+    {
+      "name": "IO_P10",
+      "pins": [
+        "U1.P10"
+      ]
+    },
+    {
+      "name": "IO_P11",
+      "pins": [
+        "U1.P11"
+      ]
+    },
+    {
+      "name": "IO_P12",
+      "pins": [
+        "U1.P12"
+      ]
+    },
+    {
+      "name": "IO_P13",
+      "pins": [
+        "U1.P13"
+      ]
+    },
+    {
+      "name": "IO_P14",
+      "pins": [
+        "U1.P14"
+      ]
+    },
+    {
+      "name": "IO_P15",
+      "pins": [
+        "U1.P15"
+      ]
+    },
+    {
+      "name": "IO_R1",
+      "pins": [
+        "U1.R1"
+      ]
+    },
+    {
+      "name": "IO_R3",
+      "pins": [
+        "U1.R3"
+      ]
+    },
+    {
+      "name": "IO_R4",
+      "pins": [
+        "U1.R4"
+      ]
+    },
+    {
+      "name": "IO_R5",
+      "pins": [
+        "U1.R5"
+      ]
+    },
+    {
+      "name": "IO_R6",
+      "pins": [
+        "U1.R6"
+      ]
+    },
+    {
+      "name": "IO_R7",
+      "pins": [
+        "U1.R7"
+      ]
+    },
+    {
+      "name": "IO_R8",
+      "pins": [
+        "U1.R8"
+      ]
+    },
+    {
+      "name": "IO_R9",
+      "pins": [
+        "U1.R9"
+      ]
+    },
+    {
+      "name": "IO_R10",
+      "pins": [
+        "U1.R10"
+      ]
+    },
+    {
+      "name": "IO_R11",
+      "pins": [
+        "U1.R11"
+      ]
+    },
+    {
+      "name": "IO_R12",
+      "pins": [
+        "U1.R12"
+      ]
+    },
+    {
+      "name": "IO_R13",
+      "pins": [
+        "U1.R13"
+      ]
+    },
+    {
+      "name": "IO_R14",
+      "pins": [
+        "U1.R14"
+      ]
+    },
+    {
+      "name": "IO_R16",
+      "pins": [
+        "U1.R16"
+      ]
+    },
+    {
+      "name": "IO_T2",
+      "pins": [
+        "U1.T2"
+      ]
+    },
+    {
+      "name": "IO_T4",
+      "pins": [
+        "U1.T4"
+      ]
+    },
+    {
+      "name": "IO_T5",
+      "pins": [
+        "U1.T5"
+      ]
+    },
+    {
+      "name": "IO_T6",
+      "pins": [
+        "U1.T6"
+      ]
+    },
+    {
+      "name": "IO_T7",
+      "pins": [
+        "U1.T7"
+      ]
+    },
+    {
+      "name": "IO_T8",
+      "pins": [
+        "U1.T8"
+      ]
+    },
+    {
+      "name": "IO_T9",
+      "pins": [
+        "U1.T9"
+      ]
+    },
+    {
+      "name": "IO_T10",
+      "pins": [
+        "U1.T10"
+      ]
+    },
+    {
+      "name": "IO_T11",
+      "pins": [
+        "U1.T11"
+      ]
+    },
+    {
+      "name": "IO_T12",
+      "pins": [
+        "U1.T12"
+      ]
+    },
+    {
+      "name": "IO_T13",
+      "pins": [
+        "U1.T13"
+      ]
+    },
+    {
+      "name": "IO_T15",
+      "pins": [
+        "U1.T15"
+      ]
+    },
+    {
+      "name": "TCK",
+      "pins": [
+        "R2.1",
+        "U1.P3"
+      ]
+    },
+    {
+      "name": "TDI",
+      "pins": [
+        "U1.L6"
+      ]
+    },
+    {
+      "name": "TDO",
+      "pins": [
+        "U1.M5"
+      ]
+    },
+    {
+      "name": "TMS",
+      "pins": [
+        "R1.2",
+        "U1.N4"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "ref": "U1",
+      "symbol": "CPLD_Altera:EPM570F256",
+      "value": "EPM570F256",
+      "footprint": "Package_BGA:BGA-256_17.0x17.0mm_Layout16x16_P1.0mm_Ball0.5mm_Pad0.4mm_NSMD",
+      "basis": "datasheet",
+      "source": {
+        "doc": "hb",
+        "page": 6,
+        "where": "Table 1-5 (printed p. 1-4): VCCINT 3.3 V or 2.5 V for EPM570; 160 user I/O in the 256-pin FineLine BGA, Table 1-3 (PDF p. 5)"
+      },
+      "note": "EPM570 without the G or Z suffix: VCCINT and both VCCIO banks on one 3.3 V rail. Every I/O ball has a net label IO_<ball> (GCLK0-3, DEV_OE and DEV_CLRn keep their function in the name), so each ball is fanned out and ready to wire. Ball assignment is KiCad's symbol, which has 204 of the 256 balls; the others have no pin and get no net."
+    },
+    {
+      "ref": "C1",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "convention",
+      "note": "One per pair of VCC balls (2 for VCCINT, 4 for each VCCIO bank), on the back round the BGA. Neither cited document gives a decoupling rule."
+    },
+    {
+      "ref": "C2",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "convention",
+      "note": "One per pair of VCC balls (2 for VCCINT, 4 for each VCCIO bank), on the back round the BGA. Neither cited document gives a decoupling rule."
+    },
+    {
+      "ref": "C3",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "convention",
+      "note": "One per pair of VCC balls (2 for VCCINT, 4 for each VCCIO bank), on the back round the BGA. Neither cited document gives a decoupling rule."
+    },
+    {
+      "ref": "C4",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "convention",
+      "note": "One per pair of VCC balls (2 for VCCINT, 4 for each VCCIO bank), on the back round the BGA. Neither cited document gives a decoupling rule."
+    },
+    {
+      "ref": "C5",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "convention",
+      "note": "One per pair of VCC balls (2 for VCCINT, 4 for each VCCIO bank), on the back round the BGA. Neither cited document gives a decoupling rule."
+    },
+    {
+      "ref": "C6",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "convention",
+      "note": "One per pair of VCC balls (2 for VCCINT, 4 for each VCCIO bank), on the back round the BGA. Neither cited document gives a decoupling rule."
+    },
+    {
+      "ref": "C7",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "convention",
+      "note": "One per pair of VCC balls (2 for VCCINT, 4 for each VCCIO bank), on the back round the BGA. Neither cited document gives a decoupling rule."
+    },
+    {
+      "ref": "C8",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "convention",
+      "note": "One per pair of VCC balls (2 for VCCINT, 4 for each VCCIO bank), on the back round the BGA. Neither cited document gives a decoupling rule."
+    },
+    {
+      "ref": "C9",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "convention",
+      "note": "One per pair of VCC balls (2 for VCCINT, 4 for each VCCIO bank), on the back round the BGA. Neither cited document gives a decoupling rule."
+    },
+    {
+      "ref": "C10",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "basis": "convention",
+      "note": "One per pair of VCC balls (2 for VCCINT, 4 for each VCCIO bank), on the back round the BGA. Neither cited document gives a decoupling rule."
+    },
+    {
+      "ref": "C11",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "basis": "convention",
+      "note": "Bulk capacitor for the 3.3 V rail, beside the BGA. Not from the cited documents."
+    },
+    {
+      "ref": "R1",
+      "symbol": "Device:R",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "an428",
+        "page": 6,
+        "where": "JTAG Pins Pull Up/Down; checklist item 10, p. 22"
+      },
+      "note": "TMS pull-up: holds the JTAG state machine still while no cable drives it."
+    },
+    {
+      "ref": "R2",
+      "symbol": "Device:R",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "basis": "guideline",
+      "source": {
+        "doc": "an428",
+        "page": 6,
+        "where": "JTAG Pins Pull Up/Down; checklist item 10, p. 22; Figure 1 (p. 7) draws 1 kOhm"
+      },
+      "note": "TCK pull-down, so no stray rising edge reaches TCK during power-up. The text gives 10 kOhm; Figure 1 on p. 7 draws 1 kOhm on TCK."
+    }
+  ],
+  "checklist": [
+    {
+      "severity": "required",
+      "text": "This block is for the EPM570 without a suffix: it takes 3.3 V or 2.5 V on VCCINT and regulates it down to its 1.8 V core internally, so VCCINT can share the 3.3 V rail with the I/O. The EPM570G and EPM570Z take only 1.8 V on VCCINT and need a separate 1.8 V supply.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "hb",
+        "page": 6,
+        "where": "Table 1-5 (printed p. 1-4); Figure 2-18, p. 30"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Keep VCCINT within 3.00 to 3.60 V for 3.3 V operation. The internal regulator is not guaranteed between the 2.5 V range (2.375-2.625 V) and the 3.3 V range.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "hb",
+        "page": 60,
+        "where": "Table 5-2 (printed p. 5-2); regulator note p. 30 (printed p. 2-22)"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Both I/O banks run at 3.3 V here (VCCIO 3.00 to 3.60 V, 3.3 V LVTTL/LVCMOS). Each bank's VCCIO sets its own level; to use 2.5, 1.8 or 1.5 V I/O in a bank, give that bank's VCCIO balls their own supply instead of +3V3.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "hb",
+        "page": 35,
+        "where": "Table 2-4 and Figure 2-22 (printed p. 2-27): EPM570 has two banks; VCCIO limits in Table 5-2, p. 60"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Connect every VCCINT, VCCIO and ground ball. A floating one can cause current leakage, and every bank must be powered for in-system programming as well as for normal operation.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an428",
+        "page": 4,
+        "where": "VCCINT and VCCIO Voltages; checklist item 2, p. 21"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "The supplies can come up in any order. The device enters user mode only after all VCCINT and VCCIO balls are powered, 200 to 450 us after VCCINT passes about 1.7 V; until then the I/O are tri-stated.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "hb",
+        "page": 56,
+        "where": "Power-Up Characteristics (printed p. 4-6); I/O tri-stated during power-up and any order, p. 52; AN 428 p. 4"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "VCCINT draws about 12 mA in standby and 55 mA during power-up (typical); size the 3.3 V supply for that plus the I/O load.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "hb",
+        "page": 61,
+        "where": "Table 5-4 (printed p. 5-3)"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "Decoupling: 100 nF per pair of VCC balls (2 for VCCINT, 4 per VCCIO bank), placed on the back, as close to the balls as the fan-out vias allow, and a 10 uF bulk capacitor beside the package. This is common practice: neither cited document gives a decoupling rule. Check Altera's board design guidelines for the package if your design is noise-sensitive.",
+      "basis": "convention"
+    },
+    {
+      "severity": "required",
+      "text": "Pull TMS high and TCK low through 10 kOhm resistors (R1, R2). Noise on the JTAG pins can put the device in an undefined state, and a stray rising edge on TCK while VCCIO is not up can move the JTAG state machine. Figure 1 of the same note draws 1 kOhm on TCK; 10 kOhm is the value its text and checklist give.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an428",
+        "page": 6,
+        "where": "JTAG Pins Pull Up/Down; checklist item 10, p. 22; Figure 1, p. 7"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "The JTAG pins are in bank 1, so their levels follow VCCIO1: 3.3 V in this block. Run the download cable at the same voltage. In a chain of devices with different VCCIO, the higher-voltage devices drive the lower ones.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an428",
+        "page": 7,
+        "where": "JTAG Chain Containing Devices with Different VCCIO; handbook p. 36 (printed p. 2-28)"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "The block has no programming connector: TCK, TMS, TDI and TDO are labelled for yours. Altera's application note shows no resistor on TDI or TDO (Figure 1); in a chain, TDO goes to the next device's TDI. Buffer the JTAG signals at the connector when the cable drives three or more devices.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an428",
+        "page": 7,
+        "where": "Figure 1; buffering p. 8"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Every I/O ball has a label here, but none is driven by this block. Tie nothing straight to a rail: in Quartus II reserve unused pins as input tri-stated (they then source or sink at most 10 uA), and leave pins reported as RESERVED unconnected, since they drive out unspecified signals. Pull pins high or low only through resistors.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an428",
+        "page": 17,
+        "where": "Pin Assignments, Figure 11; RESERVED pins p. 5; resistors p. 6"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Drive every input (and every bidirectional pin used as an input) to a defined level: a floating input has an undefined value and adds noise.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an428",
+        "page": 4,
+        "where": "Input Pin Connection"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "GCLK0 to GCLK3 (balls H5, J5, J12, H12) feed the global clock network; DEV_OE (M8) tri-states all outputs and DEV_CLRn (M9) clears all registers when those options are enabled in Quartus II. Unused, they are ordinary I/O. Ball numbers are from KiCad's symbol.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an428",
+        "page": 13,
+        "where": "Global Clock; DEV_OE p. 9; DEV_CLRn p. 10"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "An I/O pin sinks at most 25 mA. Between two GNDIO pads the outputs may sink at most 130 mA together, and between two VCCIO pads source at most 170 mA. Do not power other devices from I/O pins.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an428",
+        "page": 6,
+        "where": "Output Pin Source Current"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "Inputs accept -0.5 to 4.0 V DC; a 5 V signal needs level shifting or the measures in Altera's multi-voltage chapter.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "hb",
+        "page": 60,
+        "where": "Table 5-2, VI (printed p. 5-2)"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "The 256-pin FineLine BGA is 17 x 17 mm with 1.0 mm ball pitch and gives the EPM570 160 user I/O. KiCad's symbol has pins for 204 of the 256 balls; the others get no net.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "hb",
+        "page": 5,
+        "where": "Tables 1-3 and 1-4 (printed p. 1-3)"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "The EPM570, EPM1270 and EPM2210 share this package for vertical migration, but the larger devices have more power balls. To keep that option, lay out the board for the largest density you might use and check the pin-outs of each.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "hb",
+        "page": 5,
+        "where": "Vertical migration (printed p. 1-3)"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "If the system allows, apply ground first, then VCCINT and VCCIO, then the inputs, and remove them in reverse order: this lowers the risk of latch-up during power-up.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an428",
+        "page": 11,
+        "where": "Latch-Up Prevention"
+      }
+    }
+  ]
+}

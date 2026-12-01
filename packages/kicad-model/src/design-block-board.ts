@@ -10,21 +10,26 @@
  * by name ("C1.1"), so a route stays attached when a footprint moves.
  */
 import { arg, findChild, findChildren, format, headOf, insertAt, isList, parse, serialize, setArg, str, type List } from "@crossprobe/kicad-sexpr";
-import { addTrack, addVia, boardRoot, findBoardItem, moveBoardItem, newBoardUuid, rotateBoardItem, rotatePoint, setFootprintField, setPadNet } from "./board-edit.js";
+import { autorouteAll, bgaGrid, fanoutBga, fanoutPours, stitchToPours, unusedFanout, type MultiLayerRoute } from "./autoroute.js";
+import { parseBoard } from "./board.js";
+import type { Point } from "./geometry.js";
+import { addTrack, addVia, addZone, boardRoot, deleteBoardItem, findBoardItem, flipFootprint, moveBoardItem, newBoardUuid, rotateBoardItem, rotatePoint, setCopperLayerCount, setFootprintField, setPadNet, setZoneFills } from "./board-edit.js";
 import { footprintPath, placeFootprint } from "./board-update.js";
+import { findUnconnected, netIslands } from "./copper.js";
 import { buildNetlist } from "./connectivity.js";
 import { stableUuids, type BlockSpec, type BoardPoint, type InsertedBlock } from "./design-block.js";
+import { netClassOf, projectDesignRules } from "./drc.js";
 import { newProject } from "./new-project.js";
 import { loadSchematic } from "./project.js";
+import { fillZones, fracture } from "./zone-fill.js";
 
 export type FootprintText = (libId: string) => string;
 
 const SIDE = { track: 0.2, via: 0.6, drill: 0.3 };
+const r3 = (v: number) => Math.round(v * 1000) / 1000;
 
-/** Generate the block's board file text. `footprints` returns a .kicad_mod's text by "Library:Name". */
-export function generateBlockBoard(spec: BlockSpec, schematicText: string, footprints: FootprintText): string {
-  const layout = spec.layout;
-  if (!layout) throw new Error(`${spec.id} has no layout`);
+/** The block schematic's nets: "REF.pin" → net, the spec's net names → the schematic's, and the symbols by reference. */
+function blockNets(spec: BlockSpec, schematicText: string) {
   const file = "block.kicad_sch";
   const schematic = loadSchematic(file, (f) => (f === file ? schematicText : ""));
   const netlist = buildNetlist(schematic);
@@ -43,17 +48,62 @@ export function generateBlockBoard(spec: BlockSpec, schematicText: string, footp
       if (pin) boardNet.set(net, padNet.get(pin)!);
     }
   }
+  return { padNet, boardNet, symbols };
+}
+
+/**
+ * The project file a block's board is checked with: its layout's net classes (each net assigned by
+ * its name on the board) and design-rule minimums. `{}` when the layout sets neither.
+ */
+export function blockProjectText(spec: BlockSpec, schematicText: string): string {
+  const layout = spec.layout;
+  if (!layout?.netClasses?.length && !layout?.boardRules) return "{}\n";
+  const { padNet, boardNet } = blockNets(spec, schematicText);
+  // Each board net with the names a pattern may give it: the spec's, and the board's (pins left open are "unconnected-(U1-…)").
+  const names = new Map<string, string[]>();
+  for (const name of new Set(padNet.values())) names.set(name, [name, name.replace(/^\//, "")]);
+  for (const [net, name] of boardNet) names.get(name)?.push(net);
+  const match = (pattern: string, name: string) => new RegExp(`^${pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".")}$`).test(name);
+  const assignments: Record<string, string[]> = {};
+  for (const cls of layout.netClasses ?? []) {
+    for (const [name, aka] of [...names].sort(([a], [b]) => a.localeCompare(b))) if (!assignments[name] && cls.nets.some((p) => aka.some((n) => match(p, n)))) assignments[name] = [cls.name];
+  }
+  const pro = {
+    board: { design_settings: { rules: layout.boardRules ?? {} } },
+    net_settings: {
+      classes: [
+        { name: "Default", clearance: 0.2, track_width: 0.25, via_diameter: 0.8, via_drill: 0.4, priority: 2147483647 },
+        ...(layout.netClasses ?? []).map((c, i) => ({ name: c.name, clearance: c.clearance, track_width: c.trackWidth, via_diameter: c.viaDiameter, via_drill: c.viaDrill, priority: i })),
+      ],
+      netclass_assignments: assignments,
+    },
+  };
+  return JSON.stringify(pro, null, 2) + "\n";
+}
+
+/** Generate the block's board file text. `footprints` returns a .kicad_mod's text by "Library:Name". */
+export function generateBlockBoard(spec: BlockSpec, schematicText: string, footprints: FootprintText): string {
+  const layout = spec.layout;
+  if (!layout) throw new Error(`${spec.id} has no layout`);
+  const { padNet, boardNet, symbols } = blockNets(spec, schematicText);
+  const proText = blockProjectText(spec, schematicText);
+  const rules = projectDesignRules(proText);
 
   // Start from KiCad's empty board, titled for the block.
   // No date: the file is generated, and must come out the same whichever day it is built.
   const base = newProject(spec.title, { title: spec.title, date: "" });
   const doc = parse(base.files[base.project.replace(/\.kicad_pro$/, ".kicad_pcb")]!, { recover: true });
   const root = boardRoot(doc);
+  if (layout.layers && layout.layers !== 2) {
+    const err = setCopperLayerCount(root, layout.layers);
+    if (err) throw new Error(`layout: ${err}`);
+  }
 
   const placed = new Map<string, { node: List; at: { x: number; y: number }; angle: number }>();
   for (const part of spec.parts) {
     const place = layout.parts[part.ref];
-    if (!place) continue;
+    // A part of several units is one footprint: placed for its first unit's entry, with every unit's pads.
+    if (!place || placed.has(part.ref)) continue;
     if (!part.footprint) throw new Error(`${part.ref} is placed but has no footprint`);
     const symbol = symbols.get(part.ref);
     if (!symbol) throw new Error(`${part.ref} is not in the schematic`);
@@ -71,11 +121,12 @@ export function generateBlockBoard(spec: BlockSpec, schematicText: string, footp
     });
     const node = findBoardItem(root, id)!;
     if (place.rotate) rotateBoardItem(node, place.rotate);
+    if (place.side === "back") flipFootprint(node);
     if (spec.layout?.fabReferences) {
       // Dense placements: reference designators go on the fab layer so they do not collide on the silkscreen.
       const ref = findChildren(node, "property").find((q) => arg(q, 0) === "Reference");
       const layer = ref && findChild(ref, "layer");
-      if (layer) setArg(layer, 0, str("F.Fab"));
+      if (layer) setArg(layer, 0, str(place.side === "back" ? "B.Fab" : "F.Fab"));
     }
     if (part.dnp) {
       const attr = findChild(node, "attr");
@@ -85,11 +136,18 @@ export function generateBlockBoard(spec: BlockSpec, schematicText: string, footp
   }
 
   /** A pad's centre on the board, or a literal point. */
+  const flipped = Object.values(layout.parts).some((q) => q.side === "back") ? parseBoard(serialize(doc)) : undefined;
   const where = (p: BoardPoint): { x: number; y: number } => {
     if (typeof p !== "string") return { x: p[0], y: p[1] };
     const [ref, padNo] = p.split(".") as [string, string];
     const fp = placed.get(ref);
     if (!fp) throw new Error(`layout: ${p} is not a placed part`);
+    if (flipped) {
+      // Positions as the board model reads them, flipped footprints included.
+      const pad = flipped.footprints.find((f) => f.reference === ref)?.pads.find((q) => q.number === padNo);
+      if (!pad) throw new Error(`layout: ${p} has no such pad`);
+      return pad.at;
+    }
     const pad = findChildren(fp.node, "pad").find((q) => String(arg(q, 0)) === padNo);
     const at = pad && findChild(pad, "at");
     if (!at) throw new Error(`layout: ${p} has no such pad`);
@@ -112,7 +170,86 @@ export function generateBlockBoard(spec: BlockSpec, schematicText: string, footp
     }
   }
   for (const v of layout.vias ?? []) addVia(root, { at: where(v.at), size: v.size ?? SIDE.via, drill: v.drill ?? SIDE.drill, layers: ["F.Cu", "B.Cu"], net: netName(v.net) });
+  for (const z of layout.zones ?? [])
+    addZone(root, { net: netName(z.net), layers: [z.layer], outline: z.outline.map(([x, y]) => ({ x, y })), priority: z.priority, clearance: z.clearance, minThickness: z.minThickness, thermalGap: z.thermalGap, thermalWidth: z.thermalWidth });
 
+  /** Fill the zones (stitching to a pour looks for its fill). */
+  const refill = () => {
+    const byZone = new Map<string, Array<{ layer: string; polygons: Array<Array<{ x: number; y: number }>> }>>();
+    for (const f of fillZones(parseBoard(serialize(doc)), rules)) (byZone.get(f.zone.uuid) ?? byZone.set(f.zone.uuid, []).get(f.zone.uuid)!).push({ layer: f.layer, polygons: fracture(f.paths) });
+    for (const [uuid, fills] of byZone) {
+      const node = findBoardItem(root, uuid);
+      if (node) setZoneFills(node, fills);
+    }
+  };
+
+  if (layout.fanout?.length) {
+    // What Route all does with a BGA on the board: the fan-out, the pours' pads to their planes, the
+    // rest routed, then stitching. Nets with one pad in the block keep their escapes (that is the
+    // breakout); nothing of the fan-out is taken up.
+    // The router works inside a board outline, which a block has none of: a temporary one round
+    // everything, 3 mm out, while it routes.
+    const all = parseBoard(serialize(doc));
+    const pts = [...all.footprints.flatMap((f) => f.pads.map((q) => q.at)), ...all.zones.flatMap((z) => z.outline)];
+    const [x0, y0, x1, y1] = [Math.min(...pts.map((q) => q.x)) - 3, Math.min(...pts.map((q) => q.y)) - 3, Math.max(...pts.map((q) => q.x)) + 3, Math.max(...pts.map((q) => q.y)) + 3];
+    const edge = parse(`(gr_rect (start ${r3(x0)} ${r3(y0)}) (end ${r3(x1)} ${r3(y1)}) (stroke (width 0.05) (type solid)) (fill no) (layer "Edge.Cuts") (uuid "${newBoardUuid()}"))`).children[0] as List;
+    root.children.push(edge);
+    const board = () => parseBoard(serialize(doc));
+    const span: [string, string] = ["F.Cu", "B.Cu"];
+    const lay = (net: string, r: MultiLayerRoute) => {
+      const cls = netClassOf(rules, net);
+      for (const run of r.runs) for (let k = 1; k < run.points.length; k++) addTrack(root, { start: run.points[k - 1]!, end: run.points[k]!, width: run.width ?? cls.trackWidth, layer: run.layer, net });
+      for (const v of r.vias) addVia(root, { at: v, size: cls.viaDiameter, drill: cls.viaDrill, layers: span, net });
+    };
+    const fan = fanoutBga(board(), rules, layout.fanout, { alone: true });
+    if (fan.skipped.length) throw new Error(`layout: fan-out left ${fan.skipped.map((k) => `${k.reference}.${k.pad} (${k.why})`).join(", ")}`);
+    for (const f of fan.fanouts) lay(f.net, f.route);
+    const poured = [...new Set((layout.zones ?? []).map((z) => netName(z.net)))];
+    for (const net of poured) for (const r of fanoutPours(board(), rules, net)) lay(net, r);
+    const b = board();
+    // Nets with the most pads first (a supply routed like a signal goes round the field: it needs the room).
+    const pads = new Map<string, number>();
+    for (const fp of b.footprints) for (const q of fp.pads) if (q.net) pads.set(q.net, (pads.get(q.net) ?? 0) + 1);
+    const todo = findUnconnected(b)
+      .filter((u) => !poured.includes(u.net))
+      .map((u) => ({ from: u.a.at, to: u.b.at, net: u.net }))
+      .sort((p, q) => (pads.get(q.net) ?? 0) - (pads.get(p.net) ?? 0));
+    autorouteAll(b, rules, todo).forEach((r, i) => r && lay(todo[i]!.net, r));
+    // What is left often joins balls inside a ball field, the nearest anchors but no way between them:
+    // route again from each side's copper outside the fields (the escapes' ends, the parts' pads).
+    const fields = layout.fanout.flatMap((ref) => {
+      const fp = b.footprints.find((f) => f.reference === ref);
+      const g = fp && bgaGrid(fp);
+      if (!g) return [];
+      const c = [g.toBoard(-0.5, -0.5), g.toBoard(g.cols - 0.5, -0.5), g.toBoard(-0.5, g.rows - 0.5), g.toBoard(g.cols - 0.5, g.rows - 0.5)];
+      return [{ x0: Math.min(...c.map((q) => q.x)), y0: Math.min(...c.map((q) => q.y)), x1: Math.max(...c.map((q) => q.x)), y1: Math.max(...c.map((q) => q.y)) }];
+    });
+    const outside = (q: { x: number; y: number }) => !fields.some((f) => q.x > f.x0 && q.x < f.x1 && q.y > f.y0 && q.y < f.y1);
+    const again = board();
+    const retry: Array<{ from: Point; to: Point; net: string }> = [];
+    for (const u of findUnconnected(again)) {
+      if (poured.includes(u.net) || (outside(u.a.at) && outside(u.b.at))) continue;
+      const islands = netIslands(again, u.net);
+      const of = (q: Point) => islands.find((isl) => isl.some((x) => Math.hypot(x.at.x - q.x, x.at.y - q.y) < 1e-6)) ?? [];
+      const A = of(u.a.at).map((x) => x.at).filter(outside);
+      const B = of(u.b.at).map((x) => x.at).filter(outside);
+      let best: { from: Point; to: Point; d: number } | undefined;
+      for (const a of A) for (const c of B) {
+        const d = Math.hypot(a.x - c.x, a.y - c.y);
+        if (!best || d < best.d) best = { from: a, to: c, d };
+      }
+      if (best) retry.push({ from: best.from, to: best.to, net: u.net });
+    }
+    if (retry.length) autorouteAll(again, rules, retry).forEach((r, i) => r && lay(retry[i]!.net, r));
+    refill();
+    for (const net of poured) for (const r of stitchToPours(board(), rules, net)) lay(net, r);
+    // The fan-out the routes didn't need, on nets with more than one pad here (a lone pad's escape stays).
+    const done = board();
+    const netOf = new Map<string, string>([...done.tracks, ...done.vias].map((t) => [t.uuid, t.net]));
+    for (const u of unusedFanout(done, layout.fanout)) if ((pads.get(netOf.get(u) ?? "") ?? 0) > 1) deleteBoardItem(root, u);
+    root.children.splice(root.children.indexOf(edge), 1);
+  }
+  if (layout.zones?.length) refill();
   // Stable ids for everything except the symbol links, which must stay equal to the schematic's.
   const links: string[] = [];
   const masked = serialize(doc).replace(/\(path "([^"]*)"\)/g, (_m, p: string) => `(path "@@${links.push(p) - 1}@@")`);

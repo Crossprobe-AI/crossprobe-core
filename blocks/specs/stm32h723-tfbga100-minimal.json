@@ -1,0 +1,1192 @@
+{
+  "id": "stm32h723-tfbga100-minimal",
+  "title": "STM32H723 (TFBGA-100) minimal system",
+  "description": "STM32H723VG in the 8 x 8 mm TFBGA-100 on one 3.3 V supply in LDO mode: decoupling for VDD, VBAT, VDD33USB and VDDA (through a ferrite bead), the two VCAP capacitors, NRST capacitor and BOOT0 pull-down. No crystal (internal HSI). Every I/O ball has a net label for the PCB fan-out.",
+  "keywords": [
+    "STM32H723",
+    "STM32H723VG",
+    "STM32H7",
+    "STMicroelectronics",
+    "Cortex-M7",
+    "microcontroller",
+    "TFBGA-100",
+    "BGA",
+    "LDO",
+    "VCAP",
+    "decoupling",
+    "SWD",
+    "reference design"
+  ],
+  "category": "MCU",
+  "status": "draft",
+  "license": "Apache-2.0",
+  "seo": {
+    "title": "STM32H723 TFBGA-100 minimal schematic for KiCad",
+    "description": "KiCad schematic for STM32H723VG in TFBGA-100: 3.3 V LDO supply, VCAP and decoupling per ST's AN5419, NRST, BOOT0 and all I/O labelled. Free download."
+  },
+  "sources": [
+    {
+      "id": "ds",
+      "title": "STM32H723VE/VG/ZE/ZG datasheet, DS13313 Rev 5 (May 2025)",
+      "url": "https://www.st.com/resource/en/datasheet/stm32h723vg.pdf",
+      "publisher": "STMicroelectronics",
+      "note": "Page numbers are the printed ones (n/236), which are also the PDF pages. Values are quoted as facts; the circuit is drawn here, not copied."
+    },
+    {
+      "id": "an",
+      "title": "AN5419 Rev 3 (January 2026), Getting started with STM32H723/733, STM32H725/735 and STM32H730 MCU hardware development",
+      "url": "https://www.st.com/resource/en/application_note/an5419-getting-started-with-stm32h723733-stm32h725735-and-stm32h730-mcu-hardware-development-stmicroelectronics.pdf",
+      "publisher": "STMicroelectronics",
+      "note": "Page numbers are the printed ones (page n/52), which are also the PDF pages. Values are quoted as facts; the circuit is drawn here, not copied."
+    }
+  ],
+  "power": {
+    "+3V3": "power:+3V3",
+    "VDDA": "power:VDDA",
+    "GND": "power:GND"
+  },
+  "parts": [
+    {
+      "ref": "U1",
+      "symbol": "MCU_ST_STM32H7:STM32H723VGHx",
+      "value": "STM32H723VGH6",
+      "footprint": "Package_BGA:TFBGA-100_8x8mm_Layout10x10_P0.8mm",
+      "at": [
+        101.6,
+        111.76
+      ],
+      "fields": {
+        "Datasheet": "https://www.st.com/resource/en/datasheet/stm32h723vg.pdf"
+      },
+      "pins": {
+        "F5": "+3V3",
+        "D2": "+3V3",
+        "F4": "+3V3",
+        "K1": "+3V3",
+        "B2": "+3V3",
+        "F6": "+3V3",
+        "F7": "+3V3",
+        "H1": "VDDA",
+        "C2": "GND",
+        "E4": "GND",
+        "E5": "GND",
+        "E6": "GND",
+        "J1": "GND",
+        "G1": "GND",
+        "E7": "VCAP",
+        "F8": "VCAP",
+        "E1": "NRST",
+        "D5": "BOOT0",
+        "A10": "SWDIO",
+        "A9": "SWCLK",
+        "G2": "PA0",
+        "H2": "PA1",
+        "J2": "PA2",
+        "K2": "PA3",
+        "G3": "PA4",
+        "H3": "PA5",
+        "J3": "PA6",
+        "K3": "PA7",
+        "D9": "PA8",
+        "C9": "PA9",
+        "D10": "PA10",
+        "C10": "PA11",
+        "B10": "PA12",
+        "A8": "PA15",
+        "J4": "PB0",
+        "K4": "PB1",
+        "G5": "PB2",
+        "A7": "PB3",
+        "A6": "PB4",
+        "C5": "PB5",
+        "B5": "PB6",
+        "A5": "PB7",
+        "B4": "PB8",
+        "A4": "PB9",
+        "J7": "PB10",
+        "K7": "PB11",
+        "K8": "PB12",
+        "J8": "PB13",
+        "H10": "PB14",
+        "G10": "PB15",
+        "F1": "PC0",
+        "F2": "PC1",
+        "E2": "PC2_C",
+        "F3": "PC3_C",
+        "G4": "PC4",
+        "H4": "PC5",
+        "F10": "PC6",
+        "E10": "PC7",
+        "F9": "PC8",
+        "E9": "PC9",
+        "B9": "PC10",
+        "B8": "PC11",
+        "C8": "PC12",
+        "A2": "PC13",
+        "A1": "PC14",
+        "B1": "PC15",
+        "D8": "PD0",
+        "E8": "PD1",
+        "B7": "PD2",
+        "C7": "PD3",
+        "D7": "PD4",
+        "B6": "PD5",
+        "C6": "PD6",
+        "D6": "PD7",
+        "K9": "PD8",
+        "J9": "PD9",
+        "H9": "PD10",
+        "G9": "PD11",
+        "K10": "PD12",
+        "J10": "PD13",
+        "H8": "PD14",
+        "G8": "PD15",
+        "D4": "PE0",
+        "C4": "PE1",
+        "A3": "PE2",
+        "B3": "PE3",
+        "C3": "PE4",
+        "D3": "PE5",
+        "E3": "PE6",
+        "H5": "PE7",
+        "J5": "PE8",
+        "K5": "PE9",
+        "G6": "PE10",
+        "H6": "PE11",
+        "J6": "PE12",
+        "K6": "PE13",
+        "G7": "PE14",
+        "H7": "PE15",
+        "C1": "PH0",
+        "D1": "PH1"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 53,
+        "where": "Figure 4, TFBGA100 ballout; ball functions in Table 7, from p. 57"
+      },
+      "note": "Every I/O ball has a net label named after its port pin (PA0, PB12, ...; PC2_C and PC3_C are the direct ADC pads), so each ball has a net and the PCB fan-out escapes it. PA13 and PA14 are SWDIO and SWCLK. VSS and VSSA go to GND; VREF+ and VREF- are bonded inside to VDDA and VSSA in this package, and VDDLDO to VDD."
+    },
+    {
+      "ref": "C1",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        162.56,
+        50.8
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 7,
+        "where": "Table 2, VDD: 100 nF per VDD ball, one 4.7 uF; Figure 4 (p. 10)"
+      },
+      "note": "Ball D2."
+    },
+    {
+      "ref": "C2",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        170.18,
+        50.8
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 7,
+        "where": "Table 2, VDD: 100 nF per VDD ball, one 4.7 uF; Figure 4 (p. 10)"
+      },
+      "note": "Ball F4."
+    },
+    {
+      "ref": "C3",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        177.8,
+        50.8
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 7,
+        "where": "Table 2, VDD: 100 nF per VDD ball, one 4.7 uF; Figure 4 (p. 10)"
+      },
+      "note": "Ball F5."
+    },
+    {
+      "ref": "C4",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        185.42,
+        50.8
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 7,
+        "where": "Table 2, VDD: 100 nF per VDD ball, one 4.7 uF; Figure 4 (p. 10)"
+      },
+      "note": "Ball K1."
+    },
+    {
+      "ref": "C5",
+      "symbol": "Device:C",
+      "value": "4.7uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "at": [
+        193.04,
+        50.8
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 7,
+        "where": "Table 2, VDD: 100 nF per VDD ball, one 4.7 uF; Figure 4 (p. 10)"
+      },
+      "note": "0603, not 0402: a 4.7 uF 0402 keeps much less of its value at 3.3 V (DC bias). It need not sit under the BGA."
+    },
+    {
+      "ref": "C6",
+      "symbol": "Device:C",
+      "value": "1uF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        210.82,
+        50.8
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 7,
+        "where": "Table 2, VBAT: 1 uF and 100 nF, tied to VDD when not used"
+      },
+      "note": "At ball B2 (VBAT)."
+    },
+    {
+      "ref": "C7",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        218.44,
+        50.8
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 7,
+        "where": "Table 2, VBAT: 1 uF and 100 nF, tied to VDD when not used"
+      },
+      "note": "At ball B2 (VBAT)."
+    },
+    {
+      "ref": "C8",
+      "symbol": "Device:C",
+      "value": "1uF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        236.22,
+        50.8
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 8,
+        "where": "Table 2, VDD33USB: 1 uF and 100 nF (USB regulator not used)"
+      },
+      "note": "At ball F6 (VDD33USB)."
+    },
+    {
+      "ref": "C9",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        243.84,
+        50.8
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 8,
+        "where": "Table 2, VDD33USB: 1 uF and 100 nF (USB regulator not used)"
+      },
+      "note": "At ball F6 (VDD33USB)."
+    },
+    {
+      "ref": "FB1",
+      "symbol": "Device:FerriteBead",
+      "value": "600R@100MHz",
+      "footprint": "Inductor_SMD:L_0402_1005Metric",
+      "at": [
+        165.1,
+        99.06
+      ],
+      "rotate": 90,
+      "pins": {
+        "1": "+3V3",
+        "2": "VDDA"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 7,
+        "where": "Table 2, VDDA: can be connected to VDD through a ferrite bead"
+      },
+      "note": "The bead's value is a common choice, not from AN5419: use one with low DC resistance, rated for the analog current. A 0 ohm link also meets the documents."
+    },
+    {
+      "ref": "C10",
+      "symbol": "Device:C",
+      "value": "1uF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        177.8,
+        102.87
+      ],
+      "pins": {
+        "1": "VDDA",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 7,
+        "where": "Table 2, VDDA: 1 uF and 100 nF; ferrite bead to VDD"
+      },
+      "note": "At ball H1 (VDDA)."
+    },
+    {
+      "ref": "C11",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        185.42,
+        102.87
+      ],
+      "pins": {
+        "1": "VDDA",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 7,
+        "where": "Table 2, VDDA: 1 uF and 100 nF; ferrite bead to VDD"
+      },
+      "note": "At ball H1 (VDDA)."
+    },
+    {
+      "ref": "C12",
+      "symbol": "Device:C",
+      "value": "2.2uF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        231.14,
+        102.87
+      ],
+      "pins": {
+        "1": "VCAP",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 7,
+        "where": "Table 2, VCAP with LDO enabled: 2.2 uF, ESR < 100 mOhm, per VCAP; Figure 4 (p. 10)"
+      },
+      "note": "At ball E7. ESR below 100 mOhm; 2.2 uF +/-20% (DS p. 92)."
+    },
+    {
+      "ref": "C13",
+      "symbol": "Device:C",
+      "value": "2.2uF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        238.76,
+        102.87
+      ],
+      "pins": {
+        "1": "VCAP",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 7,
+        "where": "Table 2, VCAP with LDO enabled: 2.2 uF, ESR < 100 mOhm, per VCAP; Figure 4 (p. 10)"
+      },
+      "note": "At ball F8. ESR below 100 mOhm; 2.2 uF +/-20% (DS p. 92)."
+    },
+    {
+      "ref": "C14",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        165.1,
+        148.59
+      ],
+      "pins": {
+        "1": "NRST",
+        "2": "GND"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 135,
+        "where": "Figure 18, recommended NRST pin protection: 0.1 uF"
+      },
+      "note": "NRST has an internal pull-up (30 to 50 kOhm, p. 134), so no external one."
+    },
+    {
+      "ref": "R1",
+      "symbol": "Device:R",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "at": [
+        180.34,
+        148.59
+      ],
+      "pins": {
+        "1": "BOOT0",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 30,
+        "where": "Figure 19, boot mode selection: 10 kOhm (a typical value)"
+      },
+      "note": "Pull-down: BOOT0 low boots from the address in BOOT_ADD0, user flash by default (p. 29). Pull BOOT0 high to start the system bootloader."
+    }
+  ],
+  "join": [
+    [
+      "U1.F5",
+      "U1.B2",
+      "U1.D2",
+      "U1.F4",
+      "U1.K1",
+      "U1.F6"
+    ],
+    [
+      "U1.C2",
+      "U1.G1"
+    ],
+    [
+      "U1.E7",
+      "U1.F8"
+    ],
+    [
+      "C1.1",
+      "C2.1",
+      "C3.1",
+      "C4.1",
+      "C5.1"
+    ],
+    [
+      "C1.2",
+      "C2.2",
+      "C3.2",
+      "C4.2",
+      "C5.2"
+    ],
+    [
+      "C6.1",
+      "C7.1"
+    ],
+    [
+      "C6.2",
+      "C7.2"
+    ],
+    [
+      "C8.1",
+      "C9.1"
+    ],
+    [
+      "C8.2",
+      "C9.2"
+    ],
+    [
+      "C10.1",
+      "FB1.2",
+      "C11.1"
+    ],
+    [
+      "C10.2",
+      "C11.2"
+    ],
+    [
+      "C12.1",
+      "C13.1"
+    ],
+    [
+      "C12.2",
+      "C13.2"
+    ]
+  ],
+  "notes": [
+    {
+      "at": [
+        12.7,
+        21.59
+      ],
+      "text": "STM32H723 in TFBGA-100, LDO mode",
+      "heading": true
+    },
+    {
+      "at": [
+        12.7,
+        25.4
+      ],
+      "text": "One +3V3 supply feeds VDD, VDDLDO (inside), VBAT, VDD33USB and VDDA."
+    },
+    {
+      "at": [
+        12.7,
+        29.21
+      ],
+      "text": "Every I/O ball has a net label, so the PCB fan-out escapes each one."
+    },
+    {
+      "at": [
+        160.02,
+        25.4
+      ],
+      "text": "Supply decoupling",
+      "heading": true
+    },
+    {
+      "at": [
+        160.02,
+        29.21
+      ],
+      "text": "100 nF per VDD ball and one 4.7 uF; VBAT tied to VDD; 1 uF + 100 nF"
+    },
+    {
+      "at": [
+        160.02,
+        33.02
+      ],
+      "text": "on VBAT and VDD33USB (AN5419 pp. 7-10). BGA: opposite side, as close as the vias allow (p. 38)"
+    },
+    {
+      "at": [
+        160.02,
+        67.31
+      ],
+      "text": "VDD (D2, F4, F5, K1)"
+    },
+    {
+      "at": [
+        208.28,
+        67.31
+      ],
+      "text": "VBAT (B2)"
+    },
+    {
+      "at": [
+        233.68,
+        67.31
+      ],
+      "text": "VDD33USB (F6)"
+    },
+    {
+      "at": [
+        160.02,
+        80.01
+      ],
+      "text": "VDDA",
+      "heading": true
+    },
+    {
+      "at": [
+        160.02,
+        83.82
+      ],
+      "text": "Bead from +3V3, 1 uF + 100 nF (AN5419 p. 7)"
+    },
+    {
+      "at": [
+        160.02,
+        87.63
+      ],
+      "text": "VREF+ is bonded to VDDA here (DS p. 170)"
+    },
+    {
+      "at": [
+        226.06,
+        80.01
+      ],
+      "text": "VCAP (E7, F8)",
+      "heading": true
+    },
+    {
+      "at": [
+        226.06,
+        83.82
+      ],
+      "text": "LDO on: 2.2 uF per ball, ESR < 100 mOhm,"
+    },
+    {
+      "at": [
+        226.06,
+        87.63
+      ],
+      "text": "balls joined (AN5419 p. 7; DS p. 92)"
+    },
+    {
+      "at": [
+        160.02,
+        128.27
+      ],
+      "text": "Reset and boot",
+      "heading": true
+    },
+    {
+      "at": [
+        160.02,
+        132.08
+      ],
+      "text": "NRST: 100 nF to GND (DS p. 135)"
+    },
+    {
+      "at": [
+        160.02,
+        135.89
+      ],
+      "text": "BOOT0: 10k to GND, boots from flash (AN5419 p. 30)"
+    },
+    {
+      "at": [
+        226.06,
+        128.27
+      ],
+      "text": "Clock and debug",
+      "heading": true
+    },
+    {
+      "at": [
+        226.06,
+        132.08
+      ],
+      "text": "No crystal: starts on the 64 MHz HSI (DS p. 27)."
+    },
+    {
+      "at": [
+        226.06,
+        135.89
+      ],
+      "text": "HSE goes on PH0/PH1, LSE on PC14/PC15."
+    },
+    {
+      "at": [
+        226.06,
+        139.7
+      ],
+      "text": "SWD: SWDIO = PA13, SWCLK = PA14 (AN5419 p. 32)."
+    },
+    {
+      "at": [
+        226.06,
+        143.51
+      ],
+      "text": "PDR_ON high: supervisor on (AN5419 p. 8)."
+    }
+  ],
+  "checklist": [
+    {
+      "severity": "required",
+      "text": "Supply 1.62 to 3.6 V on VDD. This block uses one 3.3 V rail for everything. With USB in use, VDD33USB must be 3.0 to 3.6 V, which a 3.3 V rail meets.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 90,
+        "where": "Table 12, general operating conditions"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Decouple each VDD ball (D2, F4, F5, K1) with 100 nF ceramic as close as possible, plus one 4.7 uF ceramic on the VDD net.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 7,
+        "where": "Table 2; Figure 4 (p. 10)"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "The LDO makes the core voltage (VCORE). Fit 2.2 uF with ESR below 100 mOhm on each of the two VCAP balls and connect the VCAP balls together. Only in bypass mode, with an external core supply, are these replaced by 100 nF.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 92,
+        "where": "Sec. 6.3.2, Table 14"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "STM32H723 has no VDDLDO ball: the LDO supply is connected to VDD inside the package. The SMPS pins exist only on STM32H725/735/730.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 4,
+        "where": "notes under Figure 1"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Decouple VDDA with 1 uF and 100 nF ceramic close to the ball. It may be fed from VDD through a ferrite bead, as here. VDDA must be at least 1.62 V with the ADC or comparators, 1.8 V with the DAC or VREFBUF and 2.0 V with an op-amp.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 7,
+        "where": "Table 2, VDDA"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "TFBGA-100 has no VREF+ or VREF- ball: they are connected to VDDA and VSSA inside, so the VDDA decoupling also decouples the ADC and DAC reference.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 170,
+        "where": "Figures 38 and 39, note 1"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Without a backup battery, connect VBAT to VDD, with 1 uF and 100 nF ceramic close to the VBAT ball. For a battery, cut VBAT from +3V3 and connect the battery there.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 7,
+        "where": "Table 2, VBAT"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "This package has VDD33USB but no VDD50USB, so the USB regulator is not used: fit 1 uF and 100 nF ceramic on VDD33USB. It is tied to +3V3 here, which also suits the USB pins PA11 and PA12.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 8,
+        "where": "Table 2, VDD33USB"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Tie PDR_ON to VDD: the internal power-on and power-down reset stays on, and VDD must then stay within 1.71 to 3.6 V. Tie it to VSS only with an external supervisor on NRST, and then VBAT must be connected to VDD.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 8,
+        "where": "Table 2, PDR_ON; Sec. 2.2.1 (pp. 18-19)"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Fit 0.1 uF from NRST to ground against parasitic resets. NRST has an internal pull-up of 30 to 50 kOhm; a reset button or debugger may pull it low.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 135,
+        "where": "Figure 18; Table 57 (p. 134)"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "BOOT0 low boots from the address in option byte BOOT_ADD0, user flash at 0x0800 0000 by default; high boots from BOOT_ADD1, the system bootloader by default. AN5419's example uses 10 kOhm; this block pulls BOOT0 to ground.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 29,
+        "where": "Table 5; Figure 19 (p. 30)"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "No crystal: the chip starts on its 64 MHz internal HSI oscillator. Add a 4 to 48 MHz crystal on PH0/PH1 (HSE) or a 32.768 kHz crystal on PC14/PC15 (LSE) when you need accurate timing.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 27,
+        "where": "Sec. 3.9.1"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "For USB without a crystal, the 48 MHz HSI48 oscillator can be trimmed from the USB SOF signal by the clock recovery system (CRS).",
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 24,
+        "where": "Table 4"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "SWD uses PA13 (SWDIO, internal pull-up) and PA14 (SWCLK, internal pull-down). PA15, PB3 and PB4 are the other JTAG pins and are I/O once JTAG is released. The block has no debug connector: wire SWDIO, SWCLK, NRST and GND to yours.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 32,
+        "where": "Table 9; internal pulls Sec. 6.3.3 (p. 33)"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "On a BGA, put the decoupling capacitors on the opposite side of the board, under the balls they serve, with short, wide via connections to the power and ground planes.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 38,
+        "where": "Sec. 9.3, Figure 25; Figure 26 (p. 39)"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "Prefer a multilayer board with one layer for ground (VSS) and one for the VDD supply: it gives good decoupling and shielding.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 34,
+        "where": "Sec. 7.1"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "Give unused I/Os a defined level (pull-up or pull-down, or drive them) in firmware, and disable unused clocks and peripherals, for EMC.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 35,
+        "where": "Sec. 7.6"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "PC2_C and PC3_C are direct ADC pads with the best ADC performance; their labels keep the _C. Their other functions need the internal analog switch, which adds 300 to 550 ohm.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 27,
+        "where": "Sec. 4.1; switch impedance p. 28"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "VSSA and the VSS balls share the one ground net here. Nothing else connects to VCAP: it is the core supply, not a rail for other parts.",
+      "basis": "convention"
+    }
+  ],
+  "layout": {
+    "layers": 4,
+    "parts": {
+      "U1": {
+        "at": [
+          100,
+          100
+        ]
+      },
+      "C1": {
+        "at": [
+          93.4,
+          96
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C2": {
+        "at": [
+          93.4,
+          98
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C3": {
+        "at": [
+          93.4,
+          100
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "FB1": {
+        "at": [
+          93.4,
+          102
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C10": {
+        "at": [
+          93.4,
+          104
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C11": {
+        "at": [
+          95,
+          106.6
+        ],
+        "side": "back"
+      },
+      "C14": {
+        "at": [
+          97,
+          106.6
+        ],
+        "side": "back"
+      },
+      "C4": {
+        "at": [
+          99,
+          106.6
+        ],
+        "side": "back"
+      },
+      "C5": {
+        "at": [
+          101.5,
+          106.6
+        ],
+        "side": "back"
+      },
+      "C6": {
+        "at": [
+          104.2,
+          106.6
+        ],
+        "side": "back"
+      },
+      "C12": {
+        "at": [
+          106.6,
+          98
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C13": {
+        "at": [
+          106.6,
+          100
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C7": {
+        "at": [
+          106.6,
+          102
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C8": {
+        "at": [
+          106.6,
+          104
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "R1": {
+        "at": [
+          99,
+          93.4
+        ],
+        "side": "back"
+      },
+      "C9": {
+        "at": [
+          101.5,
+          93.4
+        ],
+        "side": "back"
+      }
+    },
+    "zones": [
+      {
+        "net": "GND",
+        "layer": "In1.Cu",
+        "outline": [
+          [
+            91,
+            91
+          ],
+          [
+            109,
+            91
+          ],
+          [
+            109,
+            109
+          ],
+          [
+            91,
+            109
+          ]
+        ],
+        "clearance": 0.1,
+        "minThickness": 0.1
+      },
+      {
+        "net": "+3V3",
+        "layer": "In2.Cu",
+        "outline": [
+          [
+            91,
+            91
+          ],
+          [
+            109,
+            91
+          ],
+          [
+            109,
+            109
+          ],
+          [
+            91,
+            109
+          ]
+        ],
+        "clearance": 0.1,
+        "minThickness": 0.1
+      }
+    ],
+    "netClasses": [
+      {
+        "name": "BGA",
+        "nets": [
+          "P*",
+          "NRST",
+          "BOOT0",
+          "SWDIO",
+          "SWCLK",
+          "unconnected-(U1*"
+        ],
+        "trackWidth": 0.1,
+        "clearance": 0.1,
+        "viaDiameter": 0.45,
+        "viaDrill": 0.2
+      },
+      {
+        "name": "BGA power",
+        "nets": [
+          "GND",
+          "+3V3",
+          "VDDA",
+          "VCAP"
+        ],
+        "trackWidth": 0.2,
+        "clearance": 0.1,
+        "viaDiameter": 0.45,
+        "viaDrill": 0.2
+      }
+    ],
+    "boardRules": {
+      "min_clearance": 0.1,
+      "min_track_width": 0.1,
+      "min_via_diameter": 0.45,
+      "min_through_hole_diameter": 0.2,
+      "min_via_annular_width": 0.1,
+      "min_hole_clearance": 0.2,
+      "min_hole_to_hole": 0.25
+    },
+    "fanout": [
+      "U1"
+    ],
+    "fabReferences": true,
+    "rules": [
+      {
+        "severity": "required",
+        "text": "A 4-layer board: In1.Cu is a GND plane and In2.Cu a +3V3 plane under the part. Each ground and supply ball has a via into its plane; keep the planes whole under the BGA.",
+        "basis": "convention"
+      },
+      {
+        "severity": "required",
+        "text": "The layout's net classes go into your board before you route on: BGA signals 0.1 mm tracks with 0.1 mm clearance and 0.45/0.2 mm vias; power the same clearance and via. 0.1 mm track and space and a 0.2 mm drill are a fine-line process: check that your board house offers it.",
+        "basis": "convention"
+      },
+      {
+        "severity": "info",
+        "text": "Fanned out when the block is built: the outer two rings leave on the top layer, every other ball takes a short 45° track to a via in the gap between four balls (never in a pad) and leaves on the bottom layer. Every escape ends two pitches (1.6 mm) outside the ball field: route on from there.",
+        "basis": "convention"
+      },
+      {
+        "severity": "recommended",
+        "text": "ST recommends a BGA's decoupling capacitors on the opposite side of the board, underneath the balls (AN5419 p. 38). With every ball fanned out, 0402 parts do not fit between the vias under the BGA, so this layout puts them on the back just outside the ball field, each with its own vias into the planes. With fewer balls in use, move them in under the supply balls.",
+        "basis": "guideline",
+        "source": {
+          "doc": "an",
+          "page": 38,
+          "where": "Sec. 9.3, Figure 25"
+        }
+      }
+    ]
+  },
+  "ercExpected": [
+    {
+      "type": "isolated_pin_label",
+      "why": "Every I/O ball carries a label named after its port pin, on that pin alone: the board the block goes into connects them (the layout fans each one out)."
+    },
+    {
+      "type": "pin_to_pin",
+      "why": "KiCad's symbol types both VCAP pins as power outputs; joining them is what AN5419 asks for (p. 8)."
+    }
+  ]
+}

@@ -1,0 +1,1095 @@
+{
+  "id": "epm570-bga256-minimal",
+  "title": "MAX II EPM570 CPLD, 256-ball BGA, minimal",
+  "description": "Altera (Intel) MAX II EPM570 CPLD in the 256-ball FineLine BGA on a single 3.3 V supply: VCCINT and both I/O banks on +3V3, decoupling, JTAG pull-up and pull-down, and a net label on every one of the 160 I/O balls, ready for fan-out.",
+  "keywords": [
+    "EPM570",
+    "EPM570F256",
+    "MAX II",
+    "CPLD",
+    "Altera",
+    "Intel",
+    "FineLine BGA",
+    "BGA-256",
+    "JTAG",
+    "programmable logic",
+    "reference design"
+  ],
+  "category": "Programmable logic",
+  "status": "draft",
+  "license": "Apache-2.0",
+  "seo": {
+    "title": "Altera MAX II EPM570 BGA-256 CPLD schematic for KiCad",
+    "description": "KiCad schematic for an EPM570F256 MAX II CPLD on one 3.3 V rail: decoupling, JTAG pull-ups and all 160 I/O balls labelled. Values cited. Free download."
+  },
+  "sources": [
+    {
+      "id": "hb",
+      "title": "MAX II Device Handbook, Section I: MAX II Device Family Data Sheet (Altera, August 2009)",
+      "url": "https://www.farnell.com/datasheets/3541615.pdf",
+      "publisher": "Altera Corporation (now Intel / Altera)",
+      "note": "Copy hosted by Farnell; Altera's original link was http://www.altera.com/literature/hb/max2/max2_mii5v1.pdf. Chapters are dated October 2008 to August 2009. Page numbers are PDF pages (1 to 88); the printed chapter page (e.g. 5-2) is given with them. Values are quoted as facts; the circuit is drawn here, not copied."
+    },
+    {
+      "id": "an428",
+      "title": "AN 428: MAX II CPLD Design Guidelines, version 1.1 (December 2007)",
+      "url": "https://docs.altera.com/api/khub/documents/AHIgUhRuDTskWI5vk_xnhw/content",
+      "publisher": "Altera Corporation (now Intel / Altera)",
+      "note": "Page numbers are PDF pages, which in this document equal the printed ones. Values are quoted as facts."
+    }
+  ],
+  "power": {
+    "+3V3": "power:+3V3",
+    "GND": "power:GND"
+  },
+  "parts": [
+    {
+      "ref": "U1",
+      "symbol": "CPLD_Altera:EPM570F256",
+      "value": "EPM570F256",
+      "footprint": "Package_BGA:BGA-256_17.0x17.0mm_Layout16x16_P1.0mm_Ball0.5mm_Pad0.4mm_NSMD",
+      "at": [
+        177.8,
+        147.32
+      ],
+      "pins": {
+        "A1": "GND",
+        "A2": "IO_A2",
+        "A3": "+3V3",
+        "A4": "IO_A4",
+        "A5": "IO_A5",
+        "A6": "IO_A6",
+        "A7": "IO_A7",
+        "A8": "IO_A8",
+        "A9": "IO_A9",
+        "A10": "IO_A10",
+        "A11": "IO_A11",
+        "A12": "IO_A12",
+        "A13": "IO_A13",
+        "A14": "+3V3",
+        "A15": "IO_A15",
+        "A16": "GND",
+        "B1": "IO_B1",
+        "B2": "GND",
+        "B3": "IO_B3",
+        "B4": "IO_B4",
+        "B5": "IO_B5",
+        "B6": "IO_B6",
+        "B7": "IO_B7",
+        "B8": "IO_B8",
+        "B9": "IO_B9",
+        "B10": "IO_B10",
+        "B11": "IO_B11",
+        "B12": "IO_B12",
+        "B13": "IO_B13",
+        "B14": "IO_B14",
+        "B15": "GND",
+        "B16": "IO_B16",
+        "C1": "+3V3",
+        "C2": "IO_C2",
+        "C3": "IO_C3",
+        "C4": "IO_C4",
+        "C5": "IO_C5",
+        "C6": "IO_C6",
+        "C7": "IO_C7",
+        "C8": "IO_C8",
+        "C9": "IO_C9",
+        "C10": "IO_C10",
+        "C11": "IO_C11",
+        "C12": "IO_C12",
+        "C13": "IO_C13",
+        "C14": "IO_C14",
+        "C15": "IO_C15",
+        "C16": "+3V3",
+        "D1": "IO_D1",
+        "D2": "IO_D2",
+        "D3": "IO_D3",
+        "D4": "IO_D4",
+        "D5": "IO_D5",
+        "D11": "IO_D11",
+        "D12": "IO_D12",
+        "D13": "IO_D13",
+        "D14": "IO_D14",
+        "D15": "IO_D15",
+        "D16": "IO_D16",
+        "E1": "IO_E1",
+        "E2": "IO_E2",
+        "E3": "IO_E3",
+        "E4": "IO_E4",
+        "E13": "IO_E13",
+        "E14": "IO_E14",
+        "E15": "IO_E15",
+        "E16": "IO_E16",
+        "F1": "IO_F1",
+        "F2": "IO_F2",
+        "F3": "IO_F3",
+        "F8": "+3V3",
+        "F9": "+3V3",
+        "F13": "IO_F13",
+        "F14": "IO_F14",
+        "F15": "IO_F15",
+        "F16": "IO_F16",
+        "G1": "IO_G1",
+        "G2": "IO_G2",
+        "G3": "IO_G3",
+        "G7": "GND",
+        "G8": "GND",
+        "G9": "GND",
+        "G10": "GND",
+        "G14": "IO_G14",
+        "G15": "IO_G15",
+        "G16": "IO_G16",
+        "H1": "IO_H1",
+        "H2": "IO_H2",
+        "H3": "IO_H3",
+        "H5": "GCLK0_H5",
+        "H6": "+3V3",
+        "H7": "GND",
+        "H8": "+3V3",
+        "H9": "GND",
+        "H10": "+3V3",
+        "H11": "+3V3",
+        "H12": "GCLK3_H12",
+        "H14": "IO_H14",
+        "H15": "IO_H15",
+        "H16": "IO_H16",
+        "J1": "IO_J1",
+        "J2": "IO_J2",
+        "J3": "IO_J3",
+        "J5": "GCLK1_J5",
+        "J6": "+3V3",
+        "J7": "+3V3",
+        "J8": "GND",
+        "J9": "+3V3",
+        "J10": "GND",
+        "J11": "+3V3",
+        "J12": "GCLK2_J12",
+        "J14": "IO_J14",
+        "J15": "IO_J15",
+        "J16": "IO_J16",
+        "K1": "IO_K1",
+        "K2": "IO_K2",
+        "K3": "IO_K3",
+        "K7": "GND",
+        "K8": "GND",
+        "K9": "GND",
+        "K10": "GND",
+        "K14": "IO_K14",
+        "K15": "IO_K15",
+        "K16": "IO_K16",
+        "L1": "IO_L1",
+        "L2": "IO_L2",
+        "L3": "IO_L3",
+        "L4": "IO_L4",
+        "L6": "TDI",
+        "L8": "+3V3",
+        "L9": "+3V3",
+        "L13": "IO_L13",
+        "L14": "IO_L14",
+        "L15": "IO_L15",
+        "L16": "IO_L16",
+        "M1": "IO_M1",
+        "M2": "IO_M2",
+        "M3": "IO_M3",
+        "M4": "IO_M4",
+        "M5": "TDO",
+        "M8": "DEV_OE_M8",
+        "M9": "DEV_CLRn_M9",
+        "M13": "IO_M13",
+        "M14": "IO_M14",
+        "M15": "IO_M15",
+        "M16": "IO_M16",
+        "N1": "IO_N1",
+        "N2": "IO_N2",
+        "N3": "IO_N3",
+        "N4": "TMS",
+        "N5": "IO_N5",
+        "N12": "IO_N12",
+        "N13": "IO_N13",
+        "N14": "IO_N14",
+        "N15": "IO_N15",
+        "N16": "IO_N16",
+        "P1": "+3V3",
+        "P2": "IO_P2",
+        "P3": "TCK",
+        "P4": "IO_P4",
+        "P5": "IO_P5",
+        "P6": "IO_P6",
+        "P7": "IO_P7",
+        "P8": "IO_P8",
+        "P9": "IO_P9",
+        "P10": "IO_P10",
+        "P11": "IO_P11",
+        "P12": "IO_P12",
+        "P13": "IO_P13",
+        "P14": "IO_P14",
+        "P15": "IO_P15",
+        "P16": "+3V3",
+        "R1": "IO_R1",
+        "R2": "GND",
+        "R3": "IO_R3",
+        "R4": "IO_R4",
+        "R5": "IO_R5",
+        "R6": "IO_R6",
+        "R7": "IO_R7",
+        "R8": "IO_R8",
+        "R9": "IO_R9",
+        "R10": "IO_R10",
+        "R11": "IO_R11",
+        "R12": "IO_R12",
+        "R13": "IO_R13",
+        "R14": "IO_R14",
+        "R15": "GND",
+        "R16": "IO_R16",
+        "T1": "GND",
+        "T2": "IO_T2",
+        "T3": "+3V3",
+        "T4": "IO_T4",
+        "T5": "IO_T5",
+        "T6": "IO_T6",
+        "T7": "IO_T7",
+        "T8": "IO_T8",
+        "T9": "IO_T9",
+        "T10": "IO_T10",
+        "T11": "IO_T11",
+        "T12": "IO_T12",
+        "T13": "IO_T13",
+        "T14": "+3V3",
+        "T15": "IO_T15",
+        "T16": "GND"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "hb",
+        "page": 6,
+        "where": "Table 1-5 (printed p. 1-4): VCCINT 3.3 V or 2.5 V for EPM570; 160 user I/O in the 256-pin FineLine BGA, Table 1-3 (PDF p. 5)"
+      },
+      "note": "EPM570 without the G or Z suffix: VCCINT and both VCCIO banks on one 3.3 V rail. Every I/O ball has a net label IO_<ball> (GCLK0-3, DEV_OE and DEV_CLRn keep their function in the name), so each ball is fanned out and ready to wire. Ball assignment is KiCad's symbol, which has 204 of the 256 balls; the others have no pin and get no net."
+    },
+    {
+      "ref": "C1",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        27.94,
+        55.88
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "convention",
+      "note": "One per pair of VCC balls (2 for VCCINT, 4 for each VCCIO bank), on the back round the BGA. Neither cited document gives a decoupling rule."
+    },
+    {
+      "ref": "C2",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        35.56,
+        55.88
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "convention",
+      "note": "One per pair of VCC balls (2 for VCCINT, 4 for each VCCIO bank), on the back round the BGA. Neither cited document gives a decoupling rule."
+    },
+    {
+      "ref": "C3",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        43.18,
+        55.88
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "convention",
+      "note": "One per pair of VCC balls (2 for VCCINT, 4 for each VCCIO bank), on the back round the BGA. Neither cited document gives a decoupling rule."
+    },
+    {
+      "ref": "C4",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        50.8,
+        55.88
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "convention",
+      "note": "One per pair of VCC balls (2 for VCCINT, 4 for each VCCIO bank), on the back round the BGA. Neither cited document gives a decoupling rule."
+    },
+    {
+      "ref": "C5",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        58.42,
+        55.88
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "convention",
+      "note": "One per pair of VCC balls (2 for VCCINT, 4 for each VCCIO bank), on the back round the BGA. Neither cited document gives a decoupling rule."
+    },
+    {
+      "ref": "C6",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        66.04,
+        55.88
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "convention",
+      "note": "One per pair of VCC balls (2 for VCCINT, 4 for each VCCIO bank), on the back round the BGA. Neither cited document gives a decoupling rule."
+    },
+    {
+      "ref": "C7",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        73.66,
+        55.88
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "convention",
+      "note": "One per pair of VCC balls (2 for VCCINT, 4 for each VCCIO bank), on the back round the BGA. Neither cited document gives a decoupling rule."
+    },
+    {
+      "ref": "C8",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        81.28,
+        55.88
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "convention",
+      "note": "One per pair of VCC balls (2 for VCCINT, 4 for each VCCIO bank), on the back round the BGA. Neither cited document gives a decoupling rule."
+    },
+    {
+      "ref": "C9",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        88.9,
+        55.88
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "convention",
+      "note": "One per pair of VCC balls (2 for VCCINT, 4 for each VCCIO bank), on the back round the BGA. Neither cited document gives a decoupling rule."
+    },
+    {
+      "ref": "C10",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        96.52,
+        55.88
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "convention",
+      "note": "One per pair of VCC balls (2 for VCCINT, 4 for each VCCIO bank), on the back round the BGA. Neither cited document gives a decoupling rule."
+    },
+    {
+      "ref": "C11",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "at": [
+        104.14,
+        55.88
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "convention",
+      "note": "Bulk capacitor for the 3.3 V rail, beside the BGA. Not from the cited documents."
+    },
+    {
+      "ref": "R1",
+      "symbol": "Device:R",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "at": [
+        33.02,
+        106.68
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "TMS"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "an428",
+        "page": 6,
+        "where": "JTAG Pins Pull Up/Down; checklist item 10, p. 22"
+      },
+      "note": "TMS pull-up: holds the JTAG state machine still while no cable drives it."
+    },
+    {
+      "ref": "R2",
+      "symbol": "Device:R",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "at": [
+        55.88,
+        106.68
+      ],
+      "pins": {
+        "1": "TCK",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "an428",
+        "page": 6,
+        "where": "JTAG Pins Pull Up/Down; checklist item 10, p. 22; Figure 1 (p. 7) draws 1 kOhm"
+      },
+      "note": "TCK pull-down, so no stray rising edge reaches TCK during power-up. The text gives 10 kOhm; Figure 1 on p. 7 draws 1 kOhm on TCK."
+    }
+  ],
+  "join": [
+    [
+      "U1.H8",
+      "U1.H10",
+      "U1.J7",
+      "U1.J9"
+    ],
+    [
+      "U1.C1",
+      "U1.H6",
+      "U1.J6",
+      "U1.P1",
+      "U1.T3",
+      "U1.L8",
+      "U1.L9",
+      "U1.T14"
+    ],
+    [
+      "U1.P16",
+      "U1.J11",
+      "U1.H11",
+      "U1.C16",
+      "U1.A14",
+      "U1.F9",
+      "U1.F8",
+      "U1.A3"
+    ],
+    [
+      "U1.H7",
+      "U1.H9",
+      "U1.J8",
+      "U1.J10"
+    ],
+    [
+      "U1.A1",
+      "U1.A16",
+      "U1.B2",
+      "U1.B15",
+      "U1.G7",
+      "U1.G8",
+      "U1.G9",
+      "U1.G10",
+      "U1.K7",
+      "U1.K8",
+      "U1.K9",
+      "U1.K10",
+      "U1.R2",
+      "U1.R15",
+      "U1.T1",
+      "U1.T16"
+    ],
+    [
+      "C1.1",
+      "C2.1",
+      "C3.1",
+      "C4.1",
+      "C5.1",
+      "C6.1",
+      "C7.1",
+      "C8.1",
+      "C9.1",
+      "C10.1",
+      "C11.1"
+    ],
+    [
+      "C1.2",
+      "C2.2",
+      "C3.2",
+      "C4.2",
+      "C5.2",
+      "C6.2",
+      "C7.2",
+      "C8.2",
+      "C9.2",
+      "C10.2",
+      "C11.2"
+    ]
+  ],
+  "notes": [
+    {
+      "at": [
+        25.4,
+        30.48
+      ],
+      "text": "Supply decoupling",
+      "heading": true
+    },
+    {
+      "at": [
+        25.4,
+        34.29
+      ],
+      "text": "One rail: VCCINT, VCCIO1 and VCCIO2 all on 3.3 V (handbook p. 6)"
+    },
+    {
+      "at": [
+        25.4,
+        38.1
+      ],
+      "text": "100 nF per pair of VCC balls on the back, plus 10 uF bulk"
+    },
+    {
+      "at": [
+        25.4,
+        41.91
+      ],
+      "text": "(common practice: the documents give no decoupling rule)"
+    },
+    {
+      "at": [
+        25.4,
+        83.82
+      ],
+      "text": "JTAG pull-up and pull-down",
+      "heading": true
+    },
+    {
+      "at": [
+        25.4,
+        87.63
+      ],
+      "text": "TMS high and TCK low through 10k (AN 428 p. 6)"
+    },
+    {
+      "at": [
+        25.4,
+        91.44
+      ],
+      "text": "JTAG is in bank 1: 3.3 V levels here (AN 428 p. 7)"
+    },
+    {
+      "at": [
+        25.4,
+        132.08
+      ],
+      "text": "I/O",
+      "heading": true
+    },
+    {
+      "at": [
+        25.4,
+        135.89
+      ],
+      "text": "Each I/O ball has its own label, IO_<ball>"
+    },
+    {
+      "at": [
+        25.4,
+        139.7
+      ],
+      "text": "Set unused pins to input tri-stated in Quartus II;"
+    },
+    {
+      "at": [
+        25.4,
+        143.51
+      ],
+      "text": "never tie a RESERVED pin to a rail (AN 428 pp. 5, 17)"
+    },
+    {
+      "at": [
+        25.4,
+        147.32
+      ],
+      "text": "Dual-purpose: GCLK0-3, DEV_OE, DEV_CLRn (AN 428 pp. 9-13)"
+    },
+    {
+      "at": [
+        25.4,
+        162.56
+      ],
+      "text": "Power",
+      "heading": true
+    },
+    {
+      "at": [
+        25.4,
+        166.37
+      ],
+      "text": "VCCINT and VCCIO 3.0-3.6 V (handbook p. 60)"
+    },
+    {
+      "at": [
+        25.4,
+        170.18
+      ],
+      "text": "Connect every VCC and GND ball (AN 428 p. 4)"
+    },
+    {
+      "at": [
+        25.4,
+        173.99
+      ],
+      "text": "Any power-up order; all rails up before user mode (handbook p. 56)"
+    }
+  ],
+  "checklist": [
+    {
+      "severity": "required",
+      "text": "This block is for the EPM570 without a suffix: it takes 3.3 V or 2.5 V on VCCINT and regulates it down to its 1.8 V core internally, so VCCINT can share the 3.3 V rail with the I/O. The EPM570G and EPM570Z take only 1.8 V on VCCINT and need a separate 1.8 V supply.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "hb",
+        "page": 6,
+        "where": "Table 1-5 (printed p. 1-4); Figure 2-18, p. 30"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Keep VCCINT within 3.00 to 3.60 V for 3.3 V operation. The internal regulator is not guaranteed between the 2.5 V range (2.375-2.625 V) and the 3.3 V range.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "hb",
+        "page": 60,
+        "where": "Table 5-2 (printed p. 5-2); regulator note p. 30 (printed p. 2-22)"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Both I/O banks run at 3.3 V here (VCCIO 3.00 to 3.60 V, 3.3 V LVTTL/LVCMOS). Each bank's VCCIO sets its own level; to use 2.5, 1.8 or 1.5 V I/O in a bank, give that bank's VCCIO balls their own supply instead of +3V3.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "hb",
+        "page": 35,
+        "where": "Table 2-4 and Figure 2-22 (printed p. 2-27): EPM570 has two banks; VCCIO limits in Table 5-2, p. 60"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Connect every VCCINT, VCCIO and ground ball. A floating one can cause current leakage, and every bank must be powered for in-system programming as well as for normal operation.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an428",
+        "page": 4,
+        "where": "VCCINT and VCCIO Voltages; checklist item 2, p. 21"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "The supplies can come up in any order. The device enters user mode only after all VCCINT and VCCIO balls are powered, 200 to 450 us after VCCINT passes about 1.7 V; until then the I/O are tri-stated.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "hb",
+        "page": 56,
+        "where": "Power-Up Characteristics (printed p. 4-6); I/O tri-stated during power-up and any order, p. 52; AN 428 p. 4"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "VCCINT draws about 12 mA in standby and 55 mA during power-up (typical); size the 3.3 V supply for that plus the I/O load.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "hb",
+        "page": 61,
+        "where": "Table 5-4 (printed p. 5-3)"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "Decoupling: 100 nF per pair of VCC balls (2 for VCCINT, 4 per VCCIO bank), placed on the back, as close to the balls as the fan-out vias allow, and a 10 uF bulk capacitor beside the package. This is common practice: neither cited document gives a decoupling rule. Check Altera's board design guidelines for the package if your design is noise-sensitive.",
+      "basis": "convention"
+    },
+    {
+      "severity": "required",
+      "text": "Pull TMS high and TCK low through 10 kOhm resistors (R1, R2). Noise on the JTAG pins can put the device in an undefined state, and a stray rising edge on TCK while VCCIO is not up can move the JTAG state machine. Figure 1 of the same note draws 1 kOhm on TCK; 10 kOhm is the value its text and checklist give.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an428",
+        "page": 6,
+        "where": "JTAG Pins Pull Up/Down; checklist item 10, p. 22; Figure 1, p. 7"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "The JTAG pins are in bank 1, so their levels follow VCCIO1: 3.3 V in this block. Run the download cable at the same voltage. In a chain of devices with different VCCIO, the higher-voltage devices drive the lower ones.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an428",
+        "page": 7,
+        "where": "JTAG Chain Containing Devices with Different VCCIO; handbook p. 36 (printed p. 2-28)"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "The block has no programming connector: TCK, TMS, TDI and TDO are labelled for yours. Altera's application note shows no resistor on TDI or TDO (Figure 1); in a chain, TDO goes to the next device's TDI. Buffer the JTAG signals at the connector when the cable drives three or more devices.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an428",
+        "page": 7,
+        "where": "Figure 1; buffering p. 8"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Every I/O ball has a label here, but none is driven by this block. Tie nothing straight to a rail: in Quartus II reserve unused pins as input tri-stated (they then source or sink at most 10 uA), and leave pins reported as RESERVED unconnected, since they drive out unspecified signals. Pull pins high or low only through resistors.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an428",
+        "page": 17,
+        "where": "Pin Assignments, Figure 11; RESERVED pins p. 5; resistors p. 6"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Drive every input (and every bidirectional pin used as an input) to a defined level: a floating input has an undefined value and adds noise.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an428",
+        "page": 4,
+        "where": "Input Pin Connection"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "GCLK0 to GCLK3 (balls H5, J5, J12, H12) feed the global clock network; DEV_OE (M8) tri-states all outputs and DEV_CLRn (M9) clears all registers when those options are enabled in Quartus II. Unused, they are ordinary I/O. Ball numbers are from KiCad's symbol.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an428",
+        "page": 13,
+        "where": "Global Clock; DEV_OE p. 9; DEV_CLRn p. 10"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "An I/O pin sinks at most 25 mA. Between two GNDIO pads the outputs may sink at most 130 mA together, and between two VCCIO pads source at most 170 mA. Do not power other devices from I/O pins.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an428",
+        "page": 6,
+        "where": "Output Pin Source Current"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "Inputs accept -0.5 to 4.0 V DC; a 5 V signal needs level shifting or the measures in Altera's multi-voltage chapter.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "hb",
+        "page": 60,
+        "where": "Table 5-2, VI (printed p. 5-2)"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "The 256-pin FineLine BGA is 17 x 17 mm with 1.0 mm ball pitch and gives the EPM570 160 user I/O. KiCad's symbol has pins for 204 of the 256 balls; the others get no net.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "hb",
+        "page": 5,
+        "where": "Tables 1-3 and 1-4 (printed p. 1-3)"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "The EPM570, EPM1270 and EPM2210 share this package for vertical migration, but the larger devices have more power balls. To keep that option, lay out the board for the largest density you might use and check the pin-outs of each.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "hb",
+        "page": 5,
+        "where": "Vertical migration (printed p. 1-3)"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "If the system allows, apply ground first, then VCCINT and VCCIO, then the inputs, and remove them in reverse order: this lowers the risk of latch-up during power-up.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an428",
+        "page": 11,
+        "where": "Latch-Up Prevention"
+      }
+    }
+  ],
+  "layout": {
+    "layers": 4,
+    "parts": {
+      "U1": {
+        "at": [
+          100,
+          100
+        ]
+      },
+      "C1": {
+        "at": [
+          96,
+          88.5
+        ],
+        "side": "back"
+      },
+      "C2": {
+        "at": [
+          100,
+          88.5
+        ],
+        "side": "back"
+      },
+      "C3": {
+        "at": [
+          104,
+          88.5
+        ],
+        "side": "back"
+      },
+      "C4": {
+        "at": [
+          96,
+          111.5
+        ],
+        "side": "back"
+      },
+      "C5": {
+        "at": [
+          100,
+          111.5
+        ],
+        "side": "back"
+      },
+      "C6": {
+        "at": [
+          104,
+          111.5
+        ],
+        "side": "back"
+      },
+      "C7": {
+        "at": [
+          88.5,
+          98
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C8": {
+        "at": [
+          88.5,
+          102
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C9": {
+        "at": [
+          111.5,
+          98
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C10": {
+        "at": [
+          111.5,
+          102
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "C11": {
+        "at": [
+          111.5,
+          93
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "R1": {
+        "at": [
+          88.5,
+          106
+        ],
+        "rotate": 90,
+        "side": "back"
+      },
+      "R2": {
+        "at": [
+          88.5,
+          109
+        ],
+        "rotate": 90,
+        "side": "back"
+      }
+    },
+    "zones": [
+      {
+        "net": "GND",
+        "layer": "In1.Cu",
+        "outline": [
+          [
+            86.5,
+            86.5
+          ],
+          [
+            113.5,
+            86.5
+          ],
+          [
+            113.5,
+            113.5
+          ],
+          [
+            86.5,
+            113.5
+          ]
+        ],
+        "clearance": 0.12,
+        "minThickness": 0.12
+      },
+      {
+        "net": "+3V3",
+        "layer": "In2.Cu",
+        "outline": [
+          [
+            86.5,
+            86.5
+          ],
+          [
+            113.5,
+            86.5
+          ],
+          [
+            113.5,
+            113.5
+          ],
+          [
+            86.5,
+            113.5
+          ]
+        ],
+        "clearance": 0.12,
+        "minThickness": 0.12
+      }
+    ],
+    "netClasses": [
+      {
+        "name": "BGA",
+        "nets": [
+          "IO_*",
+          "GCLK*",
+          "DEV_*",
+          "TCK",
+          "TMS",
+          "TDI",
+          "TDO",
+          "unconnected-(U1*"
+        ],
+        "trackWidth": 0.15,
+        "clearance": 0.12,
+        "viaDiameter": 0.6,
+        "viaDrill": 0.3
+      },
+      {
+        "name": "BGA power",
+        "nets": [
+          "GND",
+          "+3V3"
+        ],
+        "trackWidth": 0.25,
+        "clearance": 0.12,
+        "viaDiameter": 0.6,
+        "viaDrill": 0.3
+      }
+    ],
+    "boardRules": {
+      "min_clearance": 0.12,
+      "min_track_width": 0.15,
+      "min_via_diameter": 0.6,
+      "min_through_hole_diameter": 0.3,
+      "min_via_annular_width": 0.13,
+      "min_hole_clearance": 0.2,
+      "min_hole_to_hole": 0.25
+    },
+    "fanout": [
+      "U1"
+    ],
+    "fabReferences": true,
+    "rules": [
+      {
+        "severity": "required",
+        "text": "A 4-layer board: In1.Cu is a GND plane and In2.Cu a +3V3 plane under the part. Each ground and supply ball has a via into its plane; keep the planes whole under the BGA.",
+        "basis": "convention"
+      },
+      {
+        "severity": "required",
+        "text": "The layout's net classes go into your board before you route on: BGA signals 0.15 mm tracks with 0.12 mm clearance and 0.6/0.3 mm vias; power the same clearance and via. Most board houses make 0.15 mm track and space and a 0.3 mm drill as standard.",
+        "basis": "convention"
+      },
+      {
+        "severity": "info",
+        "text": "Fanned out when the block is built: the outer two rings leave on the top layer, every other ball takes a short 45° track to a via in the gap between four balls (never in a pad) and leaves on the bottom layer. Every escape ends two pitches (2 mm) outside the ball field: route on from there.",
+        "basis": "convention"
+      },
+      {
+        "severity": "recommended",
+        "text": "Decoupling sits on the back round the ball field, each capacitor with its own vias into the planes: 0402 parts do not fit between the vias under the BGA.",
+        "basis": "convention"
+      }
+    ]
+  },
+  "ercExpected": [
+    {
+      "type": "isolated_pin_label",
+      "why": "Every I/O ball carries a label (IO_<ball>), on that pin alone: the board the block goes into connects them (the layout fans each one out)."
+    },
+    {
+      "type": "pin_not_driven",
+      "why": "TDI is an input driven by the JTAG header the board adds; AN 428 gives it no resistor."
+    }
+  ]
+}
