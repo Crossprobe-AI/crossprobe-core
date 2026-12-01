@@ -44,6 +44,8 @@ import {
   insertBlock,
   insertBlockBoard,
   insertedNetClasses,
+  blockRuleArea,
+  withDruRule,
   type BlockNetClass,
   buildNetlist,
   moveWirePoint,
@@ -969,6 +971,14 @@ export class Editor {
               reference: (r) => finalRef.get(r) ?? r,
               netOf: (r, pad) => padNet.get(`${r}.${pad}`),
             });
+            // A BGA block's fan-out is drawn finer than a net the board already has allows (its GND keeps
+            // the board's class): a rule area over the block and a custom rule with the block's minimums.
+            const area = blockRuleArea(serialize(board.doc), placed.footprints, op.blockLayout?.netClasses ?? []);
+            if (area) {
+              addZone(boardRoot(board.doc), { net: "", name: area.name, layers: area.layers, outline: area.outline, keepout: {} });
+              const druFile = rootFile.replace(/\.kicad_sch$/, ".kicad_dru");
+              changed[druFile] = withDruRule(changed[druFile] ?? files[druFile], area.name, area.rule);
+            }
             const out = serialize(board.doc);
             this.docs.set(pcbFile, { text: out, doc: board.doc });
             changed[pcbFile] = out;
