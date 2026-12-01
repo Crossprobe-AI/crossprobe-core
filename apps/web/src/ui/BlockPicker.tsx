@@ -12,6 +12,9 @@ import type { EditContext } from "./SchematicView";
 
 type Placing = NonNullable<EditContext["placingBlock"]>;
 
+/** What a block's layout needs of the board it goes into: its net classes and design-rule minimums. */
+const layoutNeeds = (m: BlockManifest | undefined): Placing["layout"] => (m?.layout?.netClasses || m?.layout?.boardRules ? { netClasses: m.layout.netClasses, boardRules: m.layout.boardRules } : undefined);
+
 const SEVERITY = { required: "Required", recommended: "Recommended", info: "Good to know" } as const;
 
 /** "p. 41 · Figure 9-1" for a citation. */
@@ -28,7 +31,7 @@ export function BlockPicker({
 }: {
   placing?: Placing;
   onPick: (p: Placing) => void;
-  onInsertFree: (text: string, pcb?: string) => void;
+  onInsertFree: (text: string, pcb?: string, layout?: Placing["layout"]) => void;
   /** Blocks saved in the project itself. */
   projectBlocks?: Array<{ id: string; lib: string; name: string; description: string; keywords: string[]; text: string }>;
 }) {
@@ -55,7 +58,7 @@ export function BlockPicker({
       setManifest(m);
       setText(t);
       setPcb(pcb);
-      onPick({ id: b.id, title: b.title, text: t, pcb });
+      onPick({ id: b.id, title: b.title, text: t, pcb, layout: layoutNeeds(m) });
     } catch (e) {
       setError((e as Error).message);
     }
@@ -148,8 +151,15 @@ export function BlockPicker({
               ))}
             </ul>
           </details>
+          {pcb && (manifest.layout?.layers || manifest.layout?.netClasses?.length) ? (
+            <p className="muted small">
+              Its layout also sets the board up for it:
+              {manifest.layout.layers ? ` ${manifest.layout.layers} copper layers if it has fewer, with its planes;` : ""}
+              {manifest.layout.netClasses?.length ? ` the net classes ${manifest.layout.netClasses.map((c) => c.name).join(", ")} for its nets (a class the board has keeps its values), and finer rule minimums where it needs them.` : ""}
+            </p>
+          ) : null}
           <div className="block-actions">
-            <button className="primary" disabled={!text} onClick={() => text && onInsertFree(text, pcb)} title="Insert below everything else on this sheet, so nothing connects by accident">
+            <button className="primary" disabled={!text} onClick={() => text && onInsertFree(text, pcb, layoutNeeds(manifest))} title="Insert below everything else on this sheet, so nothing connects by accident">
               Insert in free space{pcb ? " (with layout)" : ""}
             </button>
             <span className="muted small">{placing?.id === chosen ? "or click the sheet to place it · Esc to stop" : ""}</span>

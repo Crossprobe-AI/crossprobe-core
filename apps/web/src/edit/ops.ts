@@ -43,6 +43,8 @@ import {
   findItem,
   insertBlock,
   insertBlockBoard,
+  insertedNetClasses,
+  type BlockNetClass,
   buildNetlist,
   moveWirePoint,
   placeSymbol,
@@ -286,7 +288,18 @@ export type EditOp =
    * Insert a design block (its .kicad_sch text) at `at`, or in free space below the sheet's
    * content, and number the new parts. Copies the block's library symbols.
    */
-  | { op: "insertBlock"; file: string; blockText: string; at: Point | "free"; sheetPaths: string[]; projectName: string; keepReferences?: boolean; blockPcb?: string }
+  | {
+      op: "insertBlock";
+      file: string;
+      blockText: string;
+      at: Point | "free";
+      sheetPaths: string[];
+      projectName: string;
+      keepReferences?: boolean;
+      blockPcb?: string;
+      /** What the block's layout needs of the board it goes into (its manifest's layout): net classes and design-rule minimums. */
+      blockLayout?: { netClasses?: BlockNetClass[]; boardRules?: Record<string, number> };
+    }
   /** A new hierarchical sheet; creates `newFile` (relative to the project) if it doesn't exist. */
   | { op: "addSheet"; file: string; newFile: string; name: string; at: Point; size: Point; parentPaths: string[]; projectName: string; page: number }
   /** A sheet pin; also adds the matching hierarchical label in the child sheet's file. */
@@ -950,7 +963,7 @@ export class Editor {
               if (p) finalRef.set(s.blockReference, String(arg(p, 1)));
             }
             const board = load(pcbFile);
-            insertBlockBoard(boardRoot(board.doc), op.blockPcb, {
+            const placed = insertBlockBoard(boardRoot(board.doc), op.blockPcb, {
               symbols: inserted.symbols,
               sheetPath: op.sheetPaths[0] ?? "/",
               reference: (r) => finalRef.get(r) ?? r,
@@ -959,6 +972,34 @@ export class Editor {
             const out = serialize(board.doc);
             this.docs.set(pcbFile, { text: out, doc: board.doc });
             changed[pcbFile] = out;
+            // The layout's net classes and rule minimums, into the project: a class the project already
+            // has keeps its values (its nets join it), and a minimum only comes down, never up.
+            const proFile = rootFile.replace(/\.kicad_sch$/, ".kicad_pro");
+            const proText = changed[proFile] ?? files[proFile];
+            const classes = insertedNetClasses(op.blockLayout?.netClasses ?? [], placed.nets);
+            const rules = Object.entries(op.blockLayout?.boardRules ?? {});
+            if (proText !== undefined && (classes.length || rules.length)) {
+              const pro = JSON.parse(proText) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+              pro.net_settings ??= {};
+              pro.net_settings.classes ??= [];
+              pro.net_settings.netclass_patterns ??= [];
+              for (const c of classes) {
+                if (!pro.net_settings.classes.some((k: { name?: string }) => k.name === c.name)) {
+                  const base = pro.net_settings.classes.find((k: { name?: string }) => k.name === "Default") ?? {};
+                  const others = pro.net_settings.classes.filter((k: { name?: string }) => k.name !== "Default").length;
+                  pro.net_settings.classes.push({ ...base, name: c.name, priority: others, ...c.fields });
+                }
+                for (const net of c.nets)
+                  if (!pro.net_settings.netclass_patterns.some((p: { netclass?: string; pattern?: string }) => p.netclass === c.name && p.pattern === net)) pro.net_settings.netclass_patterns.push({ netclass: c.name, pattern: net });
+              }
+              if (rules.length) {
+                pro.board ??= {};
+                pro.board.design_settings ??= {};
+                const now = (pro.board.design_settings.rules ??= {});
+                for (const [k, v] of rules) if (typeof now[k] !== "number" || v < now[k]) now[k] = v;
+              }
+              changed[proFile] = JSON.stringify(pro, null, 2) + "\n";
+            }
           }
           break;
         }

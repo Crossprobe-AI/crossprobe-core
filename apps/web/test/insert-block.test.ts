@@ -7,6 +7,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync } from "node
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { netClassOf, projectDesignRules } from "@crossprobe/kicad-model";
 import { analyze } from "../src/analyze";
 import { Editor } from "../src/edit/ops";
 
@@ -150,5 +151,42 @@ describe.skipIf(!existsSync(DEMO))("every block with a layout, inserted into a p
       const newFps = after.board!.footprints.filter((f) => !before.board!.footprints.some((b) => b.reference === f.reference)).map((f) => f.reference).sort();
       expect(newFps, id).toEqual(newRefs.filter((r) => !r.startsWith("#")));
     }
+  });
+});
+
+const BGA = fileURLToPath(new URL("../../../blocks/library/crossprobe.kicad_blocks/stm32h723-tfbga100-minimal.kicad_block/", import.meta.url));
+
+describe.skipIf(!existsSync(DEMO) || !existsSync(BGA))("a BGA block inserted into a 2-layer board", () => {
+  it("brings its layer count, its planes, its net classes and its rule minimums", () => {
+    const id = "stm32h723-tfbga100-minimal";
+    const manifest = JSON.parse(readFileSync(join(BGA, `${id}.crossprobe.json`), "utf8"));
+    const project = load(DEMO);
+    const before = analyze(project);
+    const sheet = before.sheets[0]!;
+    const proFile = project.project;
+    const changed = new Editor().apply(
+      project.files,
+      [{ op: "insertBlock", file: sheet.file, blockText: readFileSync(join(BGA, `${id}.kicad_sch`), "utf8"), blockPcb: readFileSync(join(BGA, `${id}.kicad_pcb`), "utf8"), blockLayout: { netClasses: manifest.layout.netClasses, boardRules: manifest.layout.boardRules }, at: "free", sheetPaths: before.sheets.filter((s) => s.file === sheet.file).map((s) => s.path), projectName: before.name }],
+      proFile.replace(/\.kicad_pro$/, ".kicad_sch"),
+    );
+    const after = analyze({ project: proFile, files: { ...project.files, ...changed } });
+    expect(before.board!.copperLayers.length).toBe(2);
+    expect(after.board!.copperLayers).toEqual(["F.Cu", "In1.Cu", "In2.Cu", "B.Cu"]);
+    // Its planes, on the target's nets, filled as in the block.
+    const planes = after.board!.zones.filter((z) => !before.board!.zones.some((b) => b.uuid === z.uuid));
+    expect(planes.map((z) => `${z.layers.join()} ${z.net}`).sort()).toEqual(["In1.Cu GND", "In2.Cu +3V3"]);
+    expect(planes.every((z) => z.fills.length > 0)).toBe(true);
+    // Every escape of the block on a net it brought is in one of its classes, with the class's sizes. (A net
+    // the board had already, GND here, keeps its class: KiCad ranks the board's own class above the block's.)
+    const rules = projectDesignRules(changed[proFile]!);
+    const oldNets = new Set(before.board!.nets);
+    const newTracks = after.board!.tracks.filter((t) => !before.board!.tracks.some((b) => b.uuid === t.uuid) && !oldNets.has(t.net));
+    expect(newTracks.length).toBeGreaterThan(100);
+    const classes = new Set(newTracks.map((t) => netClassOf(rules, t.net).name));
+    expect([...classes].sort()).toEqual(["BGA", "BGA power"]);
+    expect(netClassOf(rules, newTracks.find((t) => netClassOf(rules, t.net).name === "BGA")!.net).trackWidth).toBe(0.1);
+    // The board's minimums come down to what the layout is drawn with.
+    expect(rules.minTrackWidth).toBeLessThanOrEqual(0.1);
+    expect(rules.minClearance).toBeLessThanOrEqual(0.1);
   });
 });

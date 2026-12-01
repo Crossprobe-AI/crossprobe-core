@@ -96,6 +96,15 @@
         "viaDrill": 0.3
       }
     ],
+    "boardRules": {
+      "min_clearance": 0.12,
+      "min_track_width": 0.15,
+      "min_via_diameter": 0.6,
+      "min_through_hole_diameter": 0.3,
+      "min_via_annular_width": 0.13,
+      "min_hole_clearance": 0.2,
+      "min_hole_to_hole": 0.25
+    },
     "fanout": [
       "U1"
     ]

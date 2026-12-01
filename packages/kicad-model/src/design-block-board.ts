@@ -16,7 +16,7 @@ import { addTrack, addVia, addZone, boardRoot, deleteBoardItem, findBoardItem, f
 import { footprintPath, placeFootprint } from "./board-update.js";
 import { findUnconnected } from "./copper.js";
 import { buildNetlist } from "./connectivity.js";
-import { stableUuids, type BlockSpec, type BoardPoint, type InsertedBlock } from "./design-block.js";
+import { stableUuids, type BlockNetClass, type BlockSpec, type BoardPoint, type InsertedBlock } from "./design-block.js";
 import { netClassOf, projectDesignRules } from "./drc.js";
 import { newProject } from "./new-project.js";
 import { loadSchematic } from "./project.js";
@@ -50,6 +50,9 @@ function blockNets(spec: BlockSpec, schematicText: string) {
   return { padNet, boardNet, symbols };
 }
 
+/** Whether a net name matches one of KiCad's net class patterns (wildcards * and ?). */
+const match = (pattern: string, name: string) => new RegExp(`^${pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".")}$`).test(name);
+
 /**
  * The project file a block's board is checked with: its layout's net classes (each net assigned by
  * its name on the board) and design-rule minimums. `{}` when the layout sets neither.
@@ -62,7 +65,6 @@ export function blockProjectText(spec: BlockSpec, schematicText: string): string
   const names = new Map<string, string[]>();
   for (const name of new Set(padNet.values())) names.set(name, [name, name.replace(/^\//, "")]);
   for (const [net, name] of boardNet) names.get(name)?.push(net);
-  const match = (pattern: string, name: string) => new RegExp(`^${pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".")}$`).test(name);
   const assignments: Record<string, string[]> = {};
   for (const cls of layout.netClasses ?? []) {
     for (const [name, aka] of [...names].sort(([a], [b]) => a.localeCompare(b))) if (!assignments[name] && cls.nets.some((p) => aka.some((n) => match(p, n)))) assignments[name] = [cls.name];
@@ -298,13 +300,33 @@ export interface InsertBoardOptions {
   netOf?: (reference: string, pad: string) => string | undefined;
 }
 
+/** What insertBlockBoard put on the board. */
+export interface InsertedBoard {
+  /** The new footprints' UUIDs. */
+  footprints: string[];
+  /** Each of the block board's nets, by its name in the block, and the target's net it became. */
+  nets: Map<string, string>;
+  /** The copper layer count the board was raised to, when the block needed more layers than it had. */
+  layers?: number;
+}
+
+/** A board's copper layer count, from its layer table. */
+const copperCount = (root: List) => findChild(root, "layers")?.children.filter((c) => isList(c) && /\.Cu$/.test(String(arg(c, 0) ?? ""))).length ?? 2;
+
 /**
- * Copy a block's board into `target`: footprints linked to the symbols just
- * inserted, tracks and vias on the nets the target schematic now has. Returns
- * the new footprints' UUIDs.
+ * Copy a block's board into `target`: footprints linked to the symbols just inserted, and tracks, vias
+ * and zones (its planes) on the nets the target schematic now has. A board with fewer copper layers than
+ * the block gets the block's count, so its inner planes and vias have somewhere to be; never fewer.
  */
-export function insertBlockBoard(target: List, blockPcb: string, o: InsertBoardOptions): string[] {
+export function insertBlockBoard(target: List, blockPcb: string, o: InsertBoardOptions): InsertedBoard {
   const src = boardRoot(parse(blockPcb, { recover: true }));
+  const need = copperCount(src);
+  let layers: number | undefined;
+  if (need > copperCount(target)) {
+    const err = setCopperLayerCount(target, need);
+    if (err) throw new Error(err);
+    layers = need;
+  }
   const corner = blockCorner(src);
   const at = o.at ?? findFreeBoardSpot(target);
   const dx = at.x - corner.x;
@@ -361,7 +383,53 @@ export function insertBlockBoard(target: List, blockPcb: string, o: InsertBoardO
       net: net(String(arg(findChild(via, "net"), 0) ?? "")),
     });
   }
-  return ids;
+  // Its zones (the planes under a BGA), fills and all: moved like the rest, on the target's nets.
+  for (const zone of findChildren(src, "zone")) {
+    const copy = parse(serialize(zone), { recover: true }).children.find((c): c is List => isList(c) && headOf(c) === "zone")!;
+    renewIds(copy);
+    moveBoardItem(copy, dx, dy);
+    for (const k of ["net", "net_name"]) {
+      const n = findChild(copy, k);
+      const name = n && arg(n, 0);
+      if (n && typeof name === "string" && name !== "" && Number.isNaN(Number(name))) setArg(n, 0, str(net(name)));
+    }
+    insertAt(target, target.children.length, format(copy, "\t"), "");
+  }
+  const nets = new Map<string, string>();
+  for (const name of blockNetNames(src)) nets.set(name, net(name));
+  return { footprints: ids, nets, layers };
+}
+
+/** Every net name a block board uses: on its pads, tracks, vias and zones. */
+function blockNetNames(src: List): Set<string> {
+  const out = new Set<string>();
+  const add = (n: List | undefined) => {
+    const name = n && arg(n, 0);
+    if (typeof name === "string" && name !== "" && Number.isNaN(Number(name))) out.add(name);
+  };
+  for (const fp of findChildren(src, "footprint")) for (const pad of findChildren(fp, "pad")) add(findChild(pad, "net"));
+  for (const k of ["segment", "arc", "via", "zone"]) for (const item of findChildren(src, k)) add(findChild(item, "net"));
+  return out;
+}
+
+/**
+ * A block's net classes for the board it went into: each class with the target's names of the block nets
+ * it matches (its patterns are the spec's net names, so a board name "/PA0" is tried as "PA0" too; a net
+ * goes to the first class that matches it, as when the block is checked).
+ */
+export function insertedNetClasses(classes: BlockNetClass[], nets: Map<string, string>): Array<{ name: string; fields: Record<string, number>; nets: string[] }> {
+  const taken = new Set<string>();
+  return classes
+    .map((c) => {
+      const mine: string[] = [];
+      for (const [name, to] of [...nets].sort(([a], [b]) => a.localeCompare(b))) {
+        if (taken.has(name) || !c.nets.some((p) => match(p, name) || match(p, name.replace(/^\//, "")))) continue;
+        taken.add(name);
+        mine.push(to);
+      }
+      return { name: c.name, fields: { clearance: c.clearance, track_width: c.trackWidth, via_diameter: c.viaDiameter, via_drill: c.viaDrill }, nets: [...new Set(mine)] };
+    })
+    .filter((c) => c.nets.length);
 }
 
 function renewIds(n: List): void {

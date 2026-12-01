@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Prim, SchItem, SheetView } from "../render/types";
 import type { EditOp, SymbolSource } from "../edit/ops";
-import { arcThrough, type LabelShape, bitmapInfo } from "@crossprobe/kicad-model";
+import { arcThrough, type BlockNetClass, type LabelShape, bitmapInfo } from "@crossprobe/kicad-model";
 import type { Selection } from "./selection";
 import { Icon } from "./icons";
 import { fromOverlay, useViewport } from "./viewport";
@@ -139,7 +139,7 @@ export interface EditContext {
   /** A symbol was placed with the place tool. */
   onPlaced?: () => void;
   /** The design block chosen for the Add block tool (its schematic text). */
-  placingBlock?: { id: string; title: string; text: string; pcb?: string };
+  placingBlock?: { id: string; title: string; text: string; pcb?: string; layout?: { netClasses?: BlockNetClass[]; boardRules?: Record<string, number> } };
   /** File of a sheet instance (for sheet pins), and the next free page number. */
   sheetFileOf: (sheetPath: string) => string | undefined;
   nextPage: number;
@@ -648,7 +648,7 @@ export function SchematicView({
       } else if (tool === "block") {
         const block = ctx?.placingBlock;
         if (!block) return;
-        onEdit?.([{ op: "insertBlock", file: sheet.file, blockText: block.text, blockPcb: block.pcb, at: p, sheetPaths: ctx?.sheetPathsOf(sheet.file) ?? [sheet.path], projectName: ctx?.projectName ?? "" }]);
+        onEdit?.([{ op: "insertBlock", file: sheet.file, blockText: block.text, blockPcb: block.pcb, blockLayout: block.layout, at: p, sheetPaths: ctx?.sheetPathsOf(sheet.file) ?? [sheet.path], projectName: ctx?.projectName ?? "" }]);
       } else if (tool === "junction") onEdit?.([{ op: "addJunction", file: sheet.file, at: p }]);
       else if (tool === "noconnect") onEdit?.([{ op: "addNoConnect", file: sheet.file, at: p }]);
       return;
