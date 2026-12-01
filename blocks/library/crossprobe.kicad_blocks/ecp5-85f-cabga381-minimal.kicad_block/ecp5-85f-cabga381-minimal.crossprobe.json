@@ -49,8 +49,8 @@
   ],
   "layout": {
     "footprints": 68,
-    "tracks": 885,
-    "vias": 392,
+    "tracks": 875,
+    "vias": 391,
     "routed": true,
     "rules": [
       {

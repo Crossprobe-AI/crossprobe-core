@@ -787,6 +787,20 @@ function removeIslands(fill: Paths, zone: Zone, anchors: Point[]): Paths {
 }
 
 /**
+ * Outlines merged into as few as they make (overlapping areas of one split-plane net become one
+ * outline, so its pour has one zone and island removal sees it whole), outer edges only: a hole the
+ * union leaves is filled in.
+ */
+export function unionOutlines(outlines: Point[][]): Point[][] {
+  const merged = union(outlines.filter((o) => o.length >= 3).map(toPath));
+  const c = new ClipperLib.Clipper();
+  c.AddPaths(merged, ClipperLib.PolyType.ptSubject, true);
+  const tree = new ClipperLib.PolyTree();
+  c.Execute(ClipperLib.ClipType.ctUnion, tree, ClipperLib.PolyFillType.pftNonZero, ClipperLib.PolyFillType.pftNonZero);
+  return ClipperLib.JS.PolyTreeToExPolygons(tree).map((p) => p.outer.map((q) => ({ x: q.X / S, y: q.Y / S })));
+}
+
+/**
  * Fill every copper zone of the board. Zones fill in priority order (highest
  * first), so lower-priority zones keep clear of them. Keepouts and KiCad's
  * teardrop zones are not refilled (teardrops keep their fills).

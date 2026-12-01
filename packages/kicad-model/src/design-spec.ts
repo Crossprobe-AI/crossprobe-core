@@ -99,6 +99,17 @@ export interface DesignBoard {
   layers?: 2 | 4;
   /** Net of the ground pour (back layer on 2 layers, first inner layer on 4). Default "GND" when the design has that net; `null` for no pour. */
   pour?: string | null;
+  /**
+   * Power planes on the inner layers of a 4-layer board, besides the ground pour (which takes In1.Cu):
+   * each a net on one layer, over the whole board or an area of it. Every SMD pin of a plane's net gets
+   * a via into it (a BGA's supply balls one each, between the balls); what the plane doesn't reach is
+   * routed. Several nets may share a layer, each in its area (a split plane: +3V3 over the board with a
+   * +1V1 island under an FPGA's core balls): an area is poured over a whole-layer plane, a net's areas
+   * on one layer merge into one pour (overlapping rectangles make an L or a corridor), and a net listed
+   * later is poured over one listed earlier. A plane takes its layer from the escapes of a fanned-out
+   * BGA's inner balls: on 4 layers, a whole-layer plane on In2.Cu leaves them the bottom layer only.
+   */
+  planes?: DesignPlane[];
   /** Wider tracks for nets, e.g. [{ "nets": ["+5V", "+3V3"], "width": 0.5 }]. Net names may use * and ?. */
   trackWidths?: Array<{ nets: string[]; width: number }>;
   /**
@@ -122,6 +133,18 @@ export interface DesignBoard {
    * the front or back copper (default both); parts and vias are kept out whatever the side.
    */
   keepouts?: DesignKeepout[];
+}
+
+/** A power plane (board.planes). */
+export interface DesignPlane {
+  net: string;
+  /** An inner layer: "In1.Cu" or "In2.Cu" (In1.Cu holds the ground pour unless "pour" is null). */
+  layer: string;
+  /**
+   * Where it is poured; default the whole board. A rectangle in mm from the board's top-left corner,
+   * or round a part: its courtyard's box grown by `margin` mm (default 1), wherever the part is placed.
+   */
+  area?: { x: number; y: number; width: number; height: number } | { around: string; margin?: number };
 }
 
 /** Nets matched in length (board.lengthMatch), in mm. */
@@ -399,6 +422,25 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
       if (!Array.isArray(k.keepOut) || !k.keepOut.length || k.keepOut.some((w) => !["parts", "tracks", "vias", "pour"].includes(w))) problems.push(`${at}: "keepOut" lists what stays out: parts, tracks, vias, pour`);
       if (k.side !== undefined && !["front", "back", "both"].includes(k.side)) problems.push(`${at}: "side" is front, back or both`);
     });
+    const inner = (b.layers ?? 2) === 4 ? ["In1.Cu", "In2.Cu"] : [];
+    const whole = new Map<string, string>();
+    (b.planes ?? []).forEach((pl, i) => {
+      const at = `"board.planes[${i}]"`;
+      if (!pl || typeof pl.net !== "string" || !pl.net) return void problems.push(`${at} needs "net" and "layer"`);
+      if (!inner.length) return void problems.push(`${at}: planes go on the inner layers of a 4-layer board ("layers": 4)`);
+      if (!inner.includes(pl.layer)) return void problems.push(`${at}: "layer" is ${inner.join(" or ")}`);
+      const a = pl.area as Record<string, unknown> | undefined;
+      if (a === undefined) {
+        const groundHere = pl.layer === "In1.Cu" && b.pour !== null;
+        if (whole.has(pl.layer) || groundHere) problems.push(`${at}: ${pl.layer} already has ${whole.get(pl.layer) ?? "the ground pour"} over the whole board; give this plane an "area" (a split plane) or another layer`);
+        whole.set(pl.layer, pl.net);
+      } else if (typeof a.around === "string") {
+        if (!spec.parts.some((p) => p.ref === a.around)) problems.push(`${at}: "area.around" names ${a.around}, which is not a part`);
+        if (a.margin !== undefined && !(typeof a.margin === "number" && a.margin >= 0 && a.margin <= 20)) problems.push(`${at}: "area.margin" is a distance in mm (0 to 20)`);
+      } else if ([a.x, a.y, a.width, a.height].every((v) => typeof v === "number" && Number.isFinite(v)) && (a.width as number) > 0 && (a.height as number) > 0) {
+        if ((a.x as number) < 0 || (a.y as number) < 0 || (a.x as number) + (a.width as number) > b.width || (a.y as number) + (a.height as number) > b.height) problems.push(`${at}: "area" reaches outside the board`);
+      } else problems.push(`${at}: "area" is x, y, width and height in mm, or { "around": a part's reference }`);
+    });
     for (const t of b.trackWidths ?? []) if (!Array.isArray(t?.nets) || !(t.width > 0)) problems.push(`"board.trackWidths" entries need "nets" and a "width" in mm`);
     const fields = ["trackWidth", "clearance", "viaDiameter", "viaDrill", "diffPairWidth", "diffPairGap"] as const;
     (b.netClasses ?? []).forEach((c, i) => {
@@ -527,6 +569,7 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
   }
   for (const net of spec.powerFlags ?? []) if (!netPins.has(net) && !uncounted.has(net)) problems.push(`"powerFlags" names ${net}, which no pin is on`);
   if (b && typeof b.pour === "string" && !netPins.has(b.pour) && !uncounted.has(b.pour)) problems.push(`"board.pour" names ${b.pour}, which no pin is on`);
+  for (const pl of b?.planes ?? []) if (typeof pl?.net === "string" && !netPins.has(pl.net) && !uncounted.has(pl.net)) problems.push(`"board.planes" names ${pl.net}, which no pin is on`);
   return problems;
 }
 
