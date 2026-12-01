@@ -50,6 +50,11 @@ export interface MultiLayerRequest {
   unchecked?: boolean;
   /** Layers that cost more to run on, as a factor of the length: another net's pour, which tracks cut up. */
   costly?: Record<string, number>;
+  /**
+   * Places that cost more to cross, per layer: under a fast signal on the other side of a pour (see
+   * planeGuard). Each cell within `reach` of one of the items costs `cost` on top of its length.
+   */
+  guard?: { layers: string[]; items: CopperItem[]; reach: number; cost: number };
 }
 
 export interface MultiLayerRoute {
@@ -946,6 +951,17 @@ export function routeWithVias(board: Board, rules: DesignRules, req: MultiLayerR
     for (let k = 0; k < via.length; k++) if (off[k]) via[k] = 0;
   }
 
+  // What crossing under a fast signal costs, cell by cell (none when nothing is guarded).
+  let guarded: Float32Array[] | undefined;
+  if (req.guard?.items.length && layers.some((l) => req.guard!.layers.includes(l))) {
+    const { items: under, reach, cost } = req.guard;
+    guarded = layers.map((l) => {
+      const a = new Float32Array(g.W * g.H);
+      if (req.guard!.layers.includes(l)) for (const it of under) rasterize(g, it, reach, (k) => (a[k] = cost));
+      return a;
+    });
+  }
+
   let runs: MultiLayerRoute["runs"] = [];
   let vias: Point[] = [];
   // Two vias of one route can still end up too close to each other: the second is then ruled out and the search run again.
@@ -954,7 +970,7 @@ export function routeWithVias(board: Board, rules: DesignRules, req: MultiLayerR
     watched = !!trace;
     let path: Array<[number, number]> | undefined;
     try {
-      path = search(g, masks, via, 25, { cell: s, layers: startLayers }, { cell: t, layers: goalLayers }, undefined, req.costly && layers.map((l) => req.costly![l] ?? 1));
+      path = search(g, masks, via, 25, { cell: s, layers: startLayers }, { cell: t, layers: goalLayers }, undefined, req.costly && layers.map((l) => req.costly![l] ?? 1), guarded);
     } finally {
       watched = false;
     }
@@ -1264,19 +1280,21 @@ export function autorouteConnection(board: Board, rules: DesignRules, c: { from:
   const front = [...usable].sort((a, b) => (a === "F.Cu" ? -1 : b === "F.Cu" ? 1 : 0));
   // A route that needs both sides keeps its length on another net's pour short.
   const costly = Object.fromEntries(pouredLayers(board, c.net).map((l) => [l, POUR_COST]));
+  // And under a fast signal, a track on the pour's layer cuts the plane its return current runs in.
+  const guard = planeGuard(board, c.net, items, width);
   // What a route costs, as the search counts it: its length (dearer on a pour), and some 6 mm a via.
   const price = (r: MultiLayerRoute) => r.runs.reduce((s, run) => s + (costly[run.layer] ?? 1) * run.points.slice(1).reduce((t, p, k) => t + Math.hypot(p.x - run.points[k]!.x, p.y - run.points[k]!.y), 0), 0) + 6 * r.vias.length;
   const attempt = (from: Point, to: Point, fromLayers?: string[], toLayers?: string[]) => {
     let single: MultiLayerRoute | undefined;
     for (const layer of front) {
       if ((fromLayers && !fromLayers.includes(layer)) || (toLayers && !toLayers.includes(layer))) continue;
-      single = routeWithVias(board, rules, { from, to, net: c.net, width, via, layers: [layer], fromLayers, toLayers }, items, false);
+      single = routeWithVias(board, rules, { from, to, net: c.net, width, via, layers: [layer], fromLayers, toLayers, guard }, items, false);
       if (single) break;
     }
     // One layer is enough when the route is fairly direct. A long way round on one layer is compared
     // with changing layers to get past what is in the way.
     if (single && price(single) <= 1.5 * Math.hypot(from.x - to.x, from.y - to.y) + 4) return single;
-    const both = routeWithVias(board, rules, { from, to, net: c.net, width, via, layers: usable, fromLayers, toLayers, costly }, items);
+    const both = routeWithVias(board, rules, { from, to, net: c.net, width, via, layers: usable, fromLayers, toLayers, costly, guard }, items);
     return single && (!both || price(single) <= price(both)) ? single : both;
   };
   const between = (from: Point, to: Point) => {
@@ -1423,6 +1441,82 @@ function through(board: Board, rules: DesignRules, net: string, points: Array<{ 
 /** How much dearer a millimetre of track is on a layer another net pours. */
 const POUR_COST = 3;
 
+/**
+ * Fast signals: a differential pair's nets (as KiCad finds them), and nets named as fast interfaces
+ * and clocks (USB, HDMI, MIPI, PCIe, LVDS, Ethernet, DDR, SDIO, …CLK). Their return current runs in
+ * the plane right under them: a slot cut in it there makes it go round (ringing, emissions).
+ */
+export function isFastNet(board: Board, net: string): boolean {
+  if (!net) return false;
+  const name = net.slice(net.lastIndexOf("/") + 1);
+  return /^(USB|HDMI|MIPI|DSI|CSI|PCIE|LVDS|ETH|RGMII|RMII|SGMII|DDR|SDIO)|CLK/i.test(name) || diffPartnerOnBoard(board, net) !== undefined;
+}
+
+/**
+ * What a track on a poured outer layer should keep out from under (see MultiLayerRequest.guard): the
+ * fast signals already routed on the other layers, other than `net`'s own. A cell within the reach
+ * of one costs as much as a 3 mm detour, so a route on the pour crosses under a fast signal only
+ * where it must (and then straight across), and never runs along under one.
+ */
+function planeGuard(board: Board, net: string, items: CopperItem[], width: number): MultiLayerRequest["guard"] {
+  const poured = pouredLayers(board, net);
+  if (!poured.length) return undefined;
+  const fast = items.filter((it) => it.item.kind === "track" && it.item.net !== net && ![...it.layers].some((l) => poured.includes(l)) && isFastNet(board, it.item.net));
+  if (!fast.length) return undefined;
+  // The slot a track cuts is the track and the pour's clearance on either side: kept clear of the
+  // fast signal's copper (cells are a route's centre line, so half its width more).
+  const clearance = Math.max(0, ...board.zones.filter((z) => !z.keepout && z.layers.some((l) => poured.includes(l))).map((z) => z.clearance));
+  return { layers: poured, items: fast, reach: clearance + width / 2 + 0.05, cost: 30 };
+}
+
+/**
+ * Where a fast signal (isFastNet) crosses a slot in the pour on the layer next to it: a track of
+ * another net on that pour's layer, under it: its slot (the track and the pour's clearance round it)
+ * comes within `extra` mm of the signal's copper. On a two-layer board with a
+ * ground pour on one side, each is a place where the signal's return current has to go round.
+ * KiCad's DRC has no such check.
+ */
+export function planeSlotCrossings(board: Board, extra = 0.05): Array<{ net: string; layer: string; slotNet: string; slotLayer: string; at: Point; signal: string; slot: string }> {
+  const out: Array<{ net: string; layer: string; slotNet: string; slotLayer: string; at: Point; signal: string; slot: string }> = [];
+  const outer = ["F.Cu", "B.Cu"].filter((l) => board.copperLayers.includes(l));
+  for (const t of board.tracks) {
+    if (!outer.includes(t.layer) || !isFastNet(board, t.net)) continue;
+    // The pour on the other outer layer (two layers), or next to it: what it is referenced to.
+    const below = outer.find((l) => l !== t.layer);
+    if (!below || board.copperLayers.length > 2) continue;
+    const pour = board.zones.find((z) => !z.keepout && z.net && z.net !== t.net && z.layers.includes(below) && pouredLayers(board, t.net).includes(below));
+    if (!pour) continue;
+    for (const o of board.tracks) {
+      if (o.layer !== below || o.net === pour.net || o.net === t.net) continue;
+      const at = segmentsMeet(t.start, t.end, o.start, o.end, t.width / 2 + o.width / 2 + pour.clearance + extra);
+      if (at) out.push({ net: t.net, layer: t.layer, slotNet: o.net, slotLayer: below, at, signal: t.uuid, slot: o.uuid });
+    }
+  }
+  return out;
+}
+
+/** Where segments a–b and c–d come within `d` of each other (a point between them), if they do. */
+function segmentsMeet(a: Point, b: Point, c: Point, d: Point, within: number): Point | undefined {
+  const near = (p: Point, q: Point, r: Point) => {
+    const dx = r.x - q.x, dy = r.y - q.y, l = dx * dx + dy * dy;
+    const u = l ? Math.max(0, Math.min(1, ((p.x - q.x) * dx + (p.y - q.y) * dy) / l)) : 0;
+    return { x: q.x + u * dx, y: q.y + u * dy };
+  };
+  const o = (p: Point, q: Point, r: Point) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x));
+  if (o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0) {
+    // They cross: where.
+    const den = (b.x - a.x) * (d.y - c.y) - (b.y - a.y) * (d.x - c.x);
+    const u = ((c.x - a.x) * (d.y - c.y) - (c.y - a.y) * (d.x - c.x)) / den;
+    return { x: a.x + u * (b.x - a.x), y: a.y + u * (b.y - a.y) };
+  }
+  let best: { d: number; p: Point } | undefined;
+  for (const [p, q, r] of [[a, c, d], [b, c, d], [c, a, b], [d, a, b]] as const) {
+    const m = near(p, q, r), dist = Math.hypot(p.x - m.x, p.y - m.y);
+    if (!best || dist < best.d) best = { d: dist, p: { x: (p.x + m.x) / 2, y: (p.y + m.y) / 2 } };
+  }
+  return best && best.d < within ? best.p : undefined;
+}
+
 /** Outer layers that another net pours over at least half the board: tracks there cut the pour up. */
 export function pouredLayers(board: Board, net: string): string[] {
   const xs = board.outline.flatMap((o) => o.points);
@@ -1519,12 +1613,16 @@ function routeAll(board: Board, rules: DesignRules, connections: Array<{ from: P
     fixed.add(pr.p);
     fixed.add(pr.n);
   }
-  connections.forEach((c, i) => {
-    if (late() || routes[i]) return;
+  // Then fast signals, before what might cut the plane under them (planeGuard), then the rest.
+  const order = connections.map((_, i) => i);
+  order.sort((a, b) => Number(isFastNet(board, connections[b]!.net)) - Number(isFastNet(board, connections[a]!.net)));
+  for (const i of order) {
+    const c = connections[i]!;
+    if (late() || routes[i]) continue;
     const r = autorouteConnection(board, rules, c, all());
     routes[i] = r;
     if (r) made.set(i, itemsOf(r, c.net));
-  });
+  }
   const near = (r: MultiLayerRoute, p: Point) => Math.min(...r.runs.flatMap((run) => run.points.map((q) => Math.hypot(q.x - p.x, q.y - p.y))));
   connections.forEach((c, i) => {
     if (routes[i] || late()) return;
