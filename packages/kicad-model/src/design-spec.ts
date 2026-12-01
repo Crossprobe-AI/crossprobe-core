@@ -19,7 +19,7 @@
  * is the reviewable source of a generated design: change it and build again.
  */
 import type { List } from "@crossprobe/kicad-sexpr";
-import { arg, findChild, findChildren, isList, list } from "@crossprobe/kicad-sexpr";
+import { arg, findChild, findChildren, headOf, isList, list, parse } from "@crossprobe/kicad-sexpr";
 import type { BlockPart, BlockSpec } from "./design-block.js";
 import { libPins, type LibPinGeom } from "./design-block.js";
 import { symbolUnits } from "./symbol-edit.js";
@@ -268,8 +268,14 @@ export function specFootprintProblem(text: string): string | undefined {
   const t = text.trimStart();
   if (t.startsWith("(module")) return "this is a KiCad 5 footprint (module …); a KiCad 6 or later .kicad_mod is needed";
   if (!t.startsWith("(footprint")) return "this is not a KiCad footprint: a .kicad_mod file starts with (footprint";
-  if (!/\(pad\s/.test(t)) return "the footprint has no pads";
+  // A part's pins are checked against its footprint's pads; a logo has none.
   return undefined;
+}
+
+/** Whether a footprint has pads, or drawings on a copper layer (a copper logo). */
+function hasCopper(text: string): boolean {
+  const fp = parse(text, { recover: true }).children.find((c): c is List => isList(c) && (headOf(c) === "footprint" || headOf(c) === "module"));
+  return !!fp?.children.some((c) => isList(c) && (headOf(c) === "pad" || (/^fp_|^zone$/.test(headOf(c) ?? "") && /\.Cu$/.test(String(arg(findChild(c, "layer"), 0) ?? "")))));
 }
 
 /** Libraries with a spec's own parts in front: an id the spec carries is answered from the spec. */
@@ -481,7 +487,10 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
         if ((t.text === undefined) === (t.logo === undefined)) problems.push(`${at} needs either "text" or "logo"`);
         if (t.text !== undefined && (typeof t.text !== "string" || !t.text.trim() || /[\r\n]/.test(t.text) || t.text.length > DESIGN_LIMITS.silkText)) problems.push(`${at}: "text" is one line, up to ${DESIGN_LIMITS.silkText} characters`);
         if (t.size !== undefined && (t.logo !== undefined || typeof t.size !== "number" || !(t.size >= 0.8 && t.size <= 10))) problems.push(`${at}: "size" is a text's letter height in mm, 0.8 to 10`);
-        if (t.logo !== undefined && (typeof t.logo !== "string" || !libs.footprint(t.logo))) problems.push(`${at}: "logo" is a footprint as "Library:Name" (KiCad's Symbol library has logos), and ${JSON.stringify(t.logo)} is not one`);
+        const logo = typeof t.logo === "string" ? libs.footprint(t.logo) : undefined;
+        if (t.logo !== undefined && !logo) problems.push(`${at}: "logo" is a footprint as "Library:Name" (KiCad's Symbol library has logos), and ${JSON.stringify(t.logo)} is not one`);
+        // A logo is drawn, not connected: copper (a copper logo's, or pads) would sit on the board without a net.
+        else if (logo && hasCopper(logo)) problems.push(`${at}: "logo" ${t.logo} has copper; use a silkscreen-only footprint (…_SilkScreen)`);
         if (![t.x, t.y].every((v) => typeof v === "number" && Number.isFinite(v))) problems.push(`${at} needs x and y in mm`);
         else if (t.x < 0 || t.y < 0 || t.x > b.width || t.y > b.height) problems.push(`${at} is outside the board`);
         if (t.rotate !== undefined && !(typeof t.rotate === "number" && Number.isFinite(t.rotate))) problems.push(`${at}: "rotate" is in degrees`);
