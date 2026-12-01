@@ -54,4 +54,16 @@ describe.skipIf(!existsSync(SYMBOLS))("a design spec with a multi-unit symbol", 
     const missing = { ...spec, parts: [{ ...spec.parts[0]!, symbol: "Amplifier_Operational:NoSuchPart" }, spec.parts[1]!] };
     expect(checkDesignSpec(missing, libs).filter((p) => !/footprint/.test(p))).toEqual([expect.stringMatching(/^U1: no symbol "Amplifier_Operational:NoSuchPart"/)]);
   });
+
+  it("says what is wrong with a silkscreen item", () => {
+    const silk = { ...spec, board: { ...spec.board, silkscreen: [{ text: "v1", x: 5, y: 5 }, { text: "a\nb", x: 40, y: 5, size: 0.5 }, { logo: "Symbol:NoSuchLogo", x: 5, y: 5, side: "top" }, { x: 1, y: 1 }] } } as DesignSpec;
+    expect(checkDesignSpec(silk, libs).filter((p) => p.includes("silkscreen"))).toEqual([
+      `"board.silkscreen[1]": "text" is one line, up to 100 characters`,
+      `"board.silkscreen[1]": "size" is a text's letter height in mm, 0.8 to 10`,
+      `"board.silkscreen[1]" is outside the board`,
+      `"board.silkscreen[2]": "logo" is a footprint as "Library:Name" (KiCad's Symbol library has logos), and "Symbol:NoSuchLogo" is not one`,
+      `"board.silkscreen[2]": "side" is front or back`,
+      `"board.silkscreen[3]" needs either "text" or "logo"`,
+    ]);
+  });
 });
