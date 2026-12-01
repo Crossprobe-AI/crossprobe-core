@@ -30,4 +30,27 @@ describe("a zone round another net's via", () => {
     // 0.1 mm hole radius + 0.25 mm, not 0.225 mm ring radius + 0.1 mm.
     expect(nearest).toBeGreaterThan(0.349);
   });
+
+  it("covers the drill of a same-net pad it joins solidly, and leaves a thermal one's open (as KiCad's filler)", () => {
+    // Two GND through-hole pads: one solid (zone_connect 2), one with the zone's thermal relief.
+    const board = parseBoard(`(kicad_pcb (version 20260206) (generator "test") (general (thickness 1.6))
+      (layers (0 "F.Cu" signal) (2 "B.Cu" signal) (25 "Edge.Cuts" user))
+      (net 0 "") (net 1 "GND")
+      (footprint "T:T" (layer "F.Cu") (uuid "f") (at 50 50)
+        (pad "1" thru_hole circle (at -3 0) (size 1.7 1.7) (drill 1) (layers "*.Cu") (net 1 "GND") (zone_connect 2) (uuid "p1"))
+        (pad "2" thru_hole circle (at 3 0) (size 1.7 1.7) (drill 1) (layers "*.Cu") (net 1 "GND") (uuid "p2")))
+      (zone (net 1) (net_name "GND") (layer "B.Cu") (uuid "z") (hatch edge 0.5) (connect_pads (clearance 0.2)) (min_thickness 0.2)
+        (fill (thermal_gap 0.5) (thermal_bridge_width 0.5)) (polygon (pts (xy 40 40) (xy 60 40) (xy 60 60) (xy 40 60))))
+      (gr_rect (start 39 39) (end 61 61) (stroke (width 0.1) (type solid)) (fill no) (layer "Edge.Cuts")))`);
+    const [fill] = fillZones(board, projectDesignRules());
+    const inside = (x: number, y: number) => fill!.paths.reduce((n, path) => {
+      let hit = false;
+      for (let i = 0, j = path.length - 1; i < path.length; j = i++) {
+        const u = { x: path[i]!.X / 1e5, y: path[i]!.Y / 1e5 }, v = { x: path[j]!.X / 1e5, y: path[j]!.Y / 1e5 };
+        if (u.y > y !== v.y > y && x < ((v.x - u.x) * (y - u.y)) / (v.y - u.y) + u.x) hit = !hit;
+      }
+      return n + (hit ? 1 : 0);
+    }, 0) % 2 === 1;
+    expect([inside(47, 50), inside(53, 50)]).toEqual([true, false]);
+  });
 });

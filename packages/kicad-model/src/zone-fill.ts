@@ -311,6 +311,11 @@ interface FillContext {
 export function connectionOf(pad: Pad, fp: Footprint, zone: Zone): "thermal" | "solid" | "none" {
   // Heatsink pads (e.g. thermal vias in an exposed pad) connect solidly, as in KiCad.
   if (pad.property === "heatsink" && !pad.zoneConnect) return "solid";
+  return ruleConnection(pad, fp, zone);
+}
+
+/** The connection the pad, its footprint or the zone asks for; "tht": thermal for plated through-hole pads. */
+function ruleConnection(pad: Pad, fp: Footprint, zone: Zone): "thermal" | "solid" | "none" {
   const mode = pad.zoneConnect ?? fp.zoneConnect ?? zone.connect;
   if (mode === "tht") return pad.type === "thru_hole" ? "thermal" : "solid";
   return mode;
@@ -410,7 +415,11 @@ function fillZoneLayer(zone: Zone, layer: string, ctx: FillContext): Paths {
         // A pad or footprint clearance override applies to the hole too.
         holes.push(...(ring ? padPaths(pad, clearanceTo(pad.net, pad.clearance ?? fp.clearance)) : holePaths(pad, Math.max(rules.holeClearance ?? 0, pad.clearance ?? fp.clearance ?? 0) + ARC_ERROR)));
       } else if (pad.drill && !same(pad.net)) holes.push(...holePaths(pad, Math.max(rules.holeClearance ?? 0, clearanceTo(pad.net, pad.clearance ?? fp.clearance))));
-      else if (pad.drill) drills.push(...holePaths(pad, 0)); // copper never covers a drill
+      // A same-net pad's drill: a thermal relief's spokes stop at it. A solid connection knocks
+      // nothing out, hole included (KiCad's filler): the fill covers it, as the pad's barrel does.
+      // A heatsink via in a zone of thermal reliefs is drawn solid here, but in KiCad it is a relief
+      // whose spokes fill the gap round it: its drill stays open.
+      else if (pad.drill && ruleConnection(pad, fp, zone) !== "solid") drills.push(...holePaths(pad, 0));
       if (!padOnLayer(pad, layer, copper)) continue;
       // No copper here (unused-layer removal): only its hole matters, handled above.
       if (pad.type === "thru_hole" && !same(pad.net) && !ctx.flashed(pad, layer)) continue;
