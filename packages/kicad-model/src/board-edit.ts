@@ -429,7 +429,7 @@ export function insertBoardItem(root: List, item: List): void {
   const head = headOf(item);
   let index = -1;
   root.children.forEach((c, i) => {
-    if (headOf(c) === head || (head === "via" && (headOf(c) === "segment" || headOf(c) === "arc"))) index = i;
+    if (headOf(c) === head || (head === "via" && (headOf(c) === "segment" || headOf(c) === "arc")) || (head === "arc" && headOf(c) === "segment")) index = i;
   });
   if (index < 0) {
     index = root.children.findIndex((c) => ["zone", "group", "embedded_fonts"].includes(headOf(c) ?? "")) - 1;
@@ -441,6 +441,8 @@ export function insertBoardItem(root: List, item: List): void {
 export interface NewTrack {
   start: Point;
   end: Point;
+  /** An arc track through this point. */
+  mid?: Point;
   width: number;
   layer: string;
   net: string;
@@ -450,13 +452,14 @@ export function addTrack(root: List, t: NewTrack): string {
   const id = newBoardUuid();
   const items: Node[] = [
     list("start", r6(t.start.x), r6(t.start.y)),
+    ...(t.mid ? [list("mid", r6(t.mid.x), r6(t.mid.y))] : []),
     list("end", r6(t.end.x), r6(t.end.y)),
     list("width", t.width),
     list("layer", str(t.layer)),
   ];
   if (t.net) items.push(netNode(root, t.net));
   items.push(list("uuid", str(id)));
-  insertBoardItem(root, list("segment", ...items));
+  insertBoardItem(root, list(t.mid ? "arc" : "segment", ...items));
   return id;
 }
 

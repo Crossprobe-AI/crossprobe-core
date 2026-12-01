@@ -1152,12 +1152,13 @@ function applyBoardOp(root: List, op: EditOp, doc: Document, read: (file: string
     case "tuneLength": {
       const rules = projectDesignRules(read(op.file.replace(/\.kicad_pcb$/, ".kicad_pro")));
       const board = parseBoard(serialize(doc));
-      const r = tuneNetLength(board, rules, copperItems(board), op.net, op.target, op.prefer);
+      // Rounded corners, as KiCad's meanders by default.
+      const r = tuneNetLength(board, rules, copperItems(board), op.net, op.target, op.prefer, { corners: "round" });
       // The replaced tracks leave their groups (KiCad's meander is a new item, outside them).
       pruneGroups(root, r.replace.map((t) => t.uuid));
       for (const t of r.replace) {
         deleteBoardItem(root, t.uuid);
-        for (let k = 1; k < t.points.length; k++) addTrack(root, { start: t.points[k - 1]!, end: t.points[k]!, width: t.width, layer: t.layer, net: op.net });
+        for (const p of t.pieces) addTrack(root, { ...p, width: t.width, layer: t.layer, net: op.net });
       }
       break;
     }
