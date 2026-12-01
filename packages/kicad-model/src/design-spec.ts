@@ -65,8 +65,11 @@ export interface DesignPart {
    * part's pins, to sit as close to that pad as the courtyards allow (a decoupling capacitor at the
    * supply pin of a large module).
    * Without it the part is placed next to what it connects to.
+   * `side`: "back" puts the part on the bottom of the board, flipped as KiCad flips it (turned by
+   * `rotate` first, then mirrored left/right in place); `x` and `y` are still seen from the front.
+   * A part on one side may sit over a surface-mount part on the other; a through-hole part takes both.
    */
-  place?: { x?: number; y?: number; rotate?: number; edge?: "left" | "right" | "top" | "bottom"; align?: "start" | "center" | "end"; along?: number; overhang?: number; near?: string };
+  place?: { x?: number; y?: number; rotate?: number; edge?: "left" | "right" | "top" | "bottom"; align?: "start" | "center" | "end"; along?: number; overhang?: number; near?: string; side?: "front" | "back" };
   /**
    * Vias in the pads that tracks can't leave between their neighbours (a fine-pitch BGA's inner
    * balls), reached from the layers below. Balls of one net side by side share one via, joined on
@@ -534,6 +537,7 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
       if ((pl.x === undefined) !== (pl.y === undefined)) problems.push(`${ref}: "place" needs both x and y, or neither`);
       if (pl.edge !== undefined && !["left", "right", "top", "bottom"].includes(pl.edge)) problems.push(`${ref}: "place.edge" is left, right, top or bottom`);
       if (pl.rotate !== undefined && pl.rotate % 90 !== 0) problems.push(`${ref}: "place.rotate" must be a multiple of 90`);
+      if (pl.side !== undefined && pl.side !== "front" && pl.side !== "back") problems.push(`${ref}: "place.side" is front or back`);
       if (pl.align !== undefined && !["start", "center", "end"].includes(pl.align)) problems.push(`${ref}: "place.align" is start, center or end`);
       if (pl.align !== undefined && pl.edge === undefined) problems.push(`${ref}: "place.align" goes with "place.edge" (which edge to be at the start, center or end of)`);
       if (pl.along !== undefined) {
@@ -815,8 +819,11 @@ export interface PlaceItem {
   reference: string;
   /** The footprint's extent around its anchor, unrotated (footprintExtent). */
   extent: { x: number; y: number; w: number; h: number };
-  /** Pads relative to the anchor, unrotated, with their nets (and numbers, for a `near` that names one). */
-  pads: Array<{ x: number; y: number; net: string; number?: string }>;
+  /**
+   * Pads relative to the anchor, unrotated, with their nets (and numbers, for a `near` that names one),
+   * and the radius of the circle round each (half its diagonal): pads on opposite sides keep apart by it.
+   */
+  pads: Array<{ x: number; y: number; net: string; number?: string; r?: number }>;
   group?: string;
   /** A fixed anchor position (board coordinates). */
   at?: Point;
@@ -824,6 +831,13 @@ export interface PlaceItem {
   edge?: "left" | "right" | "top" | "bottom";
   /** A fixed rotation; otherwise the four right angles are tried. */
   rotate?: number;
+  /**
+   * The side it is on (default front). Its extent, pads and boxes are then as seen from the front: a
+   * back part's mirrored left/right. Parts on opposite sides keep apart only where one is `through`.
+   */
+  side?: "front" | "back";
+  /** It has through-hole pads (or holes): it takes room on both sides. */
+  through?: boolean;
   /** Where along its edge: the start (left or top), the middle or the end. */
   align?: "start" | "center" | "end";
   /** Where along its edge its middle goes (board coordinates: x on the top or bottom edge, y on the left or right). */
@@ -1002,7 +1016,7 @@ export function placeParts(
   const attempt = (edgeOrder: PlaceItem[]): { placed: Record<string, PartPlacement>; unplaced: string[] } => {
     const placed: Record<string, PartPlacement> = {};
     /** Placed parts: the whole box, and, for a part with a separate label, its body, label and what texts keep off. */
-    let boxes: Array<Box & { ref: string; body: Box; parts?: Box[]; label?: Box; keepOff?: Box[]; outside?: Box[]; keepOut?: Box[] }> = [];
+    let boxes: Array<Box & { ref: string; body: Box; parts?: Box[]; label?: Box; keepOff?: Box[]; outside?: Box[]; keepOut?: Box[]; side: "front" | "back"; through: boolean; padsAt: Array<Point & { r: number }> }> = [];
     // Placed pads by net, with what they belong to: its part and group, and whether it is more than a two-pad part.
     const netPads = new Map<string, Array<Point & { ref: string; group?: string; big: boolean }>>();
     const groupAt = new Map<string, Array<Point & { ref: string }>>();
@@ -1016,8 +1030,10 @@ export function placeParts(
       const outside = it.outside?.length ? it.outside.map((k) => turned(k, at, deg)) : undefined;
       const parts = it.courtyard?.length ? it.courtyard.map((k) => turned(k, at, deg)) : undefined;
       const keepOut = it.keepOut?.length ? it.keepOut.map((k) => turned(k, at, deg)) : undefined;
-      if (!it.label || !it.body) return { ...whole, ref: it.reference, body: whole, parts, outside, keepOut };
-      return { ...whole, ref: it.reference, body: turned(it.body, at, deg), parts, label: turned(it.label, at, deg), keepOff: (it.textKeepOff ?? it.courtyard ?? [it.body]).map((k) => turned(k, at, deg)), outside, keepOut };
+      const side = it.side ?? "front", through = !!it.through;
+      const padsAt = it.pads.map((p) => ({ ...footprintPoint(p, at, deg), r: p.r ?? 0 }));
+      if (!it.label || !it.body) return { ...whole, ref: it.reference, body: whole, parts, outside, keepOut, side, through, padsAt };
+      return { ...whole, ref: it.reference, body: turned(it.body, at, deg), parts, label: turned(it.label, at, deg), keepOff: (it.textKeepOff ?? it.courtyard ?? [it.body]).map((k) => turned(k, at, deg)), outside, keepOut, side, through, padsAt };
     };
     /** A placed part's body: its courtyard's rectangles, or the one box. */
     const bodyOf = (a: (typeof boxes)[number]) => a.parts ?? [a.body];
@@ -1027,6 +1043,9 @@ export function placeParts(
       // Neither part's body (nor its pads outside it) in the other's own keep-out.
       const inKeepOut = (x: (typeof boxes)[number], y: (typeof boxes)[number]) => !!y.keepOut?.some((k) => [...bodyOf(x), ...(x.outside ?? [])].some((b) => !apart(b, k, 0)));
       if (inKeepOut(a, p) || inKeepOut(p, a)) return false;
+      // Surface-mount parts on opposite sides may overlap (their courtyards and texts are on their own
+      // sides), but not pad over pad: a pad's track needs room for its via to the other side.
+      if (a.side !== p.side && !a.through && !p.through) return a.padsAt.every((x) => p.padsAt.every((y) => Math.hypot(x.x - y.x, x.y - y.y) >= x.r + y.r + gap));
       // A body keeps off the other part's pads and holes outside its body too.
       if (a.outside?.some((h) => bodyOf(p).some((b) => !apart(b, h, gap))) || p.outside?.some((h) => bodyOf(a).some((b) => !apart(b, h, gap)))) return false;
       if (!a.label && !p.label) return a.parts || p.parts ? bodiesApart(a, p, gap) : apart(a, p, gap);
