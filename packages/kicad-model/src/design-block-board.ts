@@ -464,7 +464,7 @@ export function blockRuleArea(boardText: string, footprints: string[] /* uuids, 
 
 /** A project's custom rules (.kicad_dru text, or none yet) with `rule` added; unchanged if it has a rule of that name. */
 export function withDruRule(text: string | undefined, name: string, rule: string): string {
-  const doc = text?.trim() ? text.replace(/\s*$/, "\n") : "(version 1)\n";
+  const doc = text?.trim() ? text.trimEnd() + "\n" : "(version 1)\n";
   if (doc.includes(`(rule "${name}"`)) return doc;
   return `${doc}\n${rule}\n`;
 }
