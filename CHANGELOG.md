@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.5.0](https://github.com/Crossprobe-AI/crossprobe-core/compare/v0.4.0...v0.5.0) (2026-12-01)
+
+
+### Features
+
+* BGA breakout design blocks: STM32H723, EPM570, ECP5 LFE5U-85F ([#169](https://github.com/Crossprobe-AI/crossprobe-core/issues/169)) ([a192a69](https://github.com/Crossprobe-AI/crossprobe-core/commit/a192a69c13b36388bf744c7ddfae3b27da0204d1))
+* BGA dogbone fan-out (fanoutBga), run by Route all and a design spec's part ([#168](https://github.com/Crossprobe-AI/crossprobe-core/issues/168)) ([3211263](https://github.com/Crossprobe-AI/crossprobe-core/commit/3211263e09a9e74a5bc7bf60a6bec5a89294d8eb))
+* design spec parts on the back (place.side) ([#184](https://github.com/Crossprobe-AI/crossprobe-core/issues/184)) ([75aad93](https://github.com/Crossprobe-AI/crossprobe-core/commit/75aad93ab6e9d38f178a649875f4e080081ec70b))
+* design spec silkscreen items (board.silkscreen) ([#187](https://github.com/Crossprobe-AI/crossprobe-core/issues/187)) ([424b7dd](https://github.com/Crossprobe-AI/crossprobe-core/commit/424b7ddedcf62c3b36251adc48f412386f3d0c73))
+* power planes in the design spec (board.planes) ([#170](https://github.com/Crossprobe-AI/crossprobe-core/issues/170)) ([2649ef3](https://github.com/Crossprobe-AI/crossprobe-core/commit/2649ef312dbcbc41f79e50b25323abe3c3877f78))
+* rounded meander corners, as KiCad draws them by default ([#173](https://github.com/Crossprobe-AI/crossprobe-core/issues/173)) ([d090dfd](https://github.com/Crossprobe-AI/crossprobe-core/commit/d090dfdb9503383494dcbae8768252a1d8dd13ac))
+* the autorouter keeps the ground plane whole under fast signals ([#180](https://github.com/Crossprobe-AI/crossprobe-core/issues/180)) ([b7dec7c](https://github.com/Crossprobe-AI/crossprobe-core/commit/b7dec7c27301b4be15df0429172394dcedf8fb4d))
+
+
+### Bug Fixes
+
+* a footprint's rule areas and dimensions in board coordinates; its keep-outs count on the board ([#175](https://github.com/Crossprobe-AI/crossprobe-core/issues/175)) ([495b6ea](https://github.com/Crossprobe-AI/crossprobe-core/commit/495b6eab4e091da9c679f35540b202d1bf91dbf8))
+* Add block brings a block's layer count, planes, net classes and rule minimums ([#179](https://github.com/Crossprobe-AI/crossprobe-core/issues/179)) ([a356e13](https://github.com/Crossprobe-AI/crossprobe-core/commit/a356e13d853e00fe452aac6b94ac534827eb0a60))
+* Add block puts a rule area over a BGA block's fan-out, with a custom rule for its minimums ([#182](https://github.com/Crossprobe-AI/crossprobe-core/issues/182)) ([d25c94d](https://github.com/Crossprobe-AI/crossprobe-core/commit/d25c94d2e90ddf0a8e4fba4896f948341c0422e4))
+* keep footprints and pads out of rule areas that forbid them, in DRC and placement ([#176](https://github.com/Crossprobe-AI/crossprobe-core/issues/176)) ([89524fe](https://github.com/Crossprobe-AI/crossprobe-core/commit/89524fea6f2c6b66c773fca988c986de20250a9f))
+* projectFileName trims the name's end in linear time ([#186](https://github.com/Crossprobe-AI/crossprobe-core/issues/186)) ([d47832c](https://github.com/Crossprobe-AI/crossprobe-core/commit/d47832c6541afb93773701766da5fca6b166371a))
+* Route all orders fast nets first only over a pour, and knows slow nets named like fast ones ([#188](https://github.com/Crossprobe-AI/crossprobe-core/issues/188)) ([d730187](https://github.com/Crossprobe-AI/crossprobe-core/commit/d730187ab39c59c1cf819a8e06bd4c5c5cb43640))
+* Route all puts no via on a pad ([#161](https://github.com/Crossprobe-AI/crossprobe-core/issues/161)) ([d3fc091](https://github.com/Crossprobe-AI/crossprobe-core/commit/d3fc091fa55cbb1c86bb30066cd6b51d42c250cb))
+* withDruRule trims the rules file's end in linear time ([#185](https://github.com/Crossprobe-AI/crossprobe-core/issues/185)) ([a2953f5](https://github.com/Crossprobe-AI/crossprobe-core/commit/a2953f5ad4d271ed4cb02eef0b792a54129e5330))
+* zone fill covers the drill of a same-net pad it joins solidly, as KiCad's filler does ([#189](https://github.com/Crossprobe-AI/crossprobe-core/issues/189)) ([9fb46a5](https://github.com/Crossprobe-AI/crossprobe-core/commit/9fb46a5ba3b4fe2a117ee863300f3cd9a3b5d74a))
+
+
+### Performance Improvements
+
+* design blocks parse each symbol library once ([#190](https://github.com/Crossprobe-AI/crossprobe-core/issues/190)) ([909c402](https://github.com/Crossprobe-AI/crossprobe-core/commit/909c402f099d1de08763fe1fec3e3af5e1ae4d33))
+
 ## [0.4.0](https://github.com/Crossprobe-AI/crossprobe-core/compare/v0.3.0...v0.4.0) (2026-11-30)
 
 
