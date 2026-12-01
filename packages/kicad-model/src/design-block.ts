@@ -728,7 +728,7 @@ export interface BlockManifest {
    * Present when the block has a PCB layout: how many tracks and vias, and the layout rules it assumes;
    * a 4-layer layout's layer count, its net classes and the BGAs it fans out.
    */
-  layout?: { footprints: number; tracks: number; vias: number; routed: boolean; rules: BlockCheckItem[]; layers?: number; netClasses?: BlockNetClass[]; fanout?: string[] };
+  layout?: { footprints: number; tracks: number; vias: number; routed: boolean; rules: BlockCheckItem[]; layers?: number; netClasses?: BlockNetClass[]; boardRules?: Record<string, number>; fanout?: string[] };
   /** Every pin the circuit connects, and the nets those make (power nets first). */
   pins: ManifestPin[];
   nets: Array<{ name: string; pins: string[] }>;
@@ -783,6 +783,7 @@ export function blockManifest(spec: BlockSpec, symbols?: SymbolLibraryText, pcb?
             rules: spec.layout.rules ?? [],
             ...(spec.layout.layers && spec.layout.layers !== 2 ? { layers: spec.layout.layers } : {}),
             ...(spec.layout.netClasses ? { netClasses: spec.layout.netClasses } : {}),
+            ...(spec.layout.boardRules ? { boardRules: spec.layout.boardRules } : {}),
             ...(spec.layout.fanout ? { fanout: spec.layout.fanout } : {}),
           },
         }

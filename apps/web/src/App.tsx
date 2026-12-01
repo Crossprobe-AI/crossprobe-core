@@ -1339,10 +1339,10 @@ export function App() {
                     projectBlocks={project.projectBlocks}
                     placing={placingBlock}
                     onPick={setPlacingBlock}
-                    onInsertFree={(blockText, blockPcb) => {
+                    onInsertFree={(blockText, blockPcb, blockLayout) => {
                       beforeInsert.current = new Set(project.references);
                       setTool("select"); // closes the picker; the new parts are framed once they exist
-                      return edit([{ op: "insertBlock", file: sheet.file, blockText, blockPcb, at: "free", sheetPaths: editContext?.sheetPathsOf(sheet.file) ?? [sheet.path], projectName: project.name }]);
+                      return edit([{ op: "insertBlock", file: sheet.file, blockText, blockPcb, blockLayout, at: "free", sheetPaths: editContext?.sheetPathsOf(sheet.file) ?? [sheet.path], projectName: project.name }]);
                     }}
                   />
                 )}
