@@ -19,7 +19,7 @@
  * is the reviewable source of a generated design: change it and build again.
  */
 import type { List } from "@crossprobe/kicad-sexpr";
-import { arg, findChild, findChildren, isList, list } from "@crossprobe/kicad-sexpr";
+import { arg, findChild, findChildren, headOf, isList, list, parse } from "@crossprobe/kicad-sexpr";
 import type { BlockPart, BlockSpec } from "./design-block.js";
 import { libPins, type LibPinGeom } from "./design-block.js";
 import { symbolUnits } from "./symbol-edit.js";
@@ -136,6 +136,34 @@ export interface DesignBoard {
    * the front or back copper (default both); parts and vias are kept out whatever the side.
    */
   keepouts?: DesignKeepout[];
+  /**
+   * What goes on the silkscreen besides the parts' own markings: the board's name and version, a
+   * date or a URL, labels by connectors, a logo. Parts are kept off each item (tracks may run under
+   * it: the solder mask covers them).
+   */
+  silkscreen?: DesignSilkscreen[];
+}
+
+/**
+ * An item on the silkscreen (board.silkscreen): a line of `text`, or a `logo`. `x`, `y`: where it
+ * goes, mm from the board's top-left corner, seen from the front (the text's middle, the logo's
+ * anchor). `rotate`: degrees counter-clockwise. `side`: "back" puts it on the bottom, mirrored so
+ * that it reads from below.
+ */
+export interface DesignSilkscreen {
+  /** One line of text, in KiCad's stroke font. */
+  text?: string;
+  /** Letter height, mm (default 1.5; at least 0.8, which most board houses print legibly). */
+  size?: number;
+  /**
+   * A footprint that is drawn on the silkscreen only, as "Library:Name": KiCad's Symbol library has
+   * logos (OSHW-Logo2_9.8x8mm_SilkScreen, CE-Logo_8.5x6mm_SilkScreen), or carry one in "libraries".
+   */
+  logo?: string;
+  x: number;
+  y: number;
+  rotate?: number;
+  side?: "front" | "back";
 }
 
 /** A power plane (board.planes). */
@@ -240,8 +268,14 @@ export function specFootprintProblem(text: string): string | undefined {
   const t = text.trimStart();
   if (t.startsWith("(module")) return "this is a KiCad 5 footprint (module …); a KiCad 6 or later .kicad_mod is needed";
   if (!t.startsWith("(footprint")) return "this is not a KiCad footprint: a .kicad_mod file starts with (footprint";
-  if (!/\(pad\s/.test(t)) return "the footprint has no pads";
+  // A part's pins are checked against its footprint's pads; a logo has none.
   return undefined;
+}
+
+/** Whether a footprint has pads, or drawings on a copper layer (a copper logo). */
+function hasCopper(text: string): boolean {
+  const fp = parse(text, { recover: true }).children.find((c): c is List => isList(c) && (headOf(c) === "footprint" || headOf(c) === "module"));
+  return !!fp?.children.some((c) => isList(c) && (headOf(c) === "pad" || (/^fp_|^zone$/.test(headOf(c) ?? "") && /\.Cu$/.test(String(arg(findChild(c, "layer"), 0) ?? "")))));
 }
 
 /** Libraries with a spec's own parts in front: an id the spec carries is answered from the spec. */
@@ -319,7 +353,7 @@ export interface DesignLibraries {
   footprint: (libId: string) => string | undefined;
 }
 
-export const DESIGN_LIMITS = { parts: 150, boardMm: 250 };
+export const DESIGN_LIMITS = { parts: 150, boardMm: 250, silkscreen: 20, silkText: 100 };
 
 const POWER_LIB = "power";
 const GRID = 2.54;
@@ -444,6 +478,24 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
         if ((a.x as number) < 0 || (a.y as number) < 0 || (a.x as number) + (a.width as number) > b.width || (a.y as number) + (a.height as number) > b.height) problems.push(`${at}: "area" reaches outside the board`);
       } else problems.push(`${at}: "area" is x, y, width and height in mm, or { "around": a part's reference }`);
     });
+    if (b.silkscreen !== undefined && !Array.isArray(b.silkscreen)) problems.push(`"board.silkscreen" is a list of texts and logos`);
+    else if ((b.silkscreen?.length ?? 0) > DESIGN_LIMITS.silkscreen) problems.push(`"board.silkscreen": at most ${DESIGN_LIMITS.silkscreen} items`);
+    else
+      (b.silkscreen ?? []).forEach((t, i) => {
+        const at = `"board.silkscreen[${i}]"`;
+        if (!t || typeof t !== "object") return void problems.push(`${at} is a text or a logo, with x and y`);
+        if ((t.text === undefined) === (t.logo === undefined)) problems.push(`${at} needs either "text" or "logo"`);
+        if (t.text !== undefined && (typeof t.text !== "string" || !t.text.trim() || /[\r\n]/.test(t.text) || t.text.length > DESIGN_LIMITS.silkText)) problems.push(`${at}: "text" is one line, up to ${DESIGN_LIMITS.silkText} characters`);
+        if (t.size !== undefined && (t.logo !== undefined || typeof t.size !== "number" || !(t.size >= 0.8 && t.size <= 10))) problems.push(`${at}: "size" is a text's letter height in mm, 0.8 to 10`);
+        const logo = typeof t.logo === "string" ? libs.footprint(t.logo) : undefined;
+        if (t.logo !== undefined && !logo) problems.push(`${at}: "logo" is a footprint as "Library:Name" (KiCad's Symbol library has logos), and ${JSON.stringify(t.logo)} is not one`);
+        // A logo is drawn, not connected: copper (a copper logo's, or pads) would sit on the board without a net.
+        else if (logo && hasCopper(logo)) problems.push(`${at}: "logo" ${t.logo} has copper; use a silkscreen-only footprint (…_SilkScreen)`);
+        if (![t.x, t.y].every((v) => typeof v === "number" && Number.isFinite(v))) problems.push(`${at} needs x and y in mm`);
+        else if (t.x < 0 || t.y < 0 || t.x > b.width || t.y > b.height) problems.push(`${at} is outside the board`);
+        if (t.rotate !== undefined && !(typeof t.rotate === "number" && Number.isFinite(t.rotate))) problems.push(`${at}: "rotate" is in degrees`);
+        if (t.side !== undefined && t.side !== "front" && t.side !== "back") problems.push(`${at}: "side" is front or back`);
+      });
     for (const t of b.trackWidths ?? []) if (!Array.isArray(t?.nets) || !(t.width > 0)) problems.push(`"board.trackWidths" entries need "nets" and a "width" in mm`);
     const fields = ["trackWidth", "clearance", "viaDiameter", "viaDrill", "diffPairWidth", "diffPairGap"] as const;
     (b.netClasses ?? []).forEach((c, i) => {
