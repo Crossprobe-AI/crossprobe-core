@@ -15,6 +15,13 @@ const FOOTPRINTS = process.env.KICAD_FOOTPRINTS!;
 const MODULE = join(FOOTPRINTS ?? "", "RF_Module.pretty", "ESP32-C3-WROOM-02.kicad_mod");
 const RESISTOR = join(FOOTPRINTS ?? "", "Resistor_SMD.pretty", "R_0603_1608Metric.kicad_mod");
 const KICAD_CLI = process.env.KICAD_CLI;
+// test-setup sets KICAD_CLI to a bare "kicad-cli" when it finds none: ask it, to know.
+let kicad = !!KICAD_CLI;
+try {
+  if (KICAD_CLI) execFileSync(KICAD_CLI, ["version"], { stdio: "ignore" });
+} catch {
+  kicad = false;
+}
 
 /** The affine map taking three library points to where they are on the board. */
 function affine(from: Point[], to: Point[]): (p: Point) => Point {
@@ -66,12 +73,12 @@ describe.skipIf(!existsSync(MODULE))("a footprint's rule areas", () => {
     const flipped = check("flipped");
     expect(flipped.zone.layers).toContain("B.Cu");
 
-    if (!KICAD_CLI) return;
+    if (!kicad) return;
     // KiCad agrees: the module matches its library copy (the keep-out is where the library puts it).
     const dir = mkdtempSync(join(tmpdir(), "crossprobe-fpzone-"));
     for (const [f, text] of Object.entries(files)) writeFileSync(join(dir, f), f.endsWith(".kicad_pcb") ? serialize(doc) : text);
     try {
-      execFileSync(KICAD_CLI, ["pcb", "drc", "--severity-all", "--format", "json", "-o", join(dir, "drc.json"), join(dir, "zones.kicad_pcb")], { stdio: "ignore" });
+      execFileSync(KICAD_CLI!, ["pcb", "drc", "--severity-all", "--format", "json", "-o", join(dir, "drc.json"), join(dir, "zones.kicad_pcb")], { stdio: "ignore" });
     } catch {
       // The report is still written.
     }
@@ -94,11 +101,11 @@ describe.skipIf(!existsSync(MODULE))("a footprint's rule areas", () => {
     // The footprint and both its pads, and nothing of U1's own (the area is its own) or of R2.
     expect(ours.map((v) => v.items[1]!.description).sort()).toEqual(["Footprint R1", "SMD pad 1 [<no net>] of R1", "SMD pad 2 [<no net>] of R1"]);
 
-    if (!KICAD_CLI) return;
+    if (!kicad) return;
     const dir = mkdtempSync(join(tmpdir(), "crossprobe-fpkeepout-"));
     for (const [f, t] of Object.entries(files)) writeFileSync(join(dir, f), f.endsWith(".kicad_pcb") ? text : t);
     try {
-      execFileSync(KICAD_CLI, ["pcb", "drc", "--severity-all", "--format", "json", "-o", join(dir, "drc.json"), join(dir, "keepout.kicad_pcb")], { stdio: "ignore" });
+      execFileSync(KICAD_CLI!, ["pcb", "drc", "--severity-all", "--format", "json", "-o", join(dir, "drc.json"), join(dir, "keepout.kicad_pcb")], { stdio: "ignore" });
     } catch {
       // The report is still written.
     }
