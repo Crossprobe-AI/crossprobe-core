@@ -1064,7 +1064,30 @@ function checkMaskBridges(board: Board, items: CopperItem[], out: BoardViolation
 // Rule areas (keep-outs)
 // ---------------------------------------------------------------------------
 
-/** Tracks and vias in a rule area that keeps them out (KiCad's items_not_allowed). */
+/** A footprint's courtyard on one side (F.CrtYd or B.CrtYd), as Clipper paths, or undefined when it has none. */
+function courtyardPaths(board: Board, fp: Footprint, side: string): ClipperLib.Paths | undefined {
+  const shapes = fp.graphics.filter((g) => g.layer === side).map((g) => ({ kind: g.kind, points: g.points }));
+  if (!shapes.length) return undefined;
+  const polys = boardArea({ ...board, outline: shapes });
+  return polys?.length ? polys : undefined;
+}
+
+/** Whether two sets of closed Clipper paths overlap (share any area). */
+function pathsMeet(a: ClipperLib.Paths, b: ClipperLib.Paths): boolean {
+  const c = new ClipperLib.Clipper();
+  c.AddPaths(a, ClipperLib.PolyType.ptSubject, true);
+  c.AddPaths(b, ClipperLib.PolyType.ptClip, true);
+  const inter: ClipperLib.Paths = [];
+  c.Execute(ClipperLib.ClipType.ctIntersection, inter, ClipperLib.PolyFillType.pftNonZero, ClipperLib.PolyFillType.pftNonZero);
+  return inter.some((p) => Math.abs(ClipperLib.Clipper.Area(p)) > 0);
+}
+
+/**
+ * Items in a rule area that keeps them out (KiCad's items_not_allowed): tracks, vias, pads, and other
+ * footprints, whose courtyard on a side the area covers may not enter it (the footprint an area belongs
+ * to is exempt, but not its pads). As KiCad does, the area is shrunk by a hair first, so an item only
+ * touching its edge passes.
+ */
 function checkRuleAreas(board: Board, out: BoardViolation[]) {
   const inside = (poly: Point[], p: Point) => {
     let hit = false;
@@ -1085,7 +1108,7 @@ function checkRuleAreas(board: Board, out: BoardViolation[]) {
   };
   const outer = (l: string) => l === board.copperLayers[0] || l === board.copperLayers[board.copperLayers.length - 1];
   for (const z of board.zones) {
-    if (!z.keepout || z.outline.length < 3 || !(z.noTracks || z.noVias)) continue;
+    if (!z.keepout || z.outline.length < 3 || !(z.noTracks || z.noVias || z.noPads || z.noFootprints)) continue;
     const poly = z.outline;
     const edges = poly.map((a, k) => [a, poly[(k + 1) % poly.length]!] as const);
     const area: DrcItem = { kind: "zone", net: "", uuid: z.uuid, description: `Rule area${z.name ? ` '${z.name}'` : ""}` };
@@ -1100,8 +1123,50 @@ function checkRuleAreas(board: Board, out: BoardViolation[]) {
       for (const v of board.vias) {
         if (inside(poly, v.at) || edges.some(([a, b]) => toSegment(v.at, a, b) < v.size / 2)) out.push({ type: "items_not_allowed", severity: "error", message: "Via in a rule area that keeps vias out", at: v.at, items: [area, viaItem(v)] });
       }
+    if (!z.noPads && !z.noFootprints) continue;
+    const shrunk = shrink(poly);
+    const xs = poly.map((p) => p.x), ys = poly.map((p) => p.y);
+    const box = { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+    const near = (q: ClipperLib.Paths) => {
+      const all = q.flat();
+      return all.some((p) => p.X / S > box.x0) && all.some((p) => p.X / S < box.x1) && all.some((p) => p.Y / S > box.y0) && all.some((p) => p.Y / S < box.y1);
+    };
+    // The layers the area covers, and whether a pad is on one of them: any layer, paste and mask too, as KiCad compares them.
+    const areaLayers = z.layers.flatMap((l) => (l === "*.Cu" ? board.copperLayers : l === "F&B.Cu" ? [board.copperLayers[0]!, board.copperLayers.at(-1)!] : [l]));
+    const padOnArea = (pad: Pad) =>
+      areaLayers.some((l) => pad.layers.some((pl) => pl === l || (pl === "*.Cu" && l.endsWith(".Cu")) || (pl === "F&B.Cu" && (l === board.copperLayers[0] || l === board.copperLayers.at(-1))) || (pl === "*.Mask" && l.endsWith(".Mask")) || (pl === "*.Paste" && l.endsWith(".Paste"))));
+    for (const fp of board.footprints) {
+      if (z.noFootprints && fp.uuid !== z.footprint) {
+        const sides = [...(z.layers.some(frontLayer) ? ["F.CrtYd"] : []), ...(z.layers.some(backLayer) ? ["B.CrtYd"] : [])];
+        for (const side of sides) {
+          const yard = courtyardPaths(board, fp, side);
+          if (!yard || !near(yard) || !pathsMeet(yard, shrunk)) continue;
+          const at = yard[0]!.find((p) => inside(poly, { x: p.X / S, y: p.Y / S })) ?? yard[0]![0]!;
+          out.push({ type: "items_not_allowed", severity: "error", message: "Footprint in a rule area that keeps footprints out", at: { x: at.X / S, y: at.Y / S }, items: [area, { kind: "pad", net: "", reference: fp.reference, uuid: fp.uuid, description: `Footprint ${fp.reference}` }] });
+          break;
+        }
+      }
+      if (z.noPads)
+        for (const pad of fp.pads) {
+          if (!padOnArea(pad)) continue;
+          const copper = padPolygons(pad, 0).map((q) => q.map((p) => ({ X: Math.round(p.x * S), Y: Math.round(p.y * S) })));
+          if (!copper.length || !near(copper) || !pathsMeet(copper, shrunk)) continue;
+          out.push({ type: "items_not_allowed", severity: "error", message: "Pad in a rule area that keeps pads out", at: pad.at, items: [area, padItem(fp, pad)] });
+        }
+    }
   }
 }
+
+/** A rule area's outline, as Clipper paths, shrunk by KiCad's DRC epsilon so that touching its edge is not entering it. */
+function shrink(poly: Point[]): ClipperLib.Paths {
+  const co = new ClipperLib.ClipperOffset();
+  co.AddPath(poly.map((p) => ({ X: Math.round(p.x * S), Y: Math.round(p.y * S) })), ClipperLib.JoinType.jtMiter, ClipperLib.EndType.etClosedPolygon);
+  const res: ClipperLib.Paths = [];
+  co.Execute(res, -0.0005 * S);
+  return res;
+}
+const frontLayer = (l: string) => l.startsWith("F.") || l === "*.Cu" || l === "F&B.Cu";
+const backLayer = (l: string) => l.startsWith("B.") || l === "*.Cu" || l === "F&B.Cu";
 
 const onPadLayer = (pad: Pad, layer: string) => pad.layers.some((l) => l === layer || l === "*.Cu" || (l === "F&B.Cu" && (layer === "F.Cu" || layer === "B.Cu")));
 

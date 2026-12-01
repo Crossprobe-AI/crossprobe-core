@@ -24,7 +24,7 @@ import type { BlockPart, BlockSpec } from "./design-block.js";
 import { libPins, type LibPinGeom } from "./design-block.js";
 import { symbolUnits } from "./symbol-edit.js";
 import type { Point } from "./geometry.js";
-import type { Footprint } from "./board.js";
+import type { Footprint, Zone } from "./board.js";
 import { chainOutlines } from "./outline-chain.js";
 import { resolveLibrarySymbol } from "./library.js";
 import { PAPER_SIZES } from "./page-settings.js";
@@ -857,6 +857,12 @@ export interface PlaceItem {
   outside?: Array<{ x: number; y: number; w: number; h: number }>;
   /** The side a connector opens to (where the wire or the plug goes in), as a direction in the footprint's own axes, when known. */
   opening?: Point;
+  /**
+   * The footprint's own rule areas that keep other footprints out (a module's antenna keep-out), as
+   * boxes, footprint-local and unrotated: other parts' bodies stay out of them, as KiCad's DRC holds
+   * their courtyards out.
+   */
+  keepOut?: Array<{ x: number; y: number; w: number; h: number }>;
 }
 
 export interface PartPlacement {
@@ -894,6 +900,23 @@ function turned(e: { x: number; y: number; w: number; h: number }, at: Point, de
     { x: e.x + e.w, y: e.y + e.h },
   ].map((p) => footprintPoint(p, at, deg));
   return { x0: Math.min(...pts.map((p) => p.x)), y0: Math.min(...pts.map((p) => p.y)), x1: Math.max(...pts.map((p) => p.x)), y1: Math.max(...pts.map((p) => p.y)) };
+}
+
+/**
+ * A library footprint's own rule areas that keep footprints out on the front (PlaceItem.keepOut), as
+ * the box round each, footprint-local: `zones` are those parsed from the footprint's .kicad_mod, where
+ * the footprint sits at the origin unturned.
+ */
+export function keepOutBoxes(zones: Array<Pick<Zone, "keepout" | "noFootprints" | "layers" | "outline">>): Array<{ x: number; y: number; w: number; h: number }> | undefined {
+  const front = (l: string) => l === "F.Cu" || l === "*.Cu" || l === "F&B.Cu";
+  const boxes = zones
+    .filter((z) => z.keepout && z.noFootprints && z.layers.some(front) && z.outline.length >= 3)
+    .map((z) => {
+      const xs = z.outline.map((p) => p.x), ys = z.outline.map((p) => p.y);
+      const x = Math.min(...xs), y = Math.min(...ys);
+      return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
+    });
+  return boxes.length ? boxes : undefined;
 }
 
 /**
@@ -979,7 +1002,7 @@ export function placeParts(
   const attempt = (edgeOrder: PlaceItem[]): { placed: Record<string, PartPlacement>; unplaced: string[] } => {
     const placed: Record<string, PartPlacement> = {};
     /** Placed parts: the whole box, and, for a part with a separate label, its body, label and what texts keep off. */
-    let boxes: Array<Box & { ref: string; body: Box; parts?: Box[]; label?: Box; keepOff?: Box[]; outside?: Box[] }> = [];
+    let boxes: Array<Box & { ref: string; body: Box; parts?: Box[]; label?: Box; keepOff?: Box[]; outside?: Box[]; keepOut?: Box[] }> = [];
     // Placed pads by net, with what they belong to: its part and group, and whether it is more than a two-pad part.
     const netPads = new Map<string, Array<Point & { ref: string; group?: string; big: boolean }>>();
     const groupAt = new Map<string, Array<Point & { ref: string }>>();
@@ -992,14 +1015,18 @@ export function placeParts(
       const whole = boxOf(it, at, deg);
       const outside = it.outside?.length ? it.outside.map((k) => turned(k, at, deg)) : undefined;
       const parts = it.courtyard?.length ? it.courtyard.map((k) => turned(k, at, deg)) : undefined;
-      if (!it.label || !it.body) return { ...whole, ref: it.reference, body: whole, parts, outside };
-      return { ...whole, ref: it.reference, body: turned(it.body, at, deg), parts, label: turned(it.label, at, deg), keepOff: (it.textKeepOff ?? it.courtyard ?? [it.body]).map((k) => turned(k, at, deg)), outside };
+      const keepOut = it.keepOut?.length ? it.keepOut.map((k) => turned(k, at, deg)) : undefined;
+      if (!it.label || !it.body) return { ...whole, ref: it.reference, body: whole, parts, outside, keepOut };
+      return { ...whole, ref: it.reference, body: turned(it.body, at, deg), parts, label: turned(it.label, at, deg), keepOff: (it.textKeepOff ?? it.courtyard ?? [it.body]).map((k) => turned(k, at, deg)), outside, keepOut };
     };
     /** A placed part's body: its courtyard's rectangles, or the one box. */
     const bodyOf = (a: (typeof boxes)[number]) => a.parts ?? [a.body];
     const bodiesApart = (a: (typeof boxes)[number], p: (typeof boxes)[number], gap: number) => bodyOf(a).every((x) => bodyOf(p).every((y) => apart(x, y, gap)));
     const TEXT_GAP = 0.2;
     const separate = (a: (typeof boxes)[number], p: (typeof boxes)[number], gap: number) => {
+      // Neither part's body (nor its pads outside it) in the other's own keep-out.
+      const inKeepOut = (x: (typeof boxes)[number], y: (typeof boxes)[number]) => !!y.keepOut?.some((k) => [...bodyOf(x), ...(x.outside ?? [])].some((b) => !apart(b, k, 0)));
+      if (inKeepOut(a, p) || inKeepOut(p, a)) return false;
       // A body keeps off the other part's pads and holes outside its body too.
       if (a.outside?.some((h) => bodyOf(p).some((b) => !apart(b, h, gap))) || p.outside?.some((h) => bodyOf(a).some((b) => !apart(b, h, gap)))) return false;
       if (!a.label && !p.label) return a.parts || p.parts ? bodiesApart(a, p, gap) : apart(a, p, gap);
