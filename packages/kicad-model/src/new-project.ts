@@ -20,8 +20,12 @@ export function projectFileName(name: string): string {
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^A-Za-z0-9._-]+/g, "_")
-    .replace(/^[._-]+|[._-]+$/g, "");
-  return clean || "untitled";
+    .replace(/^[._-]+/, "");
+  // The end is cut with a loop: a regex anchored at the end backtracks over
+  // every position of a long run of these characters.
+  let end = clean.length;
+  while (end > 0 && "._-".includes(clean[end - 1]!)) end--;
+  return clean.slice(0, end) || "untitled";
 }
 
 export interface NewProjectOptions {

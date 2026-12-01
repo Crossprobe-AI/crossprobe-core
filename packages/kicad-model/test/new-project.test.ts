@@ -26,6 +26,13 @@ describe("project file names", () => {
     expect(projectFileName("***")).toBe("untitled");
     expect(newProject("Li-ion charger, 500 mA (MCP73831)").project).toBe("Li-ion_charger_500_mA_MCP73831.kicad_pro");
   });
+
+  it("trim a long run of dots, dashes and underscores quickly", () => {
+    const t = performance.now();
+    expect(projectFileName("-a" + "._-".repeat(27_000) + "a._-")).toBe("a" + "._-".repeat(27_000) + "a");
+    expect(projectFileName("a" + "-".repeat(80_000))).toBe("a");
+    expect(performance.now() - t).toBeLessThan(200);
+  });
 });
 
 describe.skipIf(!ok)("new project", () => {
