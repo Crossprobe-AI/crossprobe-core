@@ -143,7 +143,7 @@ export function pickAll(board: Board, p: Point, tol: number, layers?: Set<string
   // Text boxes: anywhere inside the box.
   for (const t of board.textBoxes) if ((!layers || layers.has(t.layer)) && inPolygon(t.corners, p)) add({ kind: "text", uuid: t.uuid, layer: t.layer });
   for (const z of board.zones) {
-    if (layers && !z.layers.some((l) => layers.has(l))) continue;
+    if (z.footprint || (layers && !z.layers.some((l) => layers.has(l)))) continue;
     if (nearPath([...z.outline, z.outline[0]!], p, tol + 0.1)) add({ kind: "zone", uuid: z.uuid, net: z.net });
   }
   for (const g of board.drawings) {
@@ -196,7 +196,8 @@ export function pickItem(board: Board, p: Point, tol: number, layers?: Set<strin
   for (const t of board.textBoxes) if ((!layers || layers.has(t.layer)) && inPolygon(t.corners, p)) return { kind: "text", uuid: t.uuid, layer: t.layer };
   // Zones and board graphics by their edges, as KiCad picks them.
   for (const z of board.zones) {
-    if (layers && !z.layers.some((l) => layers.has(l))) continue;
+    // A footprint's own rule area is part of it (KiCad selects the footprint).
+    if (z.footprint || (layers && !z.layers.some((l) => layers.has(l)))) continue;
     if (nearPath([...z.outline, z.outline[0]!], p, tol + 0.1)) return { kind: "zone", uuid: z.uuid, net: z.net };
   }
   for (const g of board.drawings) {
@@ -221,7 +222,7 @@ export function itemsInBox(board: Board, b: Box): BoardItem[] {
   }
   for (const t of board.tracks) if (inBox(b, t.start) && inBox(b, t.end)) out.push({ kind: "track", uuid: t.uuid, net: t.net });
   for (const v of board.vias) if (inBox(b, v.at)) out.push({ kind: "via", uuid: v.uuid, net: v.net });
-  for (const z of board.zones) if (z.outline.every((q) => inBox(b, q))) out.push({ kind: "zone", uuid: z.uuid, net: z.net });
+  for (const z of board.zones) if (!z.footprint && z.outline.every((q) => inBox(b, q))) out.push({ kind: "zone", uuid: z.uuid, net: z.net });
   for (const g of board.drawings) if (g.uuid && graphicPath(g).every((q) => inBox(b, q))) out.push({ kind: "graphic", uuid: g.uuid, layer: g.layer, net: g.net });
   for (const t of board.texts) if (t.uuid && inBox(b, t.at)) out.push({ kind: "text", uuid: t.uuid, layer: t.layer });
   for (const t of board.textBoxes) if (t.corners.every((q) => inBox(b, q))) out.push({ kind: "text", uuid: t.uuid, layer: t.layer });

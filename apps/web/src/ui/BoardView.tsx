@@ -356,7 +356,7 @@ export function BoardView({
       ...board.footprints.map((f) => f.uuid),
       ...board.tracks.map((t) => t.uuid),
       ...board.vias.map((v) => v.uuid),
-      ...board.zones.map((z) => z.uuid),
+      ...board.zones.filter((z) => !z.footprint).map((z) => z.uuid),
       ...board.drawings.flatMap((g) => (g.uuid ? [g.uuid] : [])),
       ...board.texts.flatMap((t) => (t.uuid ? [t.uuid] : [])),
       ...board.textBoxes.map((t) => t.uuid),

@@ -123,10 +123,19 @@ function mapPoints(node: List, f: (p: Point) => Point) {
   }
 }
 
+/**
+ * A footprint's zones (rule areas) and dimensions. KiCad writes these in board coordinates, while
+ * the footprint's pads and drawings are relative to its anchor, so they move with it point by point.
+ */
+export function inBoardFrame(footprint: List): List[] {
+  return footprint.children.filter((c): c is List => isList(c) && (headOf(c) === "zone" || headOf(c) === "dimension"));
+}
+
 export function moveBoardItem(node: List, dx: number, dy: number): void {
   if (headOf(node) === "footprint") {
     const at = findChild(node, "at");
     if (at) setXY(at, { x: getXY(at).x + dx, y: getXY(at).y + dy });
+    for (const c of inBoardFrame(node)) mapPoints(c, (p) => ({ x: p.x + dx, y: p.y + dy }));
     return;
   }
   mapPoints(node, (p) => ({ x: p.x + dx, y: p.y + dy }));
@@ -153,6 +162,10 @@ export function rotateBoardItem(node: List, deg: number, center?: Point): void {
     // KiCad rectangles are axis-aligned: at other angles they become polygons.
     if (norm360(angleOf(at)) % 90 !== 0) {
       for (const ch of findChildren(node, "fp_rect")) rectToPoly(ch);
+    }
+    for (const ch of inBoardFrame(node)) {
+      mapPoints(ch, (p) => rotatePoint(p, c, deg));
+      if (headOf(ch) === "dimension") rotateDimension(ch, deg);
     }
     return;
   }
@@ -290,6 +303,25 @@ function swapArcEnds(arc: List): void {
 }
 
 /**
+ * A footprint's dimension (in board coordinates) as KiCad's FOOTPRINT::Flip leaves it: mirrored top
+ * to bottom about the footprint's anchor (PCB_DIMENSION_BASE::Mirror: points, text angle negated,
+ * mirrored text on a side's own layer, an aligned one's height and a horizontal one's negated),
+ * then turned half a turn about `center`. Its own layer is flipped by the caller.
+ */
+function flipDimension(node: List, center: Point): void {
+  mapPoints(node, (q) => ({ x: q.x, y: r6(2 * center.y - q.y) }));
+  const text = findChild(node, "gr_text");
+  const at = text && findChild(text, "at");
+  if (at) setAngle(at, norm360(-angleOf(at)), true);
+  if (text && /^[FB]\./.test(String(arg(findChild(node, "layer"), 0) ?? ""))) toggleMirror(text);
+  if (text) flipLayers(text);
+  const type = String(arg(findChild(node, "type"), 0) ?? "");
+  const h = findChild(node, "height");
+  if (h && (type === "aligned" || (type === "orthogonal" && Number(arg(findChild(node, "orientation"), 0) ?? 0) === 0))) setArg(h, 0, num(r6(-Number(arg(h, 0) ?? 0))));
+  rotateBoardItem(node, 180, center);
+}
+
+/**
  * Flip a footprint to the other side, mirrored left/right around `centerX`
  * (default: in place), the way KiCad's Flip does it.
  */
@@ -328,7 +360,13 @@ export function flipFootprint(node: List, centerX?: number): void {
       }
       // Only side-specific texts (F./B. layers) mirror; Cmts.User etc. stay readable.
       if (/^[FB]\./.test(String(arg(findChild(ch, "layer"), 0) ?? ""))) toggleMirror(ch);
-    } else if (h === "fp_text_box" || h.startsWith("fp_") || h === "zone" || h === "dimension") {
+    } else if (h === "zone") {
+      // In board coordinates (inBoardFrame): KiCad's flip (mirrored top to bottom about the
+      // footprint, then turned half a turn about the centre) leaves them mirrored left to right.
+      mapPoints(ch, (q) => ({ x: r6(2 * cx - q.x), y: q.y }));
+    } else if (h === "dimension") {
+      flipDimension(ch, { x: cx, y: p.y });
+    } else if (h === "fp_text_box" || h.startsWith("fp_")) {
       mirrorLocalY(ch);
       if (h === "fp_text_box") toggleMirror(ch);
       // A mirrored arc runs the other way: KiCad swaps its ends (EDA_SHAPE::flip).

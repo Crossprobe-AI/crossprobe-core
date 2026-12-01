@@ -260,6 +260,8 @@ export interface Zone {
   teardrop: boolean;
   /** Hatched (grid) fill instead of solid. */
   hatched: boolean;
+  /** A footprint's own rule area: that footprint's UUID. It moves, turns and flips with the footprint. */
+  footprint?: string;
   /** The hatch pattern: line thickness, gap, angle (°), corner smoothing (0 none, 1 chamfer, 2–3 fillet) and its size (0–1), and the smallest hole kept (fraction of a whole one). */
   hatch?: { thickness: number; gap: number; orientation: number; smoothingLevel: number; smoothingValue: number; holeMinArea: number };
 }
@@ -684,6 +686,51 @@ const OUTLINE_KINDS: Record<string, OutlineShape["kind"]> = {
   fp_line: "line", fp_arc: "arc", fp_circle: "circle", fp_rect: "rect", fp_poly: "poly", fp_curve: "curve",
 };
 
+/** A zone or rule area as KiCad writes it (a footprint's in board coordinates, like the board's own). */
+function zoneOf(node: List): Zone {
+  const cp = findChild(node, "connect_pads");
+  const cpMode = cp ? cp.children.slice(1).find(isAtom) : undefined;
+  const fill = findChild(node, "fill");
+  const keep = findChild(node, "keepout");
+  return {
+    priority: numOf(node, "priority") ?? 0,
+    clearance: (cp && numOf(cp, "clearance")) ?? 0,
+    connect: !cpMode ? "thermal" : cpMode.raw === "yes" ? "solid" : cpMode.raw === "no" ? "none" : cpMode.raw === "thru_hole_only" ? "tht" : "thermal",
+    minThickness: numOf(node, "min_thickness") ?? 0.25,
+    fillEnabled: !!fill && fill.children.slice(1).some((c) => isAtom(c) && c.raw === "yes"),
+    thermalGap: (fill && numOf(fill, "thermal_gap")) ?? 0.5,
+    thermalWidth: (fill && numOf(fill, "thermal_bridge_width")) ?? 0.5,
+    islandMode: (fill && numOf(fill, "island_removal_mode")) ?? 0,
+    islandAreaMin: (fill && numOf(fill, "island_area_min")) ?? 10,
+    noCopperPour: !!keep && str(findChild(keep, "copperpour")) === "not_allowed",
+    noTracks: !!keep && str(findChild(keep, "tracks")) === "not_allowed",
+    noVias: !!keep && str(findChild(keep, "vias")) === "not_allowed",
+    teardrop: !!findChild(findChild(node, "attr") ?? node, "teardrop"),
+    hatched: !!fill && str(findChild(fill, "mode")) === "hatch",
+    hatch:
+      fill && str(findChild(fill, "mode")) === "hatch"
+        ? {
+            thickness: numOf(fill, "hatch_thickness") ?? 1,
+            gap: numOf(fill, "hatch_gap") ?? 1.5,
+            orientation: numOf(fill, "hatch_orientation") ?? 0,
+            smoothingLevel: numOf(fill, "hatch_smoothing_level") ?? 0,
+            smoothingValue: numOf(fill, "hatch_smoothing_value") ?? 0.1,
+            holeMinArea: numOf(fill, "hatch_min_hole_area") ?? 0.3,
+          }
+        : undefined,
+    uuid: itemUuid(node),
+    net: str(findChild(node, "net_name")) || netOf(node),
+    name: str(findChild(node, "name")),
+    layers: layersOf(node),
+    outline: ptsOf(findChild(findChild(node, "polygon") ?? node, "pts") ?? node),
+    keepout: !!findChild(node, "keepout"),
+    fills: findChildren(node, "filled_polygon").map((f) => ({
+      layer: str(findChild(f, "layer")),
+      points: ptsOf(findChild(f, "pts") ?? f),
+    })),
+  };
+}
+
 function parseFootprint(node: List, outline: OutlineShape[]): Footprint {
   const atNode = findChild(node, "at");
   const at = pt(atNode);
@@ -959,9 +1006,13 @@ export function parseBoard(source: string): Board {
         break;
       }
       case "footprint":
-      case "module": // KiCad ≤ 5 boards converted by later versions
-        board.footprints.push(parseFootprint(node, board.outline));
+      case "module": { // KiCad ≤ 5 boards converted by later versions
+        const fp = parseFootprint(node, board.outline);
+        board.footprints.push(fp);
+        // Its rule areas (an RF module's antenna keep-out) keep what they forbid out from under it, as the board's own do.
+        for (const z of findChildren(node, "zone")) if (findChild(z, "keepout")) board.zones.push({ ...zoneOf(z), footprint: fp.uuid });
         break;
+      }
       case "segment":
       case "arc":
         board.tracks.push({
@@ -992,50 +1043,9 @@ export function parseBoard(source: string): Board {
           net: netOf(node),
         });
         break;
-      case "zone": {
-        const cp = findChild(node, "connect_pads");
-        const cpMode = cp ? cp.children.slice(1).find(isAtom) : undefined;
-        const fill = findChild(node, "fill");
-        const keep = findChild(node, "keepout");
-        board.zones.push({
-          priority: numOf(node, "priority") ?? 0,
-          clearance: (cp && numOf(cp, "clearance")) ?? 0,
-          connect: !cpMode ? "thermal" : cpMode.raw === "yes" ? "solid" : cpMode.raw === "no" ? "none" : cpMode.raw === "thru_hole_only" ? "tht" : "thermal",
-          minThickness: numOf(node, "min_thickness") ?? 0.25,
-          fillEnabled: !!fill && fill.children.slice(1).some((c) => isAtom(c) && c.raw === "yes"),
-          thermalGap: (fill && numOf(fill, "thermal_gap")) ?? 0.5,
-          thermalWidth: (fill && numOf(fill, "thermal_bridge_width")) ?? 0.5,
-          islandMode: (fill && numOf(fill, "island_removal_mode")) ?? 0,
-          islandAreaMin: (fill && numOf(fill, "island_area_min")) ?? 10,
-          noCopperPour: !!keep && str(findChild(keep, "copperpour")) === "not_allowed",
-          noTracks: !!keep && str(findChild(keep, "tracks")) === "not_allowed",
-          noVias: !!keep && str(findChild(keep, "vias")) === "not_allowed",
-          teardrop: !!findChild(findChild(node, "attr") ?? node, "teardrop"),
-          hatched: !!fill && str(findChild(fill, "mode")) === "hatch",
-          hatch:
-            fill && str(findChild(fill, "mode")) === "hatch"
-              ? {
-                  thickness: numOf(fill, "hatch_thickness") ?? 1,
-                  gap: numOf(fill, "hatch_gap") ?? 1.5,
-                  orientation: numOf(fill, "hatch_orientation") ?? 0,
-                  smoothingLevel: numOf(fill, "hatch_smoothing_level") ?? 0,
-                  smoothingValue: numOf(fill, "hatch_smoothing_value") ?? 0.1,
-                  holeMinArea: numOf(fill, "hatch_min_hole_area") ?? 0.3,
-                }
-              : undefined,
-          uuid: itemUuid(node),
-          net: str(findChild(node, "net_name")) || netOf(node),
-          name: str(findChild(node, "name")),
-          layers: layersOf(node),
-          outline: ptsOf(findChild(findChild(node, "polygon") ?? node, "pts") ?? node),
-          keepout: !!findChild(node, "keepout"),
-          fills: findChildren(node, "filled_polygon").map((f) => ({
-            layer: str(findChild(f, "layer")),
-            points: ptsOf(findChild(f, "pts") ?? f),
-          })),
-        });
+      case "zone":
+        board.zones.push(zoneOf(node));
         break;
-      }
       case "gr_text_box": {
         const start = findChild(node, "start"), end = findChild(node, "end");
         const effects = findChild(node, "effects");
