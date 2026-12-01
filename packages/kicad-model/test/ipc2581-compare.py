@@ -5,14 +5,18 @@ import json, math, sys, xml.etree.ElementTree as ET
 
 NS = '{http://webstds.ipc.org/2581}'
 
-def read(path):
+def read(path, back_as_file=False):
     r = ET.parse(path).getroot()
     step = r.find(f'.//{NS}Step')
-    copper = {l.get('name') for l in r.iter(f'{NS}Layer') if l.get('layerFunction') in ('CONDUCTOR', 'PLANE', 'SIGNAL')}
+    copper_layers = [l.get('name') for l in r.iter(f'{NS}Layer') if l.get('layerFunction') in ('CONDUCTOR', 'PLANE', 'SIGNAL')]
+    copper = set(copper_layers)
     comps = {}
     for c in step.findall(f'{NS}Component'):
         loc, xf = c.find(f'{NS}Location'), c.find(f'{NS}Xform')
         rot = float(xf.get('rotation', 0)) % 360 if xf is not None else 0.0
+        # kicad-cli before 10.0.5 gives a part on the back its footprint's angle; since then, 180 minus it.
+        if back_as_file and copper_layers and c.get('layerRef') == copper_layers[-1]:
+            rot = (180 - rot) % 360
         comps[c.get('refDes')] = (round(float(loc.get('x')), 3), round(float(loc.get('y')), 3), round(rot, 2), c.get('layerRef'))
     slots = sorted((round(float(sc.find(f'{NS}Location').get('x')), 3), round(float(sc.find(f'{NS}Location').get('y')), 3), round(float(sc.find(f'{NS}Oval').get('width')), 3), round(float(sc.find(f'{NS}Oval').get('height')), 3), round(float((sc.find(f'{NS}Xform').get('rotation') if sc.find(f'{NS}Xform') is not None else 0)) % 180, 1)) for sc in step.iter(f'{NS}SlotCavity'))
     holes = sorted((round(float(h.get('diameter')), 3), h.get('platingStatus'), round(float(h.get('x')), 3), round(float(h.get('y')), 3)) for h in step.iter(f'{NS}Hole'))
@@ -47,7 +51,8 @@ def read(path):
     bom = sorted(sorted(rd.get('name') for rd in bi.findall(f'{NS}RefDes')) for bi in r.iter(f'{NS}BomItem'))
     return dict(comps=comps, slots=slots, holes=holes, pins=pins, length=length, box=box, bom=bom)
 
-a, b = read(sys.argv[1]), read(sys.argv[2])
+# --kicad-back-angle-is-footprints: the first file is from kicad-cli older than 10.0.5.
+a, b = read(sys.argv[1], '--kicad-back-angle-is-footprints' in sys.argv[3:]), read(sys.argv[2])
 rep = {}
 cd = [k for k in set(a['comps']) | set(b['comps']) if a['comps'].get(k) is None or b['comps'].get(k) is None or a['comps'][k][:2] != b['comps'][k][:2] or abs((a['comps'][k][2] - b['comps'][k][2] + 180) % 360 - 180) > 0.01]
 rep['components'] = {'count': [len(a['comps']), len(b['comps'])], 'differ': sorted(cd)[:8], 'examples': {k: [a['comps'].get(k), b['comps'].get(k)] for k in sorted(cd)[:3]}}
