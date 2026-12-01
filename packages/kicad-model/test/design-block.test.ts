@@ -126,11 +126,21 @@ function expectedNets(spec: BlockSpec): Map<string, Set<string>> {
   return out;
 }
 
+/** A library's symbols by name, each library parsed once. */
+const libraries = new Map<string, Map<string, List>>();
+function librarySymbols(lib: string): Map<string, List> {
+  let byName = libraries.get(lib);
+  if (!byName) {
+    const root = parse(symbols(lib), { recover: true }).children.find((c) => (c as List).children?.[0]?.type === "atom") as List;
+    libraries.set(lib, (byName = new Map(findChildren(root, "symbol").map((s) => [String(arg(s, 0)), s]))));
+  }
+  return byName;
+}
+
 /** Pin numbers a spec key refers to: the pin with that number, else every pin with that name. */
 function pinNumbers(symbolId: string, key: string): string[] {
   const [lib, name] = symbolId.split(":") as [string, string];
-  const root = parse(symbols(lib), { recover: true }).children.find((c) => (c as List).children?.[0]?.type === "atom") as List;
-  const byName = new Map(findChildren(root, "symbol").map((s) => [String(arg(s, 0)), s]));
+  const byName = librarySymbols(lib);
   let sym = byName.get(name)!;
   const parent = findChild(sym, "extends");
   if (parent) sym = byName.get(String(arg(parent, 0)))!;

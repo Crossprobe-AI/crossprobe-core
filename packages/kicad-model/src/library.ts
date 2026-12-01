@@ -58,7 +58,30 @@ export function indexLibrary(text: string, library: string): LibrarySymbolEntry[
  * `extends` resolved into a standalone definition.
  */
 export function resolveLibrarySymbol(text: string, library: string, name: string): List {
-  const root = libRoot(text);
+  return resolveInLibrary(libRoot(text), library, name);
+}
+
+/**
+ * resolveLibrarySymbol by "Library:Name", parsing each library once: for resolving many symbols
+ * from the same large libraries. `libraryText` returns a .kicad_sym library's text by nickname.
+ */
+export function librarySymbolResolver(libraryText: (library: string) => string): (libId: string) => List {
+  const roots = new Map<string, List>();
+  const defs = new Map<string, List>();
+  return (libId) => {
+    let def = defs.get(libId);
+    if (!def) {
+      const [library, name] = libId.split(":");
+      if (!library || !name) throw new Error(`Bad symbol id "${libId}"`);
+      let root = roots.get(library);
+      if (!root) roots.set(library, (root = libRoot(libraryText(library))));
+      defs.set(libId, (def = resolveInLibrary(root, library, name)));
+    }
+    return def;
+  };
+}
+
+function resolveInLibrary(root: List, library: string, name: string): List {
   const symbols = findChildren(root, "symbol");
   const sym = symbols.find((s) => arg(s, 0) === name);
   if (!sym) throw new Error(`${library}:${name} not found`);
