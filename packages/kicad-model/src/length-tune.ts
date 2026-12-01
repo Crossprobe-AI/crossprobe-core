@@ -1,8 +1,8 @@
 /**
  * Length tuning: lengthening a net with meanders (KiCad's "tune length").
- * A straight track is replaced by square bumps standing to one side of it,
- * each adding twice its height; bumps are kept back from the track's ends and
- * checked for clearance, larger first, either side.
+ * A straight track is replaced by bumps standing to one side of it, square or
+ * (as KiCad draws them by default) with rounded corners; bumps are kept back
+ * from the track's ends and checked for clearance, larger first, either side.
  */
 import { netLayerLengths } from "./net-stats.js";
 import { flashChecker, type Board, type Pad, type Track } from "./board.js";
@@ -69,14 +69,43 @@ export interface MeanderOptions {
    */
   holes?: Array<{ at: Point; r: number; net: string }>;
   holeClearance?: number;
+  /**
+   * "square" (the default): straight segments only. "round": every corner an arc, of half the
+   * spacing (a bump at least as high as it is wide has a semicircular top) or half the bump's
+   * height when that is less, as KiCad's meanders at 100 % corner radius.
+   */
+  corners?: "square" | "round";
+}
+
+/** One piece of a meandered track: a segment, or an arc through `mid`. */
+export interface MeanderPiece {
+  start: Point;
+  end: Point;
+  mid?: Point;
+}
+
+/** Length a bump of height `a` adds, and the corner radius it takes (0: square). */
+function bump(a: number, s: number, round: boolean): { added: number; r: number } {
+  if (!round) return { added: 2 * a, r: 0 };
+  // Each of a bump's four corners trades 2r of straight for a quarter circle.
+  const r = Math.min(s / 2, a / 2);
+  return { added: 2 * a - (8 - 2 * Math.PI) * r, r };
+}
+
+/** The bump height that adds `e` (bump's inverse). */
+function bumpHeight(e: number, s: number, round: boolean): number {
+  if (!round) return e / 2;
+  const a = e / 2 + ((4 - Math.PI) * s) / 2; // radius s/2, if that leaves a ≥ s
+  return a >= s ? a : e / (Math.PI - 2); // else radius a/2
 }
 
 /**
- * The polyline replacing straight track `t` with meanders adding up to `extra`
- * mm, clear of `items` (other nets' copper), or undefined when none fits.
- * Returns the points and the length actually added.
+ * What replaces straight track `t` with meanders adding up to `extra` mm, clear
+ * of `items` (other nets' copper), or undefined when none fits. Returns the
+ * pieces (segments, and arcs with rounded corners), their ends in order as
+ * `points`, and the length actually added.
  */
-export function meanderTrack(t: Track, extra: number, rules: DesignRules, items: CopperItem[], opts: MeanderOptions = {}): { points: Point[]; added: number } | undefined {
+export function meanderTrack(t: Track, extra: number, rules: DesignRules, items: CopperItem[], opts: MeanderOptions = {}): { points: Point[]; pieces: MeanderPiece[]; added: number } | undefined {
   if (t.kind === "arc" || extra <= 1e-6) return undefined;
   const L = Math.hypot(t.end.x - t.start.x, t.end.y - t.start.y);
   const u = { x: (t.end.x - t.start.x) / L, y: (t.end.y - t.start.y) / L };
@@ -90,25 +119,55 @@ export function meanderTrack(t: Track, extra: number, rules: DesignRules, items:
   if (nMax < 1) return undefined;
   // Bumps are at least a track width high, except to make up a small difference (a pair's skew):
   // then one low bump adds just what's missing.
-  const aMin = Math.min(t.width, Math.max(0.02, extra / 2));
+  const round = opts.corners === "round";
+  const aMin = Math.min(t.width, Math.max(0.02, bumpHeight(extra, s, round)));
   const solid = items.filter((it) => it.item.kind !== "zone" && it.item.uuid !== t.uuid);
   const at = (x: number, y: number, side: number) => ({ x: t.start.x + u.x * x - u.y * y * side, y: t.start.y + u.y * x + u.x * y * side });
   for (let aMax = opts.maxAmplitude ?? 1; aMax >= aMin - 1e-9; aMax /= 2) {
     // As few bumps as reach the extra length, each no taller than aMax (or all that fit).
-    const n = Math.min(nMax, Math.max(1, Math.ceil(extra / (2 * aMax))));
-    const a = Math.min(aMax, extra / (2 * n));
+    const n = Math.min(nMax, Math.max(1, Math.ceil(extra / bump(aMax, s, round).added - 1e-9)));
+    const a = Math.min(aMax, bumpHeight(extra / n, s, round));
     if (a < aMin - 1e-9) continue;
+    const { added, r } = bump(a, s, round);
     for (const side of [1, -1]) {
-      const pts: Point[] = [t.start];
+      // In the track's frame (x along it, y out to the bump's side): each bump's four corners, an
+      // arc of radius r round each (none when square).
+      const pieces: MeanderPiece[] = [];
+      let from = t.start;
+      const line = (x: number, y: number) => {
+        const p = at(x, y, side);
+        if (Math.hypot(p.x - from.x, p.y - from.y) > 1e-9) pieces.push({ start: from, end: p }); // none between arcs that meet
+        from = p;
+      };
+      // A corner at (x, y), entered heading (dx, dy) and left heading (ex, ey).
+      const corner = (x: number, y: number, dx: number, dy: number, ex: number, ey: number) => {
+        if (r <= 0) return line(x, y);
+        line(x - dx * r, y - dy * r);
+        const c = { x: x - dx * r + ex * r, y: y - dy * r + ey * r }; // the arc's centre
+        const k = r / Math.SQRT2;
+        const mid = at(c.x + (dx - ex) * k, c.y + (dy - ey) * k, side);
+        const end = at(x + ex * r, y + ey * r, side);
+        pieces.push({ start: from, mid, end });
+        from = end;
+      };
       for (let i = 0; i < n; i++) {
         const x0 = margin + i * 2 * s;
-        pts.push(at(x0, 0, side), at(x0, a, side), at(x0 + s, a, side), at(x0 + s, 0, side));
+        corner(x0, 0, 1, 0, 0, 1);
+        corner(x0, a, 0, 1, 1, 0);
+        corner(x0 + s, a, 1, 0, 0, -1);
+        corner(x0 + s, 0, 0, -1, 1, 0);
       }
-      pts.push(t.end);
+      pieces.push({ start: from, end: t.end });
       const nearEdge = (a: Point, b: Point) => (opts.edges ?? []).some(([c, d]) => segDist(a, b, c, d) < (opts.edgeClearance ?? 0) + t.width / 2);
       const nearHole = (a: Point, b: Point) => (opts.holes ?? []).some((h) => h.net !== t.net && segDist(a, b, h.at, h.at) < h.r + (opts.holeClearance ?? 0) + t.width / 2 - 1e-9);
-      const clear = pts.every((q, k) => k === 0 || (trackConflicts(solid, rules, { a: pts[k - 1]!, b: q, width: t.width, layer: t.layer, net: t.net }).length === 0 && !nearEdge(pts[k - 1]!, q) && !nearHole(pts[k - 1]!, q)));
-      if (clear) return { points: pts, added: 2 * a * n };
+      // Arcs are checked as short chords along them.
+      const segs = pieces.flatMap((p) => {
+        if (!p.mid) return [[p.start, p.end] as const];
+        const q = arcPoints(p.start, p.mid, p.end, r / 4).pts;
+        return q.slice(1).map((b, k) => [q[k]!, b] as const);
+      });
+      const clear = segs.every(([a, b]) => trackConflicts(solid, rules, { a, b, width: t.width, layer: t.layer, net: t.net }).length === 0 && !nearEdge(a, b) && !nearHole(a, b));
+      if (clear) return { points: [t.start, ...pieces.map((p) => p.end)], pieces, added: added * n };
     }
   }
   return undefined;
@@ -127,9 +186,9 @@ export function tuneNetLength(
   target: number,
   prefer?: string,
   opts?: MeanderOptions,
-): { replace: Array<{ uuid: string; points: Point[]; width: number; layer: string }>; length: number } {
+): { replace: Array<{ uuid: string; points: Point[]; pieces: MeanderPiece[]; width: number; layer: string }>; length: number } {
   let length = netLength(board, net);
-  const replace: Array<{ uuid: string; points: Point[]; width: number; layer: string }> = [];
+  const replace: Array<{ uuid: string; points: Point[]; pieces: MeanderPiece[]; width: number; layer: string }> = [];
   const edges = edgeChains(board).flatMap((c) => c.slice(1).map((b, i): [Point, Point] => [c[i]!, b]));
   const holes = [
     ...board.vias.map((v) => ({ at: v.at, r: v.drill / 2, net: v.net })),
@@ -145,7 +204,7 @@ export function tuneNetLength(
     // Bumps start only once the track has left any pad of its net.
     const m = meanderTrack(t, extra, rules, items, { edges, edgeClearance: rules.copperEdgeClearance ?? 0, holes, holeClearance: rules.holeClearance ?? 0, ...opts, keepStart: inPadRun(board, t, t.start, t.end), keepEnd: inPadRun(board, t, t.end, t.start) });
     if (!m) continue;
-    replace.push({ uuid: t.uuid, points: m.points, width: t.width, layer: t.layer });
+    replace.push({ uuid: t.uuid, points: m.points, pieces: m.pieces, width: t.width, layer: t.layer });
     length += m.added;
   }
   return { replace, length };

@@ -22,7 +22,7 @@ try {
 }
 
 describe.skipIf(!ok)("length tuning", () => {
-  it("adds meanders KiCad measures and accepts", () => {
+  it.each(["square", "round"] as const)("adds meanders KiCad measures and accepts (%s corners)", (corners) => {
     const dir = mkdtempSync(join(tmpdir(), "crossprobe-tune-"));
     for (const ext of [".kicad_pro", ".kicad_sch"]) copyFileSync(join(DEMO, `pic_programmer${ext}`), join(dir, `pic_programmer${ext}`));
     const rules = projectDesignRules(readFileSync(join(DEMO, "pic_programmer.kicad_pro"), "utf8"));
@@ -37,11 +37,12 @@ describe.skipIf(!ok)("length tuning", () => {
     for (const net of nets) {
       const board = parseBoard(serialize(doc));
       const target = Math.round((netLength(board, net) + 3) * 100) / 100;
-      const r = tuneNetLength(board, rules, copperItems(board), net, target);
+      const r = tuneNetLength(board, rules, copperItems(board), net, target, undefined, { corners });
       if (Math.abs(r.length - target) > 1e-3) continue; // no room here
+      if (corners === "round") expect(r.replace.some((t) => t.pieces.some((p) => p.mid))).toBe(true);
       for (const t of r.replace) {
         deleteBoardItem(boardRoot(doc), t.uuid);
-        for (let k = 1; k < t.points.length; k++) addTrack(boardRoot(doc), { start: t.points[k - 1]!, end: t.points[k]!, width: t.width, layer: t.layer, net });
+        for (const p of t.pieces) addTrack(boardRoot(doc), { ...p, width: t.width, layer: t.layer, net });
       }
       expect(netLength(parseBoard(serialize(doc)), net)).toBeCloseTo(target, 3);
       targets[net] = target;
@@ -92,5 +93,31 @@ describe("a meander beside a fine class's vias", () => {
       for (let k = 1; k < t.points.length; k++) addTrack(boardRoot(doc), { start: t.points[k - 1]!, end: t.points[k]!, width: t.width, layer: t.layer, net: "A" });
     }
     expect(checkClearance(parseBoard(serialize(doc)), rules).filter((v) => v.type === "hole")).toEqual([]);
+  });
+});
+
+describe("rounded meanders", () => {
+  // A 0.2 mm track 20 mm long, alone on a board: tuned 4 mm longer with rounded corners.
+  const text = `(kicad_pcb (version 20260206) (generator "test") (general (thickness 1.6)) (layers (0 "F.Cu" signal) (2 "B.Cu" signal) (25 "Edge.Cuts" user))
+    (segment (start 20 20) (end 40 20) (width 0.2) (layer "F.Cu") (net "A") (uuid "00000000-0000-4000-8000-000000000101"))
+    (gr_rect (start 15 15) (end 45 25) (stroke (width 0.1) (type solid)) (fill no) (layer "Edge.Cuts")))`;
+  const rules = projectDesignRules(JSON.stringify({ net_settings: { classes: [{ name: "Default", clearance: 0.2, track_width: 0.2 }] } }));
+
+  it.each([4, 0.15])("adds %s mm as KiCad measures it, the corners arcs that meet end to end", (extra) => {
+    const board = parseBoard(text);
+    const r = tuneNetLength(board, rules, copperItems(board), "A", 20 + extra, undefined, { corners: "round" });
+    expect(r.length).toBeCloseTo(20 + extra, 6);
+    const pieces = r.replace.flatMap((t) => t.pieces);
+    expect(pieces.filter((p) => p.mid).length).toBeGreaterThanOrEqual(4);
+    pieces.forEach((p, i) => i && expect(Math.hypot(p.start.x - pieces[i - 1]!.end.x, p.start.y - pieces[i - 1]!.end.y)).toBeLessThan(1e-9));
+    // Written as arc tracks, the board measures the target.
+    const doc = parse(text);
+    for (const t of r.replace) {
+      deleteBoardItem(boardRoot(doc), t.uuid);
+      for (const p of t.pieces) addTrack(boardRoot(doc), { ...p, width: t.width, layer: t.layer, net: "A" });
+    }
+    const after = parseBoard(serialize(doc));
+    expect(after.tracks.some((t) => t.kind === "arc")).toBe(true);
+    expect(netLength(after, "A")).toBeCloseTo(20 + extra, 4);
   });
 });
