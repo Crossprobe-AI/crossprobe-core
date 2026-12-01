@@ -44,6 +44,9 @@ describe("the plane under fast signals", () => {
     expect(isFastNet(board, "/ETH_TX_CLK")).toBe(true);
     expect(isFastNet(board, "SIG")).toBe(false);
     expect(isFastNet(board, "/SCL")).toBe(false);
+    for (const fast of ["/USB_D+", "USB1_DP", "/USB_SS_TX_P", "/MCLK", "HDMI_CEC"]) expect([fast, isFastNet(board, fast)]).toEqual([fast, true]);
+    // Slow nets named like fast ones: a boot button, debug clocks, a clock's enable.
+    for (const slow of ["/USB_BOOT", "/SWCLK", "TCK", "/CLK_EN", "VBUS", "USB_VBUS"]) expect([slow, isFastNet(board, slow)]).toEqual([slow, false]);
   });
 
   it("routes a back track away from under a fast signal, not along it", () => {

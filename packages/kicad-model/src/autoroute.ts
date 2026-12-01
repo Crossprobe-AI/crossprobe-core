@@ -1443,13 +1443,18 @@ const POUR_COST = 3;
 
 /**
  * Fast signals: a differential pair's nets (as KiCad finds them), and nets named as fast interfaces
- * and clocks (USB, HDMI, MIPI, PCIe, LVDS, Ethernet, DDR, SDIO, …CLK). Their return current runs in
- * the plane right under them: a slot cut in it there makes it go round (ringing, emissions).
+ * and clocks (USB data, HDMI, MIPI, PCIe, LVDS, Ethernet, DDR, SDIO, …CLK). Their return current runs
+ * in the plane right under them: a slot cut in it there makes it go round (ringing, emissions).
+ * Slow nets with such names are not: a USB boot button (USB_BOOT), a debug clock (SWCLK, TCK), a
+ * clock's enable (CLK_EN).
  */
 export function isFastNet(board: Board, net: string): boolean {
   if (!net) return false;
   const name = net.slice(net.lastIndexOf("/") + 1);
-  return /^(USB|HDMI|MIPI|DSI|CSI|PCIE|LVDS|ETH|RGMII|RMII|SGMII|DDR|SDIO)|CLK/i.test(name) || diffPartnerOnBoard(board, net) !== undefined;
+  if (diffPartnerOnBoard(board, net) !== undefined) return true;
+  if (/^USB/i.test(name)) return /^USB\d*_?D[PMN+-]$|^USB.*_[PN]$/i.test(name);
+  if (/^(HDMI|MIPI|DSI|CSI|PCIE|LVDS|ETH|RGMII|RMII|SGMII|DDR|SDIO)/i.test(name)) return true;
+  return /CLK/i.test(name) && !/^(SWCLK|TCK|JTCK)$|CLK_?EN|EN_?CLK/i.test(name);
 }
 
 /**
@@ -1613,9 +1618,10 @@ function routeAll(board: Board, rules: DesignRules, connections: Array<{ from: P
     fixed.add(pr.p);
     fixed.add(pr.n);
   }
-  // Then fast signals, before what might cut the plane under them (planeGuard), then the rest.
+  // Then fast signals, before what might cut the plane under them (planeGuard), then the rest. On a
+  // board without a pour there is no plane to guard, and the usual order routes more.
   const order = connections.map((_, i) => i);
-  order.sort((a, b) => Number(isFastNet(board, connections[b]!.net)) - Number(isFastNet(board, connections[a]!.net)));
+  if (pouredLayers(board, "").length) order.sort((a, b) => Number(isFastNet(board, connections[b]!.net)) - Number(isFastNet(board, connections[a]!.net)));
   for (const i of order) {
     const c = connections[i]!;
     if (late() || routes[i]) continue;
