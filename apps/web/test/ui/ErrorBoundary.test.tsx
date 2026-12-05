@@ -43,7 +43,7 @@ describe("ErrorBoundary", () => {
         <button onClick={clicked}>Nets</button>
       </aside>,
     );
-    await expect.element(screen.getByRole("alert")).toHaveTextContent("This tab stopped working.");
+    await expect.element(screen.getByRole("alert")).toMatchTextContent("This tab stopped working.");
     await expect.element(screen.getByRole("button", { name: "Try again" })).toBeVisible();
     await expect.element(screen.getByRole("button", { name: "Reload" })).toBeVisible();
     await screen.getByRole("button", { name: "Nets" }).click();
@@ -69,7 +69,7 @@ describe("ErrorBoundary", () => {
         </ErrorBoundary>
       </SlotProvider>,
     );
-    await expect.element(screen.getByRole("alert")).toHaveTextContent("A part of the app stopped working.");
+    await expect.element(screen.getByRole("alert")).toMatchTextContent("A part of the app stopped working.");
     expect(getComputedStyle(document.querySelector(".error-notice")!).position).toBe("fixed");
     await expect.element(screen.getByRole("button", { name: "Open project" })).toBeVisible();
     expect(reports.map((r) => r.context.where)).toEqual(["extension:cloud"]);
@@ -97,7 +97,7 @@ describe("ErrorBoundary", () => {
       );
     }
     const screen = await render(<Flaky />);
-    await expect.element(screen.getByRole("alert")).toHaveTextContent("A dialog stopped working.");
+    await expect.element(screen.getByRole("alert")).toMatchTextContent("A dialog stopped working.");
     await screen.getByRole("button", { name: "Close it" }).click();
     await expect.element(screen.getByText("Back to normal")).toBeVisible();
     expect(document.querySelector(".error-fallback")).toBeNull();

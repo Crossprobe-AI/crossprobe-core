@@ -76,7 +76,7 @@ describe("ToolRail", () => {
     expect(glabel.title).toBe("Global label (Ctrl+L)");
     // A script's click on a hidden flyout's tool still chooses it.
     glabel.click();
-    await expect.element(document.querySelector("p")!).toHaveTextContent("Tool: glabel");
+    await expect.element(document.querySelector("p")!).toMatchTextContent("Tool: glabel");
   });
 
   it("chooses a tool with a click and marks it pressed", async () => {
@@ -100,7 +100,7 @@ describe("ToolRail", () => {
     expect(f.right).toBeLessThanOrEqual(window.innerWidth);
     await screen.getByRole("menuitemradio", { name: /Global label/ }).click();
     expect(flyout("Labels").hidden).toBe(true);
-    await expect.element(document.querySelector("p")!).toHaveTextContent("Tool: glabel");
+    await expect.element(document.querySelector("p")!).toMatchTextContent("Tool: glabel");
   });
 
   it("shows the group's tool in use on its button, and remembers the last one chosen", async () => {
@@ -114,7 +114,7 @@ describe("ToolRail", () => {
     expect(railButtons()[2]!.getAttribute("aria-label")).toBe("Hier. label");
     expect(group("Labels").classList.contains("in-use")).toBe(false);
     await screen.getByRole("button", { name: "Hier. label" }).click();
-    await expect.element(document.querySelector("p")!).toHaveTextContent("Tool: hlabel");
+    await expect.element(document.querySelector("p")!).toMatchTextContent("Tool: hlabel");
   });
 
   it("opens a flyout with a right-click, and closes it on a click elsewhere", async () => {
@@ -145,7 +145,7 @@ describe("ToolRail", () => {
     expect(flyout("Labels").hidden).toBe(true);
     expect(document.activeElement).toBe(railButtons()[2]);
     await userEvent.keyboard("{ArrowRight}{ArrowDown}{Enter}");
-    await expect.element(document.querySelector("p")!).toHaveTextContent("Tool: glabel");
+    await expect.element(document.querySelector("p")!).toMatchTextContent("Tool: glabel");
   });
 
   it("ArrowLeft in a flyout goes back to its button", async () => {
@@ -187,7 +187,7 @@ describe("ToolRail with an editor around it", () => {
     expect(stops()).toEqual([railButtons()[1]]);
     // A tool in a group: the group's button.
     document.querySelector<HTMLButtonElement>('button[data-tool="hlabel"]')!.click();
-    await expect.element(document.querySelector("p")!).toHaveTextContent("Tool: hlabel");
+    await expect.element(document.querySelector("p")!).toMatchTextContent("Tool: hlabel");
     expect(stops()).toEqual([railButtons()[2]]);
     // Tab goes past the rail in one step.
     railButtons()[2]!.focus();
@@ -245,8 +245,8 @@ describe("ToolRail while viewing", () => {
   it("turns editing on from the View only label", async () => {
     const screen = await render(<Fixture initialEditing={false} />);
     await screen.getByRole("button", { name: /View only/ }).click();
-    await expect.element(document.querySelector("p")!).toHaveTextContent("editing");
+    await expect.element(document.querySelector("p")!).toMatchTextContent("editing");
     // Still the select tool: nothing was picked for the user.
-    await expect.element(document.querySelector("p")!).toHaveTextContent("Tool: select");
+    await expect.element(document.querySelector("p")!).toMatchTextContent("Tool: select");
   });
 });
