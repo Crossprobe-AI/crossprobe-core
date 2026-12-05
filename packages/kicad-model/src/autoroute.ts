@@ -12,7 +12,7 @@
  * Results are checked again with the clearance checker before they are used.
  */
 import type { Board, Pad } from "./board.js";
-import { copperItems, netClassOf, shapeBox, shapeDistance, slotted, trackConflicts, type CopperItem, type DesignRules, type Shape } from "./drc.js";
+import { copperItems, netClassOf, padShapes, shapeBox, shapeDistance, slotted, trackConflicts, type CopperItem, type DesignRules, type Shape } from "./drc.js";
 import type { Point } from "./geometry.js";
 import { boardArea } from "./zone-fill.js";
 import { findUnconnected, netIslands, type CopperAnchor } from "./copper.js";
@@ -1904,11 +1904,66 @@ function viaBeside(pad: Pad, cls: { trackWidth: number }, rules: DesignRules, ne
   return best;
 }
 
+/** A pad's copper box on the board (its rotation included). */
+function copperBox(pad: Pad) {
+  const bs = padShapes(pad).map(shapeBox);
+  return { x0: Math.min(...bs.map((b) => b.x0)), y0: Math.min(...bs.map((b) => b.y0)), x1: Math.max(...bs.map((b) => b.x1)), y1: Math.max(...bs.map((b) => b.y1)) };
+}
+
+/** Whether a circle of radius r at c touches a box. */
+function circleHitsBox(c: Point, r: number, b: { x0: number; y0: number; x1: number; y1: number }) {
+  return Math.hypot(Math.max(0, b.x0 - c.x, c.x - b.x1), Math.max(0, b.y0 - c.y, c.y - b.y1)) < r;
+}
+
+/**
+ * The straight ways out of a footprint's fine-pitch pins of other nets than `net` (each pin with
+ * another within 1 mm, not an exposed pad): from the pin outwards, away from the footprint's middle
+ * along the nearer axis, 1.5 mm past its copper, as wide as the pin grown by its net's clearance and
+ * half its track. A fan-out via kept out of them leaves those pins their escape.
+ */
+function escapeLanes(fp: Board["footprints"][number], net: string, rules: DesignRules) {
+  const lanes: Array<{ x0: number; y0: number; x1: number; y1: number }> = [];
+  for (const q of fp.pads) {
+    if (!q.net || q.net === net || q.type !== "smd") continue;
+    if (!fp.pads.some((o) => o !== q && Math.hypot(o.at.x - q.at.x, o.at.y - q.at.y) < 1)) continue;
+    if (fp.pads.some((o) => o !== q && o.size.x * o.size.y < (q.size.x * q.size.y) / 4)) continue; // an exposed pad
+    const c = netClassOf(rules, q.net);
+    const grow = c.clearance + c.trackWidth / 2;
+    const b = copperBox(q);
+    const dx = q.at.x - fp.at.x, dy = q.at.y - fp.at.y;
+    const reach = 1.5;
+    if (Math.abs(dx) >= Math.abs(dy)) lanes.push(dx >= 0 ? { x0: q.at.x, y0: b.y0 - grow, x1: b.x1 + reach, y1: b.y1 + grow } : { x0: b.x0 - reach, y0: b.y0 - grow, x1: q.at.x, y1: b.y1 + grow });
+    else lanes.push(dy >= 0 ? { x0: b.x0 - grow, y0: q.at.y, x1: b.x1 + grow, y1: b.y1 + reach } : { x0: b.x0 - grow, y0: b.y0 - reach, x1: b.x1 + grow, y1: q.at.y });
+  }
+  return lanes;
+}
+
+/**
+ * The exposed pad a pin can be joined to inside its own footprint: the largest SMD pad of the same
+ * net on the same layer, at least four times the pin's area, within 1 mm of it (a QFN's or SON's
+ * thermal pad beside its ground pins).
+ */
+function exposedPadFor(fp: Board["footprints"][number], pad: Pad, layer: string): Pad | undefined {
+  const area = (q: Pad) => q.size.x * q.size.y;
+  const a = copperBox(pad);
+  let best: Pad | undefined;
+  for (const q of fp.pads) {
+    if (q === pad || q.net !== pad.net || q.type !== "smd" || !q.layers.includes(layer) || area(q) < 4 * area(pad)) continue;
+    const b = copperBox(q);
+    const gap = Math.hypot(Math.max(0, b.x0 - a.x1, a.x0 - b.x1), Math.max(0, b.y0 - a.y1, a.y0 - b.y1));
+    if (gap < 1 && (!best || area(q) > area(best))) best = q;
+  }
+  return best;
+}
+
 /**
  * Before routing, as designers fan out the ground pins of fine-pitch parts: each SMD pad of a
  * poured net that has another pad within 1 mm (QFP, QFN, connector contacts) and nothing on it
  * yet gets a via beside it into the net's zone on another layer, so signal routes can't hem it in.
  * With `every`, every SMD pad of the net does (a power plane: its pins take vias into it, not tracks).
+ * A via beside a fine-pitch pin takes the way out of the pins on either side of it, so two kinds of
+ * pin take a short track instead: one beside an exposed pad of its net in its own footprint goes
+ * straight into that pad, and one next to a pin of its net that is fanned out already joins it.
  */
 export function fanoutPours(board: Board, rules: DesignRules, net: string, every = false): MultiLayerRoute[] {
   const zones = board.zones.filter((z) => !z.keepout && z.net === net);
@@ -1919,11 +1974,35 @@ export function fanoutPours(board: Board, rules: DesignRules, net: string, every
   const out: MultiLayerRoute[] = [];
   const placed: CopperItem[] = [];
   const used = (p: Point) => board.tracks.some((t) => t.net === net && (Math.hypot(t.start.x - p.x, t.start.y - p.y) < 1e-3 || Math.hypot(t.end.x - p.x, t.end.y - p.y) < 1e-3));
-  for (const fp of board.footprints)
+  for (const fp of board.footprints) {
+    // Pins with their own way to the zone (a via, or a track into the exposed pad or to such a pin), and
+    // pins joined to a pin of their net that has none yet (it takes the via for both).
+    const fanned = new Set<Pad>();
+    const joined = new Set<Pad>();
     for (const pad of fp.pads) {
       if (pad.net !== net || pad.type !== "smd" || used(pad.at)) continue;
       if (!every && !fp.pads.some((q) => q !== pad && Math.hypot(q.at.x - pad.at.x, q.at.y - pad.at.y) < 1)) continue;
       const others = [...items, ...placed];
+      // A short straight track on the pin's layer, no wider than the pin, where it clears everything.
+      const layer = pad.layers.find((l) => board.copperLayers.includes(l));
+      const width = Math.min(cls.trackWidth, pad.size.x, pad.size.y);
+      const join = (to: Point, done = true) => {
+        if (!layer || trackConflicts(others, rules, { a: pad.at, b: to, width, layer, net }).length) return false;
+        out.push({ runs: [{ layer, points: [pad.at, to], width }], vias: [] });
+        placed.push(itemOf(net, layer, [pad.at, to], width));
+        (done ? fanned : joined).add(pad);
+        return true;
+      };
+      // Into the exposed pad: to the nearest point of its copper, far enough in for the whole track.
+      const ep = layer ? exposedPadFor(fp, pad, layer) : undefined;
+      if (ep) {
+        const b = copperBox(ep);
+        const clamp = (v: number, lo: number, hi: number) => (lo > hi ? (lo + hi) / 2 : Math.min(Math.max(v, lo), hi));
+        if (join({ x: clamp(pad.at.x, b.x0 + width / 2, b.x1 - width / 2), y: clamp(pad.at.y, b.y0 + width / 2, b.y1 - width / 2) })) continue;
+      }
+      // To the next pin along, of the same net, fanned out already: the two share its via.
+      const next = [...fanned].filter((q) => q.layers.includes(layer ?? "") && Math.hypot(q.at.x - pad.at.x, q.at.y - pad.at.y) < 1).sort((p, q) => Math.hypot(p.at.x - pad.at.x, p.at.y - pad.at.y) - Math.hypot(q.at.x - pad.at.x, q.at.y - pad.at.y))[0];
+      if (next && join(next.at)) continue;
       // Over a zone of the net on another layer, where no other net's zone of higher priority takes
       // that layer (a split plane's island).
       const over = (v: Point, layer: string) =>
@@ -1938,12 +2017,37 @@ export function fanoutPours(board: Board, rules: DesignRules, net: string, every
         holeClearOfCopper(others, rules, v, cls.viaDrill, net) &&
         viaOffPads(others, v, r) &&
         !board.copperLayers.some((l) => trackConflicts(others, rules, { a: v, b: v, width: cls.viaDiameter, layer: l, net }).length);
-      const b = viaBeside(pad, cls, rules, net, others, ok, board.copperLayers, 1.5);
+      // Off the straight way out of the part's other fine-pitch pins (the other nets'), where a spot
+      // in reach allows it; else as near as anything allows.
+      const lanes = escapeLanes(fp, net, rules);
+      const free = (v: Point, layer: string) => ok(v, layer) && lanes.every((ln) => !circleHitsBox(v, r, ln));
+      const mates = fp.pads.filter((q) => q !== pad && q.net === net && q.type === "smd" && q.layers.includes(layer ?? "") && !joined.has(q) && Math.hypot(q.at.x - pad.at.x, q.at.y - pad.at.y) < 1).sort((p, q) => Math.hypot(p.at.x - pad.at.x, p.at.y - pad.at.y) - Math.hypot(q.at.x - pad.at.x, q.at.y - pad.at.y));
+      // Two pins of the net side by side: their via straight out from between them, where the pins'
+      // own lanes are (the other nets' ways out are on either side).
+      let b: { points: Point[]; via: Point; layer: string; d: number } | undefined;
+      const mate = mates[0];
+      if (layer && mate) {
+        const dx = pad.at.x - fp.at.x, dy = pad.at.y - fp.at.y;
+        const u = Math.abs(dx) >= Math.abs(dy) ? { x: Math.sign(dx) || 1, y: 0 } : { x: 0, y: Math.sign(dy) || 1 };
+        const box = copperBox(pad);
+        const half = u.x ? (box.x1 - box.x0) / 2 : (box.y1 - box.y0) / 2;
+        const v = { x: (pad.at.x + mate.at.x) / 2 + u.x * (half + r + 0.05), y: (pad.at.y + mate.at.y) / 2 + u.y * (half + r + 0.05) };
+        if (free(v, layer) && !trackConflicts(others, rules, { a: pad.at, b: v, width: cls.trackWidth, layer, net }).length) b = { points: [pad.at, v], via: v, layer, d: 0 };
+      }
+      b ??= viaBeside(pad, cls, rules, net, others, free, board.copperLayers, 1.5);
+      if (!b) {
+        // No such spot: a pin of its net beside it is better than a via in a way out. One with no way
+        // of its own yet takes the via for both, so this pin doesn't count as fanned out.
+        if (mates.some((q) => join(q.at, fanned.has(q)))) continue;
+        b = viaBeside(pad, cls, rules, net, others, ok, board.copperLayers, 1.5);
+      }
       if (!b) continue;
       out.push({ runs: [{ layer: b.layer, points: b.points }], vias: [b.via] });
       placed.push({ shapes: [{ kind: "seg", a: b.via, b: b.via, r }], layers: new Set(board.copperLayers), item: { kind: "via", net, description: `Via [${net}]` }, box: { x0: b.via.x - r, y0: b.via.y - r, x1: b.via.x + r, y1: b.via.y + r } });
       placed.push(itemOf(net, b.layer, b.points, cls.trackWidth));
+      fanned.add(pad);
     }
+  }
   return out;
 }
 
