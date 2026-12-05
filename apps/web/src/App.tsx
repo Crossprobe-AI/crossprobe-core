@@ -976,8 +976,8 @@ export function App() {
           ref={fileInput}
           type="file"
           hidden
-          // @ts-expect-error non-standard but widely supported
-          webkitdirectory=""
+          // Non-standard but widely supported; spread so it typechecks whether or not @types/react knows it.
+          {...{ webkitdirectory: "" }}
           multiple
           onChange={(e) => e.target.files && open(() => fromFileList(e.target.files!))}
         />
