@@ -140,6 +140,27 @@ describe("placeParts", () => {
     expect(right.at.x).toBe(60 - 9.6);
   });
 
+  it("measures an overhang on the part's body, not on a box that includes its antenna's keep-out", () => {
+    // ESP32-C3-WROOM-02's shapes: the courtyard reaches 5.25 mm past the body's antenna end (y = -13.1).
+    const module: PlaceItem = {
+      reference: "U1",
+      extent: { x: -14.25, y: -18.35, w: 28.5, h: 25.5 },
+      hang: { x: -9, y: -13.1, w: 18, h: 20 },
+      padExtent: { x: -9, y: -6.45, w: 18, h: 13.1 },
+      pads: [{ x: -8, y: -5.6, net: "A" }],
+      edge: "top",
+      rotate: 0,
+      overhang: 6,
+    };
+    const top = placeParts([module], AREA, { edgeClearance: 0.5 }).placed.U1!;
+    expect(top).toMatchObject({ at: { y: 7.1 }, overhang: 6 }); // the body's end 6 mm over, the courtyard's 11.25
+    // The pads limit it: with them 0.5 mm in, the body reaches 13.1 - 6.45 - 0.5 = 6.15 mm past the edge.
+    expect(placeParts([{ ...module, overhang: 7 }], AREA, { edgeClearance: 0.5 }).placed.U1!.overhang).toBe(6.15);
+    // On the right edge, turned so the antenna points right.
+    const right = placeParts([{ ...module, edge: "right", rotate: 270, overhang: 7 }], AREA, { edgeClearance: 0.5 }).placed.U1!;
+    expect(right).toMatchObject({ at: { x: 60 - 6.95 }, overhang: 6.15 });
+  });
+
   it("follows what the spec asks for: along an edge, beside a part, out of a keep-out", () => {
     const part = (reference: string, more: Partial<PlaceItem>): PlaceItem => ({ reference, extent: { x: -3, y: -2, w: 6, h: 4 }, pads: [{ x: -2, y: 0, net: `${reference}a` }, { x: 2, y: 0, net: "BUS" }], ...more });
     const items = [

@@ -12,7 +12,7 @@
     { "ref": "U2", "symbol": "Regulator_Linear:AP2112K-3.3", "value": "AP2112K-3.3", "footprint": "Package_TO_SOT_SMD:SOT-23-5", "pins": { "1": "VBUS", "3": "VBUS", "5": "+3V3", "2": "GND" }, "otherPins": "no_connect", "group": "3.3 V regulator" },
     { "ref": "C1", "symbol": "Device:C", "value": "1uF", "footprint": "Capacitor_SMD:C_0603_1608Metric", "pins": { "1": "VBUS", "2": "GND" }, "group": "3.3 V regulator" },
     { "ref": "C2", "symbol": "Device:C", "value": "1uF", "footprint": "Capacitor_SMD:C_0603_1608Metric", "pins": { "1": "+3V3", "2": "GND" }, "group": "3.3 V regulator" },
-    { "ref": "U1", "symbol": "RF_Module:ESP32-C3-WROOM-02", "value": "ESP32-C3-WROOM-02", "footprint": "RF_Module:ESP32-C3-WROOM-02", "group": "MCU", "place": { "edge": "right" },
+    { "ref": "U1", "symbol": "RF_Module:ESP32-C3-WROOM-02", "value": "ESP32-C3-WROOM-02", "footprint": "RF_Module:ESP32-C3-WROOM-02", "group": "MCU", "place": { "edge": "right", "rotate": 270, "overhang": 6, "align": "end" },
       "pins": { "1": "+3V3", "2": "EN", "9": "GND", "19": "GND", "8": "IO9", "13": "USB_DM", "14": "USB_DP", "5": "SDA", "6": "SCL", "4": "LED", "7": "IO8", "16": "IO2" }, "otherPins": "no_connect" },
     { "ref": "C3", "symbol": "Device:C", "value": "10uF", "footprint": "Capacitor_SMD:C_0805_2012Metric", "pins": { "1": "+3V3", "2": "GND" }, "group": "MCU" },
     { "ref": "C4", "symbol": "Device:C", "value": "0.1uF", "footprint": "Capacitor_SMD:C_0603_1608Metric", "pins": { "1": "+3V3", "2": "GND" }, "group": "MCU" },
