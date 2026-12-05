@@ -976,7 +976,6 @@ export function App() {
           ref={fileInput}
           type="file"
           hidden
-          // @ts-expect-error non-standard but widely supported
           webkitdirectory=""
           multiple
           onChange={(e) => e.target.files && open(() => fromFileList(e.target.files!))}
