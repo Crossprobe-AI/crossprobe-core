@@ -160,6 +160,27 @@ describe("touch in the viewport", () => {
     expect(onTap).not.toHaveBeenCalled();
   });
 
+  it("pans with the finger left down after a pinch, and its lift is no tap", async () => {
+    const onTap = vi.fn();
+    await render(<View onTap={onTap} />);
+    await settle();
+    touch("pointerdown", 1, 150, 200);
+    touch("pointerdown", 2, 250, 200);
+    touch("pointermove", 1, 100, 200);
+    touch("pointermove", 2, 300, 200);
+    touch("pointerup", 2, 300, 200);
+    await settle();
+    const before = { ...vp.view };
+    touch("pointermove", 1, 130, 240);
+    await settle();
+    expect(vp.view.tx - before.tx).toBeCloseTo(30, 5);
+    expect(vp.view.ty - before.ty).toBeCloseTo(40, 5);
+    expect(vp.view.scale).toBe(before.scale);
+    touch("pointerup", 1, 130, 240);
+    await settle();
+    expect(onTap).not.toHaveBeenCalled();
+  });
+
   it("fits again on a double tap", async () => {
     await render(<View />);
     await settle();

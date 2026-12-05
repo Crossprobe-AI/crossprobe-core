@@ -36,7 +36,8 @@ export function useViewport(contentIn: Box | undefined, fitKey?: string) {
   viewRef.current = view;
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const touched = useRef(false); // the user has panned or zoomed since the last fit
-  const pinching = useRef(false); // two fingers are down: they zoom, and one-finger panning waits
+  const pinching = useRef(false); // a pinch is on until its last finger lifts: two fingers zoom, one left down pans
+  const fingers = useRef(0); // touches down on the view
   const size = useRef({ w: 0, h: 0 });
 
   const fit = useCallback((box: Box | undefined = latest.current) => {
@@ -127,6 +128,7 @@ export function useViewport(contentIn: Box | undefined, fitKey?: string) {
     const down = (e: PointerEvent) => {
       if (e.pointerType !== "touch") return;
       touches.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: e.timeStamp });
+      fingers.current = touches.size;
       if (touches.size === 2) {
         pinching.current = true;
         // The lift that ends a pinch is not a tap on whatever is under the finger.
@@ -155,6 +157,7 @@ export function useViewport(contentIn: Box | undefined, fitKey?: string) {
       const t = touches.get(e.pointerId);
       if (!t) return;
       touches.delete(e.pointerId);
+      fingers.current = touches.size;
       if (pinching.current) {
         if (touches.size === 1) {
           // One finger stays: it pans on from where it is, and its lift is still not a tap.
@@ -193,7 +196,8 @@ export function useViewport(contentIn: Box | undefined, fitKey?: string) {
     },
     onPointerMove: (e: React.PointerEvent) => {
       const d = drag.current;
-      if (!d || pinching.current) return;
+      // Two fingers zoom (the touch effect above); one left down after a pinch pans.
+      if (!d || (pinching.current && fingers.current !== 1)) return;
       const dx = e.clientX - d.x;
       const dy = e.clientY - d.y;
       if (!d.moved && Math.hypot(dx, dy) < 3) return;
