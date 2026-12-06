@@ -91,3 +91,51 @@ describe("fan-out of a supply pin between two wide outputs", () => {
   });
 });
 
+// A stepper driver's HTSSOP turned so its rows run along x (0.4 × 1.55 mm pins, long in y, 0.65 mm
+// pitch), with thermal vias in its exposed pad (small pads, more of them than pins, which make every
+// pin look big beside them). On its top row the motor supply VS sits between the sense output BRA and the
+// motor output A2, both 0.4 mm tracks, and the sense resistor's pad stands in front of BRA, so close to
+// VS's line that a track straight out of VS's middle can't pass it. VS's pin is about as far from the
+// part's middle along x as along y: its way out is along its length (y), not the nearer axis.
+const tNets = ["S1", "BRA", "VS", "A2", "GND", "S6"];
+const tTop = tNets.map((n, k) => `(pad "${k + 1}" smd roundrect (at ${(k - 6.5) * 0.65} -2.875) (size 0.4 1.55) (layers "F.Cu") (roundrect_rratio 0.25) (net "${n}"))`).join(" ");
+const tBottom = tNets.map((_, k) => `(pad "${k + 7}" smd roundrect (at ${(k - 6.5) * 0.65} 2.875) (size 0.4 1.55) (layers "F.Cu") (roundrect_rratio 0.25) (net "B${k}"))`).join(" ");
+const tVias = [-1.5, -0.5, 0.5, 1.5].flatMap((i) => [-1.5, -0.5, 0.5, 1.5].map((j) => `(pad "13" thru_hole circle (at ${i * 1.2} ${j * 0.6}) (size 0.3 0.3) (drill 0.2) (layers "*.Cu") (net "GND")) (pad "13" smd rect (at ${i * 1.2} ${j * 0.6}) (size 0.3 0.3) (layers "B.Cu") (net "GND"))`)).join(" ");
+const tTargets = ["S1", "A2", "S6"].map((n, k) => `(footprint "T:J" (layer "F.Cu") (uuid "${uuid(20 + k)}") (at ${30 + (tNets.indexOf(n) - 6.5) * 0.65} 20) ${text(`J${k + 1}`)} (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu") (net "${n}")))`).join(" ");
+const tPcb = `(kicad_pcb (version 20260206) (generator "test") (general (thickness 1.6))
+  (layers (0 "F.Cu" signal) (2 "B.Cu" signal) (25 "Edge.Cuts" user))
+  (footprint "T:HTSSOP" (layer "F.Cu") (uuid "${uuid(1)}") (at 30 30) ${text("U1")} ${tTop} ${tBottom} (pad "13" smd rect (at 0 0) (size 5.4 2.85) (layers "F.Cu") (net "GND")) ${tVias})
+  (footprint "T:R1206" (layer "F.Cu") (uuid "${uuid(2)}") (at 25.5 24.7125) ${text("R1")} (pad "1" smd roundrect (at 0 0) (size 2.65 1.225) (layers "F.Cu") (roundrect_rratio 0.2) (net "BRA")))
+  ${tTargets}
+  ${zone("VS", 3, 0, box(14, 14, 46, 46))}
+  (gr_rect (start 12 12) (end 48 48) (stroke (width 0.1) (type solid)) (fill no) (layer "Edge.Cuts")))`;
+const tPro = JSON.stringify({
+  board: { design_settings: { rules: { min_track_width: 0.15 } } },
+  net_settings: {
+    classes: [
+      { name: "Default", clearance: 0.2, track_width: 0.2, via_diameter: 0.6, via_drill: 0.3 },
+      { name: "Motor", clearance: 0.2, track_width: 0.4, via_diameter: 0.6, via_drill: 0.3 },
+    ],
+    netclass_patterns: [{ netclass: "Motor", pattern: "A2" }, { netclass: "Motor", pattern: "BRA" }],
+  },
+});
+
+describe("fan-out of a supply pin with a part in front of its neighbour", () => {
+  const board = parseBoard(new Editor().apply({ [FILE]: tPcb, "board.kicad_pro": tPro }, [{ op: "stitchPours", file: FILE, fanout: true }])[FILE]!);
+  const rules = projectDesignRules(tPro);
+  const pin = (net: string) => board.footprints[0]!.pads.find((p) => p.net === net)!;
+
+  it("leaves the motor output its way out at its width, and keeps the board's rules", () => {
+    const vias = board.vias.filter((v) => v.net === "VS");
+    expect(vias).toHaveLength(1);
+    // Not in A2's way out: its 0.4 mm track and the clearance either side, up to 1.5 mm past its pin.
+    const a2 = pin("A2").at, v = vias[0]!.at;
+    const inLane = Math.abs(v.x - a2.x) < 0.2 + 0.2 + 0.3 && v.y + 0.3 > a2.y - 0.775 - 1.5 && v.y - 0.3 < a2.y;
+    expect(inLane).toBe(false);
+    for (const net of ["S1", "A2", "S6"]) {
+      const to = board.footprints.find((f) => f.reference !== "U1" && f.reference !== "R1" && f.pads[0]!.net === net)!.pads[0]!.at;
+      expect(autorouteConnection(board, rules, { from: pin(net).at, to, net }, copperItems(board)), net).toBeDefined();
+    }
+    expect(checkClearance(board, rules)).toEqual([]);
+  });
+});

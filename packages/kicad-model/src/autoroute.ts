@@ -919,7 +919,9 @@ export function routeWithVias(board: Board, rules: DesignRules, req: MultiLayerR
     // further. A via sits on its cell, so the grid's slack (added to the copper clearance) is taken off
     // that; the exact check at the end (holeClearOfCopper) has the last word.
     const reach = Math.max(req.via.size / 2, req.via.drill / 2 + (rules.holeClearance ?? 0) - netClassOf(rules, req.net).clearance - slackOf(g));
-    for (const l of layers) {
+    // On every copper layer, not only those the route may run on: a through via passes another net's
+    // plane layer too, and the tracks there (zones are not obstacles) must clear it.
+    for (const l of board.copperLayers) {
       const m = cachedObstacles(g, board, rules, items, req.net, l, reach);
       for (let k = 0; k < via.length; k++) if (m.blocked[k]) via[k] = 0;
     }
@@ -1207,7 +1209,7 @@ export function crossings(
   const hardMasks = layers.map((l) => cachedObstacles(g, board, rules, hard, c.net, l, half));
   const via = new Uint8Array(C).fill(1);
   const reach = Math.max(cls.viaDiameter / 2, cls.viaDrill / 2 + (rules.holeClearance ?? 0) - cls.clearance - slackOf(g));
-  for (const l of layers) {
+  for (const l of board.copperLayers) {
     const o = cachedObstacles(g, board, rules, hard, c.net, l, reach);
     for (let k = 0; k < C; k++) if (o.blocked[k]) via[k] = 0;
   }
@@ -1915,7 +1917,8 @@ function viaBeside(pad: Pad, cls: { trackWidth: number }, rules: DesignRules, ne
   const reach = Math.min(pad.size.x, pad.size.y) / 2 + 0.05;
   for (let k = 0; k < 16; k++) {
     const a = (k * Math.PI) / 8;
-    for (let step = 0; step < 30; step++) {
+    const steps = Number.isFinite(within) ? Math.ceil((within - reach) / 0.1) + 1 : 30;
+    for (let step = 0; step < steps; step++) {
       const d = reach + step * 0.1;
       if (d >= (best?.d ?? within)) break;
       const v = { x: pad.at.x + Math.cos(a) * d, y: pad.at.y + Math.sin(a) * d };
@@ -1940,26 +1943,45 @@ function circleHitsBox(c: Point, r: number, b: { x0: number; y0: number; x1: num
 }
 
 /**
+ * The way a fine-pitch pin leaves its part, as a unit step along x or y: along the pin's long side (a
+ * QFP's or SOP's pins point out of the part), away from the part's middle. A square pin, or one long
+ * along neither axis, goes along the nearer axis from the middle (the end pins of a long row are about
+ * as far from the middle along both, so their shape says more than where they are).
+ */
+function escapeDirection(fp: Board["footprints"][number], q: Pad): Point {
+  const b = copperBox(q);
+  const w = b.x1 - b.x0, h = b.y1 - b.y0;
+  const dx = q.at.x - fp.at.x, dy = q.at.y - fp.at.y;
+  const alongX = w > 1.2 * h ? true : h > 1.2 * w ? false : Math.abs(dx) >= Math.abs(dy);
+  return alongX ? { x: Math.sign(dx) || 1, y: 0 } : { x: 0, y: Math.sign(dy) || 1 };
+}
+
+/**
  * The straight ways out of a footprint's fine-pitch pins of other nets than `net` (each pin with
- * another within 1 mm, not an exposed pad): from the pin outwards, away from the footprint's middle
- * along the nearer axis, 1.5 mm past its copper, as wide as its net's track and the clearance either
- * side (a track wider than the pin necks down at it). A fan-out via, and the track to it, kept out of
+ * another within 1 mm, not an exposed pad): from the pin outwards as escapeDirection has it, 1.5 mm
+ * past its copper, as wide as its net's track and the clearance either side (a track wider than the
+ * pin necks down at it). A fan-out via, and the track to it, kept out of
  * them leaves those pins their escape.
  */
 function escapeLanes(fp: Board["footprints"][number], net: string, rules: DesignRules) {
   const lanes: Array<{ x0: number; y0: number; x1: number; y1: number }> = [];
+  const area = (o: Pad) => o.size.x * o.size.y;
   for (const q of fp.pads) {
     if (!q.net || q.net === net || q.type !== "smd") continue;
-    if (!fp.pads.some((o) => o !== q && Math.hypot(o.at.x - q.at.x, o.at.y - q.at.y) < 1)) continue;
-    if (fp.pads.some((o) => o !== q && o.size.x * o.size.y < (q.size.x * q.size.y) / 4)) continue; // an exposed pad
+    const near = fp.pads.filter((o) => o !== q && Math.hypot(o.at.x - q.at.x, o.at.y - q.at.y) < 1).map(area).sort((a, b) => a - b);
+    if (!near.length) continue;
+    // An exposed pad is four times the usual pad beside it or more (the middle one of them: a pin's are
+    // the pins on either side, an exposed pad's its thermal vias). Not the whole part's: with thermal
+    // vias, tiny pads can outnumber the pins.
+    if (area(q) >= 4 * near[Math.floor(near.length / 2)]!) continue;
     const c = netClassOf(rules, q.net);
     // The track leaving the pin's middle at its class's width, and the clearance either side of it.
     const grow = c.clearance + c.trackWidth / 2;
     const b = copperBox(q);
-    const dx = q.at.x - fp.at.x, dy = q.at.y - fp.at.y;
+    const u = escapeDirection(fp, q);
     const reach = 1.5;
-    if (Math.abs(dx) >= Math.abs(dy)) lanes.push(dx >= 0 ? { x0: q.at.x, y0: q.at.y - grow, x1: b.x1 + reach, y1: q.at.y + grow } : { x0: b.x0 - reach, y0: q.at.y - grow, x1: q.at.x, y1: q.at.y + grow });
-    else lanes.push(dy >= 0 ? { x0: q.at.x - grow, y0: q.at.y, x1: q.at.x + grow, y1: b.y1 + reach } : { x0: q.at.x - grow, y0: b.y0 - reach, x1: q.at.x + grow, y1: q.at.y });
+    if (u.x) lanes.push(u.x > 0 ? { x0: q.at.x, y0: q.at.y - grow, x1: b.x1 + reach, y1: q.at.y + grow } : { x0: b.x0 - reach, y0: q.at.y - grow, x1: q.at.x, y1: q.at.y + grow });
+    else lanes.push(u.y > 0 ? { x0: q.at.x - grow, y0: q.at.y, x1: q.at.x + grow, y1: b.y1 + reach } : { x0: q.at.x - grow, y0: b.y0 - reach, x1: q.at.x + grow, y1: q.at.y });
   }
   return lanes;
 }
@@ -2053,8 +2075,7 @@ export function fanoutPours(board: Board, rules: DesignRules, net: string, every
       let b: { points: Point[]; via: Point; layer: string; d: number } | undefined;
       const mate = mates[0];
       if (layer && mate) {
-        const dx = pad.at.x - fp.at.x, dy = pad.at.y - fp.at.y;
-        const u = Math.abs(dx) >= Math.abs(dy) ? { x: Math.sign(dx) || 1, y: 0 } : { x: 0, y: Math.sign(dy) || 1 };
+        const u = escapeDirection(fp, pad);
         const box = copperBox(pad);
         const half = u.x ? (box.x1 - box.x0) / 2 : (box.y1 - box.y0) / 2;
         const v = { x: (pad.at.x + mate.at.x) / 2 + u.x * (half + r + 0.05), y: (pad.at.y + mate.at.y) / 2 + u.y * (half + r + 0.05) };
@@ -2073,7 +2094,32 @@ export function fanoutPours(board: Board, rules: DesignRules, net: string, every
         }
         return true;
       };
-      b ??= viaBeside(pad, cls, rules, net, others, free, board.copperLayers, 3, clearOfLanes);
+      b ??= viaBeside(pad, cls, rules, net, others, free, board.copperLayers, 4, clearOfLanes);
+      // Else along the pin's own way out (from anywhere across its width) until past the others' and then
+      // aside, where a part in front of the pin (a sense resistor) takes the straight line from its middle.
+      if (!b && layer) {
+        const u = escapeDirection(fp, pad);
+        const box = copperBox(pad);
+        const half = u.x ? (box.x1 - box.x0) / 2 : (box.y1 - box.y0) / 2;
+        const side = Math.max(0, (u.x ? box.y1 - box.y0 : box.x1 - box.x0) / 2 - cls.trackWidth / 2);
+        const clear = (a: Point, z: Point) => clearOfLanes(a, z) && !trackConflicts(others, rules, { a, b: z, width: cls.trackWidth, layer, net }).length;
+        for (const o of [0, 0.05, -0.05, 0.1, -0.1, 0.15, -0.15, 0.2, -0.2].filter((o) => Math.abs(o) <= side + 1e-9)) {
+          const start = { x: pad.at.x + (u.x ? 0 : o), y: pad.at.y + (u.x ? o : 0) };
+          for (let t = half; t <= half + 3 && t < (b?.d ?? Infinity); t += 0.1) {
+            const e = { x: start.x + u.x * t, y: start.y + u.y * t };
+            if (!clear(start, e)) break;
+            for (let k = 0; k < 16; k++) {
+              const a = (k * Math.PI) / 8;
+              for (let d = 0.1; d <= 1.5 && t + d < (b?.d ?? Infinity); d += 0.1) {
+                const v = { x: e.x + Math.cos(a) * d, y: e.y + Math.sin(a) * d };
+                if (padHas(pad, v) || !free(v, layer) || !clear(e, v)) continue;
+                b = { points: o ? [pad.at, start, e, v] : [pad.at, e, v], via: v, layer, d: t + d };
+                break;
+              }
+            }
+          }
+        }
+      }
       if (!b) {
         // No such spot: a pin of its net beside it is better than a via in a way out. One with no way
         // of its own yet takes the via for both, so this pin doesn't count as fanned out.
