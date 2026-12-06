@@ -123,6 +123,13 @@ export interface DesignBoard {
    */
   planes?: DesignPlane[];
   /**
+   * Stitching vias: for each net, vias on a grid `pitch` mm apart (default 2) over `area` (default the
+   * whole board), wherever the net's pours (the ground pour, its planes) cover the via on two copper
+   * layers or more, so the layers carry the current or the return together. Placed after routing,
+   * where they keep every clearance.
+   */
+  stitch?: DesignStitch[];
+  /**
    * The board's own rules, for every net no class says otherwise for (KiCad's Default net class):
    * clearance, track width, via diameter and drill, mm, e.g. a board house's finer process for a
    * 0.4 mm pitch part ({ "clearance": 0.1, "trackWidth": 0.15 }). The board's minimums come down to
@@ -193,6 +200,15 @@ export interface DesignSilkscreen {
   y: number;
   rotate?: number;
   side?: "front" | "back";
+}
+
+/** Stitching vias for a net between its pours (board.stitch). */
+export interface DesignStitch {
+  net: string;
+  /** Where; default the whole board. As a plane's area: a rectangle, or round parts. */
+  area?: DesignPlane["area"];
+  /** Distance between the vias, mm, 1 to 20 (default 2). */
+  pitch?: number;
 }
 
 /** A power plane (board.planes). */
@@ -633,6 +649,17 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
     });
     const inner = (b.layers ?? 2) === 4 ? ["In1.Cu", "In2.Cu"] : [];
     const whole = new Map<string, string>();
+    // An area: a rectangle on the board, or round parts.
+    const checkArea = (at: string, a: Record<string, unknown>) => {
+      if (typeof a.around === "string" || Array.isArray(a.around)) {
+        const refs = ([] as unknown[]).concat(a.around);
+        if (!refs.length || refs.some((r) => typeof r !== "string")) problems.push(`${at}: "area.around" is a part's reference, or a list of them`);
+        for (const r of refs) if (typeof r === "string" && !spec.parts.some((p) => p.ref === r)) problems.push(`${at}: "area.around" names ${r}, which is not a part`);
+        if (a.margin !== undefined && !(typeof a.margin === "number" && a.margin >= 0 && a.margin <= 20)) problems.push(`${at}: "area.margin" is a distance in mm (0 to 20)`);
+      } else if ([a.x, a.y, a.width, a.height].every((v) => typeof v === "number" && Number.isFinite(v)) && (a.width as number) > 0 && (a.height as number) > 0) {
+        if ((a.x as number) < 0 || (a.y as number) < 0 || (a.x as number) + (a.width as number) > b.width || (a.y as number) + (a.height as number) > b.height) problems.push(`${at}: "area" reaches outside the board`);
+      } else problems.push(`${at}: "area" is x, y, width and height in mm, or { "around": a part's reference, or a list of them }`);
+    };
     (b.planes ?? []).forEach((pl, i) => {
       const at = `"board.planes[${i}]"`;
       if (!pl || typeof pl.net !== "string" || !pl.net) return void problems.push(`${at} needs "net" and "layer"`);
@@ -645,14 +672,13 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
         const groundHere = pl.layer === "In1.Cu" && b.pour !== null;
         if (whole.has(pl.layer) || groundHere) problems.push(`${at}: ${pl.layer} already has ${whole.get(pl.layer) ?? "the ground pour"} over the whole board; give this plane an "area" (a split plane) or another layer`);
         whole.set(pl.layer, pl.net);
-      } else if (typeof a.around === "string" || Array.isArray(a.around)) {
-        const refs = ([] as unknown[]).concat(a.around);
-        if (!refs.length || refs.some((r) => typeof r !== "string")) problems.push(`${at}: "area.around" is a part's reference, or a list of them`);
-        for (const r of refs) if (typeof r === "string" && !spec.parts.some((p) => p.ref === r)) problems.push(`${at}: "area.around" names ${r}, which is not a part`);
-        if (a.margin !== undefined && !(typeof a.margin === "number" && a.margin >= 0 && a.margin <= 20)) problems.push(`${at}: "area.margin" is a distance in mm (0 to 20)`);
-      } else if ([a.x, a.y, a.width, a.height].every((v) => typeof v === "number" && Number.isFinite(v)) && (a.width as number) > 0 && (a.height as number) > 0) {
-        if ((a.x as number) < 0 || (a.y as number) < 0 || (a.x as number) + (a.width as number) > b.width || (a.y as number) + (a.height as number) > b.height) problems.push(`${at}: "area" reaches outside the board`);
-      } else problems.push(`${at}: "area" is x, y, width and height in mm, or { "around": a part's reference, or a list of them }`);
+      } else checkArea(at, a);
+    });
+    (b.stitch ?? []).forEach((st, i) => {
+      const at = `"board.stitch[${i}]"`;
+      if (!st || typeof st.net !== "string" || !st.net) return void problems.push(`${at} needs "net"`);
+      if (st.pitch !== undefined && !(typeof st.pitch === "number" && st.pitch >= 1 && st.pitch <= 20)) problems.push(`${at}: "pitch" is the distance between the vias in mm, 1 to 20`);
+      if (st.area !== undefined) checkArea(at, st.area as Record<string, unknown>);
     });
     if (b.silkscreen !== undefined && !Array.isArray(b.silkscreen)) problems.push(`"board.silkscreen" is a list of texts and logos`);
     else if ((b.silkscreen?.length ?? 0) > DESIGN_LIMITS.silkscreen) problems.push(`"board.silkscreen": at most ${DESIGN_LIMITS.silkscreen} items`);
@@ -841,6 +867,7 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
   for (const net of spec.powerFlags ?? []) if (!netPins.has(net) && !uncounted.has(net)) problems.push(`"powerFlags" names ${net}, which no pin is on`);
   if (b && typeof b.pour === "string" && !netPins.has(b.pour) && !uncounted.has(b.pour)) problems.push(`"board.pour" names ${b.pour}, which no pin is on`);
   for (const pl of b?.planes ?? []) if (typeof pl?.net === "string" && !netPins.has(pl.net) && !uncounted.has(pl.net)) problems.push(`"board.planes" names ${pl.net}, which no pin is on`);
+  for (const st of b?.stitch ?? []) if (typeof st?.net === "string" && !netPins.has(st.net) && !uncounted.has(st.net)) problems.push(`"board.stitch" names ${st.net}, which no pin is on`);
   return problems;
 }
 

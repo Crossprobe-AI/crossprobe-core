@@ -100,6 +100,7 @@ import {
   addBoardText,
   autorouteAll,
   stitchToPours,
+  stitchVias,
   newBoardUuid,
   addSymPin,
   setSymPin,
@@ -430,6 +431,12 @@ export type EditOp =
    * `deadline` (a `Date.now()` time): stitching stops by then, and what is left stays apart.
    */
   | { op: "stitchPours"; file: string; fanout?: boolean; every?: string[]; nets?: string[]; deadline?: number }
+  /**
+   * Stitching vias for `net` on a grid `pitch` mm apart, over `area` (board coordinates; default
+   * the net's pours), where its pours on two layers or more overlap (stitchVias); follow with
+   * refillZones. Fill the zones first.
+   */
+  | { op: "stitchVias"; file: string; net: string; area?: { x0: number; y0: number; x1: number; y1: number }; pitch?: number }
   | { op: "placeFootprint"; file: string; text: string; libId: string; at: Point; reference: string; value: string; layer?: "F.Cu" | "B.Cu" }
   /**
    * Update PCB from Schematic: apply `plan` (from the analysis), placing
@@ -608,6 +615,7 @@ export function describeOp(op: EditOp): string {
     case "footprint": return { addPad: "Add pad", addPadArray: "Add pads", pasteWindows: "Paste windows", rotate: "Rotate", setPad: "Pad properties", move: "Move", delete: "Delete", addGraphic: "Add graphic", setProps: "Footprint properties", courtyard: "Courtyard", setField: "Footprint field", mirror: "Mirror", renumber: "Renumber pads", addCustomPad: "Add custom pad", model: "3D model" }[op.edit.kind];
     case "setStackup": return `Stackup ${op.name}`;
     case "stitchPours": return "Stitch to pours";
+    case "stitchVias": return `Stitching vias for ${op.net}`;
     case "updateBoard": return "Update PCB from schematic";
   }
 }
@@ -1269,6 +1277,14 @@ function applyBoardOp(root: List, op: EditOp, doc: Document, read: (file: string
           for (const v of st.vias) addVia(root, { at: v, size: cls.viaDiameter, drill: cls.viaDrill, layers: span, net });
         }
       }
+      break;
+    }
+    case "stitchVias": {
+      const board = parseBoard(serialize(doc));
+      const rules = projectDesignRules(read(op.file.replace(/\.kicad_pcb$/, ".kicad_pro")));
+      const span: [string, string] = [board.copperLayers[0]!, board.copperLayers[board.copperLayers.length - 1]!];
+      const cls = netClassOf(rules, op.net);
+      for (const v of stitchVias(board, rules, op.net, { area: op.area, pitch: op.pitch })) addVia(root, { at: v, size: cls.viaDiameter, drill: cls.viaDrill, layers: span, net: op.net });
       break;
     }
     case "refillZones": {

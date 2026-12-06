@@ -6,7 +6,7 @@
  * nets (currents, widths, net classes, pours, length matching, power flags) copied with it. Nets the
  * copy does not rename (a supply, ground) stay shared.
  */
-import type { DesignPart, DesignPlane, DesignSpec } from "./design-spec.js";
+import type { DesignPart, DesignPlane, DesignSpec, DesignStitch } from "./design-spec.js";
 
 export interface DesignRepeat {
   /** The group to copy (the parts' "group"). */
@@ -136,6 +136,17 @@ export function expandRepeats(spec: DesignSpec): { spec: DesignSpec; problems: s
             const a = pl.area;
             const area = !a ? undefined : "around" in a ? { ...a, around: Array.isArray(a.around) ? a.around.map(refIn) : refIn(a.around) } : { ...a, x: a.x + dx, y: a.y + dy };
             return [{ ...pl, net, ...(area ? { area } : {}) }];
+          }),
+        ];
+      if (b.stitch)
+        b.stitch = [
+          ...b.stitch,
+          ...spec.board.stitch!.flatMap((st): DesignStitch[] => {
+            const net = ren(st.net, k);
+            if (!net) return [];
+            const a = st.area;
+            const area = !a ? undefined : "around" in a ? { ...a, around: Array.isArray(a.around) ? a.around.map(refIn) : refIn(a.around) } : { ...a, x: a.x + dx, y: a.y + dy };
+            return [{ ...st, net, ...(area ? { area } : {}) }];
           }),
         ];
       if (b.lengthMatch)

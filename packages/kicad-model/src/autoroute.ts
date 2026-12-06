@@ -1836,6 +1836,40 @@ function routeAll(board: Board, rules: DesignRules, connections: Array<{ from: P
 const REROUTE = { ratio: 2, excess: 8, gain: 0.7, most: 16, lift: 5 };
 
 /**
+ * Stitching vias for `net`: on a grid `pitch` mm apart (default 2), over `area` (default the net's
+ * pours), wherever the net's filled copper covers the via's whole ring on two copper layers or more,
+ * so each via joins its pours on those layers. Each keeps every clearance a routed via keeps (other
+ * nets' copper, holes, pads, no-via areas). Fill the zones first; refill after adding them.
+ */
+export function stitchVias(board: Board, rules: DesignRules, net: string, opts: { area?: { x0: number; y0: number; x1: number; y1: number }; pitch?: number } = {}): Point[] {
+  const fills = board.zones.filter((z) => !z.keepout && z.net === net).flatMap((z) => z.fills);
+  if (new Set(fills.map((f) => f.layer)).size < 2) return [];
+  const cls = netClassOf(rules, net);
+  const r = cls.viaDiameter / 2;
+  const pitch = Math.max(opts.pitch ?? 2, cls.viaDiameter + (rules.minHoleToHole ?? 0.25));
+  const pts = fills.flatMap((f) => f.points);
+  const box = opts.area ?? { x0: Math.min(...pts.map((q) => q.x)), y0: Math.min(...pts.map((q) => q.y)), x1: Math.max(...pts.map((q) => q.x)), y1: Math.max(...pts.map((q) => q.y)) };
+  const items = copperItems(board).filter((it) => it.item.kind !== "zone");
+  // The ring is covered where its centre and eight points round its edge are in the fill.
+  const ring = (v: Point) => [v, ...Array.from({ length: 8 }, (_, k) => ({ x: v.x + r * Math.cos((k * Math.PI) / 4), y: v.y + r * Math.sin((k * Math.PI) / 4) }))];
+  const covers = (v: Point) => new Set(fills.filter((f) => ring(v).every((q) => insidePolygon(f.points, q))).map((f) => f.layer)).size >= 2;
+  const out: Point[] = [];
+  // The grid is centred in the area, so its margins match.
+  const nx = Math.floor((box.x1 - box.x0) / pitch), ny = Math.floor((box.y1 - box.y0) / pitch);
+  const ox = box.x0 + (box.x1 - box.x0 - nx * pitch) / 2, oy = box.y0 + (box.y1 - box.y0 - ny * pitch) / 2;
+  for (let iy = 0; iy <= ny; iy++)
+    for (let ix = 0; ix <= nx; ix++) {
+      const v = { x: Math.round((ox + ix * pitch) * 1e4) / 1e4, y: Math.round((oy + iy * pitch) * 1e4) / 1e4 };
+      if (!covers(v) || inNoViaArea(board, v, r)) continue;
+      if (!holesClear(board, rules, v, { size: cls.viaDiameter, drill: cls.viaDrill }, out)) continue;
+      if (!holeClearOfCopper(items, rules, v, cls.viaDrill, net) || !viaOffPads(items, v, r)) continue;
+      if (board.copperLayers.some((l) => trackConflicts(items, rules, { a: v, b: v, width: cls.viaDiameter, layer: l, net }).length)) continue;
+      out.push(v);
+    }
+  return out;
+}
+
+/**
  * Pieces of a poured net that the pour doesn't reach (an SMD pad hemmed in by tracks on its own
  * layer, a cut-off fill island): for each, a short track from one of its pads to a via that lands
  * in the net's fill on another layer, as a designer stitches them. Refill the zones afterwards.
