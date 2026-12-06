@@ -19,12 +19,13 @@
  * is the reviewable source of a generated design: change it and build again.
  */
 import type { List } from "@crossprobe/kicad-sexpr";
-import { arg, findChild, findChildren, headOf, isList, list, parse } from "@crossprobe/kicad-sexpr";
+import { arg, findChild, findChildren, headOf, isList, list, parse, serialize, setArg, str, sym, walk } from "@crossprobe/kicad-sexpr";
 import type { BlockPart, BlockSpec } from "./design-block.js";
 import { libPins, padsOfPin, pinsFor, type LibPinGeom } from "./design-block.js";
-import { symbolUnits } from "./symbol-edit.js";
+import { PIN_TYPES, symbolUnits } from "./symbol-edit.js";
 import type { Point } from "./geometry.js";
 import type { Footprint, Zone } from "./board.js";
+import type { StackupSpec } from "./board-edit.js";
 import { chainOutlines } from "./outline-chain.js";
 import { resolveLibrarySymbol } from "./library.js";
 import { stackedPinNumbers } from "./connectivity.js";
@@ -67,11 +68,14 @@ export interface DesignPart {
    * part's pins, to sit as close to that pad as the courtyards allow (a decoupling capacitor at the
    * supply pin of a large module).
    * Without it the part is placed next to what it connects to.
+   * `within` (with `near`): the most it may be from what `near` names, mm: the gap between that pin's
+   * pad and the nearest of the part's pads (copper edge to edge), or between the two parts' outlines. A build that
+   * cannot keep to it says so and stops, before routing.
    * `side`: "back" puts the part on the bottom of the board, flipped as KiCad flips it (turned by
    * `rotate` first, then mirrored left/right in place); `x` and `y` are still seen from the front.
    * A part on one side may sit over a surface-mount part on the other; a through-hole part takes both.
    */
-  place?: { x?: number; y?: number; rotate?: number; edge?: "left" | "right" | "top" | "bottom"; align?: "start" | "center" | "end"; along?: number; overhang?: number; near?: string; side?: "front" | "back" };
+  place?: { x?: number; y?: number; rotate?: number; edge?: "left" | "right" | "top" | "bottom"; align?: "start" | "center" | "end"; along?: number; overhang?: number; near?: string; within?: number; side?: "front" | "back" };
   /**
    * Vias in the pads that tracks can't leave between their neighbours (a fine-pitch BGA's inner
    * balls), reached from the layers below. Balls of one net side by side share one via, joined on
@@ -105,7 +109,7 @@ export interface DesignBoard {
   /** Net of the ground pour (back layer on 2 layers, first inner layer on 4). Default "GND" when the design has that net; `null` for no pour. */
   pour?: string | null;
   /**
-   * Power planes on the inner layers of a 4-layer board, besides the ground pour (which takes In1.Cu):
+   * Power planes and pours, besides the ground pour (which takes In1.Cu on 4 layers, B.Cu on 2):
    * each a net on one layer, over the whole board or an area of it. Every SMD pin of a plane's net gets
    * a via into it (a BGA's supply balls one each, between the balls); what the plane doesn't reach is
    * routed. Several nets may share a layer, each in its area (a split plane: +3V3 over the board with a
@@ -113,6 +117,8 @@ export interface DesignBoard {
    * on one layer merge into one pour (overlapping rectangles make an L or a corridor), and a net listed
    * later is poured over one listed earlier. A plane takes its layer from the escapes of a fanned-out
    * BGA's inner balls: on 4 layers, a whole-layer plane on In2.Cu leaves them the bottom layer only.
+   * On an outer layer (either board) a plane is a pour over an area, for current: a phase node over
+   * its FETs' pads, a supply over its input capacitors. Its pads join it whole and get no via.
    */
   planes?: DesignPlane[];
   /**
@@ -126,11 +132,17 @@ export interface DesignBoard {
   trackWidths?: Array<{ nets: string[]; width: number }>;
   /**
    * The current each net carries, amperes, e.g. { "+24V": 4, "MOTOR_A": 2 }: its tracks are made as
-   * wide as IPC-2221 asks for that current on an outer layer of 1 oz copper with a 10 °C rise
+   * wide as IPC-2221 asks for that current on an outer layer ("copper.outer", default 1 oz) with a 10 °C rise
    * (currentTrackWidth), or as wide as "trackWidths" gives, whichever is wider. They neck down only
    * for the stretch out of a fine-pitch pad.
    */
   currents?: Record<string, number>;
+  /**
+   * Copper weight in oz per square foot (1 oz is 35 µm): "outer" for F.Cu and B.Cu (default 1),
+   * "inner" for a 4-layer board's In1.Cu and In2.Cu (default 0.5). Written into the board's stackup;
+   * currents take tracks as wide as IPC-2221 asks for on the outer weight (2 oz halves them).
+   */
+  copper?: { outer?: number; inner?: number };
   /**
    * Net classes, for nets that need other rules than the board's: finer tracks, clearance and vias
    * to reach a fine-pitch BGA's inner balls, or a differential pair's width and gap. Each becomes a
@@ -185,13 +197,24 @@ export interface DesignSilkscreen {
 /** A power plane (board.planes). */
 export interface DesignPlane {
   net: string;
-  /** An inner layer: "In1.Cu" or "In2.Cu" (In1.Cu holds the ground pour unless "pour" is null). */
+  /**
+   * A copper layer. An inner one ("In1.Cu" or "In2.Cu" on 4 layers; In1.Cu holds the ground pour
+   * unless "pour" is null) may be poured over the whole board. An outer one ("F.Cu", "B.Cu") needs an
+   * area: copper for current round a power stage (a phase node over its FETs' pads, a supply over its
+   * input capacitors), poured over the ground pour there.
+   */
   layer: string;
   /**
    * Where it is poured; default the whole board. A rectangle in mm from the board's top-left corner,
-   * or round a part: its courtyard's box grown by `margin` mm (default 1), wherever the part is placed.
+   * or round parts: the box of their courtyards (one part's reference, or several) grown by `margin`
+   * mm (default 1), wherever they are placed.
    */
-  area?: { x: number; y: number; width: number; height: number } | { around: string; margin?: number };
+  area?: { x: number; y: number; width: number; height: number } | { around: string | string[]; margin?: number };
+  /**
+   * How the net's pads join it: "solid" (whole pads, for current) or "thermal" (spokes, easier to
+   * solder by hand). Default solid on an outer layer, thermal on an inner one.
+   */
+  connect?: "solid" | "thermal";
 }
 
 /** Nets matched in length (board.lengthMatch), in mm. */
@@ -259,8 +282,17 @@ export interface DesignSpec {
 }
 
 export interface DesignSpecLibraries {
-  /** "Nickname:Name" → the symbol: a .kicad_sym file's text (a whole library that holds the symbol), or one `(symbol "Name" …)`. */
+  /**
+   * "Nickname:Name" → the symbol: a .kicad_sym file's text (a whole library that holds the symbol), one
+   * `(symbol "Name" …)`, or a .kicad_sch file whose own copy of the symbol is taken (its `lib_symbols`).
+   */
   symbols?: Record<string, string>;
+  /**
+   * "Nickname:Name" of a carried symbol → its pins' electrical types where the file has them wrong (a
+   * symbol drawn with every pin an input): pin number or name → input, output, bidirectional,
+   * tri_state, passive, free, unspecified, power_in, power_out, open_collector, open_emitter or no_connect.
+   */
+  pinTypes?: Record<string, Record<string, string>>;
   /** "Nickname:Name" → the footprint: a .kicad_mod file's text. */
   footprints?: Record<string, string>;
   /** Per nickname, where the files come from and under which licence: credited on the schematic and in the report. */
@@ -272,19 +304,67 @@ export const SPEC_LIBRARY_LIMITS = { file: 500_000, total: 3_000_000 };
 
 const LIB_ID = /^[\w.+-]+:[^\\/:]+$/;
 
-/** A symbol carried in a spec, in embeddable form; throws with what is wrong with the text. */
-export function specSymbol(text: string, libId: string): List {
+/**
+ * The symbols a schematic carries (its `lib_symbols`, each named "Library:Name" there), as a symbol
+ * library's text with their names alone: the form a library file has.
+ */
+export function schematicSymbolLibrary(text: string): string {
+  const doc = parse(text, { recover: true });
+  const sch = doc.children.find((c): c is List => isList(c) && headOf(c) === "kicad_sch");
+  const libSymbols = sch && findChild(sch, "lib_symbols");
+  const symbols = libSymbols ? findChildren(libSymbols, "symbol") : [];
+  return `(kicad_symbol_lib (version 20241209) (generator "crossprobe")\n${symbols
+    .map((s) => {
+      const own = parse(serialize(s)).children[0] as List;
+      const name = String(arg(own, 0) ?? "");
+      setArg(own, 0, str(name.includes(":") ? name.slice(name.indexOf(":") + 1) : name));
+      return serialize(own);
+    })
+    .join("\n")}\n)`;
+}
+
+/** A symbol carried in a spec, in embeddable form, with `pinTypes` applied; throws with what is wrong with the text. */
+export function specSymbol(text: string, libId: string, pinTypes?: Record<string, string>): List {
   const lib = libId.slice(0, libId.indexOf(":")), name = libId.slice(libId.indexOf(":") + 1);
   const t = text.trimStart();
-  if (/^EESchema-LIBRARY/.test(t)) throw new Error("this is a KiCad 5 library (.lib); a .kicad_sym file is needed (open it in KiCad 6 or later and save it, or find the newer file)");
-  if (!t.startsWith("(kicad_symbol_lib") && !t.startsWith("(symbol")) throw new Error("this is not a KiCad symbol: it should start with (kicad_symbol_lib or (symbol");
-  const library = t.startsWith("(symbol") ? `(kicad_symbol_lib\n${t}\n)` : t;
+  if (/^EESchema-LIBRARY/.test(t)) throw new Error("this is a KiCad 5 library (.lib); a .kicad_sym file is needed (open it in KiCad 6 or later and save it, or find the newer file, or a KiCad 6+ .kicad_sch that uses the part)");
+  if (!t.startsWith("(kicad_symbol_lib") && !t.startsWith("(symbol") && !t.startsWith("(kicad_sch")) throw new Error("this is not a KiCad symbol: it should start with (kicad_symbol_lib or (symbol, or be a .kicad_sch that uses the part");
+  const library = t.startsWith("(symbol") ? `(kicad_symbol_lib\n${t}\n)` : t.startsWith("(kicad_sch") ? schematicSymbolLibrary(t) : t;
+  let def: List;
   try {
-    return resolveLibrarySymbol(library, lib, name);
+    def = resolveLibrarySymbol(library, lib, name.includes(":") ? name.slice(name.indexOf(":") + 1) : name);
   } catch {
     const names = [...library.matchAll(/^\s*\(symbol\s+"([^"]+)"/gm)].map((m) => m[1]!).filter((n) => !/_\d+_\d+$/.test(n));
     throw new Error(`the text holds no symbol named "${name}"${names.length ? ` (it has: ${names.slice(0, 12).join(", ")})` : ""}. The part after the colon must be the symbol's name`);
   }
+  if (pinTypes && Object.keys(pinTypes).length) {
+    const unknown = new Set(Object.keys(pinTypes));
+    walk(def, (n) => {
+      if (headOf(n) !== "pin") return;
+      const number = String(arg(findChild(n, "number"), 0) ?? ""), pinName = String(arg(findChild(n, "name"), 0) ?? "");
+      const key = [number, ...(stackedPinNumbers(number) ?? []), pinName].find((k) => Object.hasOwn(pinTypes, k));
+      if (key === undefined) return;
+      unknown.delete(key);
+      if ((PIN_TYPES as string[]).includes(pinTypes[key]!)) setArg(n, 0, sym(pinTypes[key]!));
+    });
+    const bad = Object.entries(pinTypes).filter(([, v]) => !(PIN_TYPES as string[]).includes(v));
+    if (bad.length) throw new Error(`pin types ${bad.map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", ")} are not KiCad's (${PIN_TYPES.join(", ")})`);
+    if (unknown.size) throw new Error(`the symbol has no pin ${[...unknown].join(", ")} to give a type`);
+  }
+  return def;
+}
+
+/**
+ * A carried symbol whose pins all have one driving type (every pin an input, say): ERC then finds
+ * nothing driving the nets its outputs drive. The type and the pin count, or undefined.
+ */
+export function uniformPinType(def: List): { type: string; pins: number } | undefined {
+  const types: string[] = [];
+  walk(def, (n) => {
+    if (headOf(n) === "pin") types.push(String(arg(n, 0) ?? ""));
+  });
+  if (types.length < 6 || !types.every((t) => t === types[0])) return undefined;
+  return ["input", "output", "bidirectional", "power_in"].includes(types[0]!) ? { type: types[0]!, pins: types.length } : undefined;
 }
 
 /** What is wrong with a footprint carried in a spec, or undefined. */
@@ -313,7 +393,7 @@ export function withSpecLibraries(spec: DesignSpec, base: DesignLibraries): Desi
       if (typeof text !== "string") return base.symbol(id);
       if (!symbols.has(id)) {
         try {
-          symbols.set(id, specSymbol(text, id));
+          symbols.set(id, specSymbol(text, id, own.pinTypes?.[id]));
         } catch {
           symbols.set(id, undefined);
         }
@@ -352,7 +432,7 @@ function specLibraryProblems(spec: DesignSpec): string[] {
         total += text.length;
         if (kind === "symbols") {
           try {
-            specSymbol(text, id);
+            specSymbol(text, id, own.pinTypes?.[id]);
           } catch (e) {
             problems.push(`${at}: ${(e as Error).message}`);
           }
@@ -362,6 +442,14 @@ function specLibraryProblems(spec: DesignSpec): string[] {
         }
       }
     }
+  }
+  if (own.pinTypes !== undefined) {
+    if (!own.pinTypes || typeof own.pinTypes !== "object") problems.push(`"libraries.pinTypes" maps a carried symbol's "Nickname:Name" to its pins' types ({"5": "power_in"})`);
+    else
+      for (const [id, types] of Object.entries(own.pinTypes)) {
+        if (typeof own.symbols?.[id] !== "string") problems.push(`"libraries.pinTypes" names ${id}, which "libraries.symbols" does not carry: pin types are for carried symbols`);
+        else if (!types || typeof types !== "object" || Object.values(types).some((v) => typeof v !== "string")) problems.push(`"libraries.pinTypes[${JSON.stringify(id)}]" maps pin numbers or names to types ({"5": "power_in"})`);
+      }
   }
   if (total > SPEC_LIBRARY_LIMITS.total) problems.push(`"libraries" holds ${Math.round(total / 1000)} kB, more than the ${SPEC_LIBRARY_LIMITS.total / 1000} kB a spec may carry`);
   const used = new Set(spec.parts?.flatMap((p) => [p?.symbol, p?.footprint]) ?? []);
@@ -444,14 +532,39 @@ export function designPowerNets(spec: DesignSpec, libs: Pick<DesignLibraries, "s
 export const MAX_CURRENT = 50;
 
 /**
- * The width a track needs for a current, mm: IPC-2221's chart for an outer layer of 1 oz (35 µm)
- * copper and a 10 °C rise (I = 0.048 · ΔT^0.44 · A^0.725, A in square mils), rounded up to 0.05 mm.
- * 1 A takes 0.35 mm, 2 A 0.8 mm, 4 A 2.05 mm.
+ * The width a track needs for a current, mm: IPC-2221's chart for an outer layer of `oz` (default 1,
+ * 35 µm) copper and a 10 °C rise (I = 0.048 · ΔT^0.44 · A^0.725, A in square mils), rounded up to
+ * 0.05 mm. On 1 oz, 1 A takes 0.35 mm, 2 A 0.8 mm, 4 A 2.05 mm.
  */
-export function currentTrackWidth(amps: number): number {
+export function currentTrackWidth(amps: number, oz = 1): number {
   const area = (amps / (0.048 * Math.pow(10, 0.44))) ** (1 / 0.725);
-  const mm = (area / 1.378) * 0.0254;
+  const mm = (area / (1.378 * oz)) * 0.0254;
   return Math.max(1, Math.ceil(mm / 0.05 - 1e-9)) * 5 / 100;
+}
+
+/** The copper weights a spec may ask for, oz. */
+export const COPPER_WEIGHTS = { least: 0.5, most: 4 };
+/** One ounce of copper per square foot, mm thick. */
+export const OZ_MM = 0.035;
+
+/**
+ * The stackup a spec's copper weights ask for, or undefined when it gives none: 1.6 mm of FR4, the
+ * dielectrics of a common 4-layer build (7628 prepreg either side of the core) on 4 layers.
+ */
+export function specStackup(b: Pick<DesignBoard, "copper" | "layers">): StackupSpec | undefined {
+  if (!b.copper) return undefined;
+  const outer = (b.copper.outer ?? 1) * OZ_MM;
+  if ((b.layers ?? 2) === 2) return { copper: [outer, outer], dielectrics: [{ type: "core", thickness: Math.round((1.6 - 2 * outer) * 1e4) / 1e4, material: "FR4", epsilonR: 4.5 }] };
+  const inner = (b.copper.inner ?? 0.5) * OZ_MM;
+  const prepreg = 0.2104;
+  return {
+    copper: [outer, inner, inner, outer],
+    dielectrics: [
+      { type: "prepreg", thickness: prepreg, material: "7628", epsilonR: 4.4 },
+      { type: "core", thickness: Math.round((1.6 - 2 * outer - 2 * inner - 2 * prepreg) * 1e4) / 1e4, material: "FR4", epsilonR: 4.6 },
+      { type: "prepreg", thickness: prepreg, material: "7628", epsilonR: 4.4 },
+    ],
+  };
 }
 
 /**
@@ -460,12 +573,12 @@ export function currentTrackWidth(amps: number): number {
  * priority (KiCad ranks classes by their order); then "trackWidths" as given. A current that the
  * board's default width `least` already carries adds nothing (a class would only make it thinner).
  */
-export function specTrackWidths(b: Pick<DesignBoard, "trackWidths" | "currents">, least = 0): Array<{ nets: string[]; width: number }> {
+export function specTrackWidths(b: Pick<DesignBoard, "trackWidths" | "currents" | "copper">, least = 0): Array<{ nets: string[]; width: number }> {
   const given = b.trackWidths ?? [];
   const wild = (p: string) => new RegExp(`^${p.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".")}$`);
   const derived = Object.entries(b.currents ?? {})
     .filter(([, amps]) => typeof amps === "number" && amps > 0)
-    .map(([net, amps]) => ({ nets: [net], width: Math.max(currentTrackWidth(amps), ...given.filter((t) => t.nets.some((p) => wild(p).test(net) || wild(p).test(net.replace(/^\//, "")))).map((t) => t.width)) }))
+    .map(([net, amps]) => ({ nets: [net], width: Math.max(currentTrackWidth(amps, b.copper?.outer ?? 1), ...given.filter((t) => t.nets.some((p) => wild(p).test(net) || wild(p).test(net.replace(/^\//, "")))).map((t) => t.width)) }))
     .filter((t) => t.width > least + 1e-9);
   return [...derived, ...given];
 }
@@ -513,19 +626,23 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
     (b.planes ?? []).forEach((pl, i) => {
       const at = `"board.planes[${i}]"`;
       if (!pl || typeof pl.net !== "string" || !pl.net) return void problems.push(`${at} needs "net" and "layer"`);
-      if (!inner.length) return void problems.push(`${at}: planes go on the inner layers of a 4-layer board ("layers": 4)`);
-      if (!inner.includes(pl.layer)) return void problems.push(`${at}: "layer" is ${inner.join(" or ")}`);
+      const outer = ["F.Cu", "B.Cu"];
+      if (!inner.includes(pl.layer) && !outer.includes(pl.layer)) return void problems.push(`${at}: "layer" is ${[...outer, ...inner].join(", ")}${inner.length ? "" : ' (inner layers need "layers": 4)'}`);
+      if (pl.connect !== undefined && pl.connect !== "solid" && pl.connect !== "thermal") problems.push(`${at}: "connect" is "solid" or "thermal"`);
       const a = pl.area as Record<string, unknown> | undefined;
-      if (a === undefined) {
+      if (a === undefined && outer.includes(pl.layer)) problems.push(`${at}: a pour on ${pl.layer} needs an "area" (a rectangle, or "around" the parts it serves): over the whole board it would leave no room to route`);
+      else if (a === undefined) {
         const groundHere = pl.layer === "In1.Cu" && b.pour !== null;
         if (whole.has(pl.layer) || groundHere) problems.push(`${at}: ${pl.layer} already has ${whole.get(pl.layer) ?? "the ground pour"} over the whole board; give this plane an "area" (a split plane) or another layer`);
         whole.set(pl.layer, pl.net);
-      } else if (typeof a.around === "string") {
-        if (!spec.parts.some((p) => p.ref === a.around)) problems.push(`${at}: "area.around" names ${a.around}, which is not a part`);
+      } else if (typeof a.around === "string" || Array.isArray(a.around)) {
+        const refs = ([] as unknown[]).concat(a.around);
+        if (!refs.length || refs.some((r) => typeof r !== "string")) problems.push(`${at}: "area.around" is a part's reference, or a list of them`);
+        for (const r of refs) if (typeof r === "string" && !spec.parts.some((p) => p.ref === r)) problems.push(`${at}: "area.around" names ${r}, which is not a part`);
         if (a.margin !== undefined && !(typeof a.margin === "number" && a.margin >= 0 && a.margin <= 20)) problems.push(`${at}: "area.margin" is a distance in mm (0 to 20)`);
       } else if ([a.x, a.y, a.width, a.height].every((v) => typeof v === "number" && Number.isFinite(v)) && (a.width as number) > 0 && (a.height as number) > 0) {
         if ((a.x as number) < 0 || (a.y as number) < 0 || (a.x as number) + (a.width as number) > b.width || (a.y as number) + (a.height as number) > b.height) problems.push(`${at}: "area" reaches outside the board`);
-      } else problems.push(`${at}: "area" is x, y, width and height in mm, or { "around": a part's reference }`);
+      } else problems.push(`${at}: "area" is x, y, width and height in mm, or { "around": a part's reference, or a list of them }`);
     });
     if (b.silkscreen !== undefined && !Array.isArray(b.silkscreen)) problems.push(`"board.silkscreen" is a list of texts and logos`);
     else if ((b.silkscreen?.length ?? 0) > DESIGN_LIMITS.silkscreen) problems.push(`"board.silkscreen": at most ${DESIGN_LIMITS.silkscreen} items`);
@@ -554,6 +671,16 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
         for (const k of Object.keys(r)) if (!(keys as readonly string[]).includes(k)) problems.push(`"board.rules" has no "${k}" (it takes ${keys.join(", ")})`);
         for (const k of keys) if (r[k] !== undefined && (typeof r[k] !== "number" || !(r[k]! > 0) || r[k]! > 5)) problems.push(`"board.rules.${k}" is a size in mm, more than 0`);
         if (!((r.viaDrill ?? 0.3) < (r.viaDiameter ?? 0.6))) problems.push(`"board.rules": "viaDrill" must be smaller than "viaDiameter"`);
+      }
+    }
+    if (b.copper !== undefined) {
+      const c = b.copper as Record<string, unknown> | null;
+      const weight = (v: unknown) => typeof v === "number" && v >= COPPER_WEIGHTS.least && v <= COPPER_WEIGHTS.most;
+      if (!c || typeof c !== "object" || Array.isArray(c)) problems.push(`"board.copper" is {"outer": oz, "inner": oz}, e.g. {"outer": 2}`);
+      else {
+        for (const k of Object.keys(c)) if (k !== "outer" && k !== "inner") problems.push(`"board.copper.${k}": the weights are "outer" and "inner"`);
+        for (const k of ["outer", "inner"]) if (c[k] !== undefined && !weight(c[k])) problems.push(`"board.copper.${k}" is a copper weight in oz, ${COPPER_WEIGHTS.least} to ${COPPER_WEIGHTS.most}`);
+        if (c.inner !== undefined && (b.layers ?? 2) !== 4) problems.push(`"board.copper.inner": a 2-layer board has no inner layers`);
       }
     }
     if (b.currents !== undefined) {
@@ -680,6 +807,10 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
       }
       if (pl.overhang !== undefined && (typeof pl.overhang !== "number" || !(pl.overhang >= 0) || pl.overhang > 20)) problems.push(`${ref}: "place.overhang" is a distance in mm (0 to 20)`);
       if (pl.overhang !== undefined && pl.edge === undefined) problems.push(`${ref}: "place.overhang" goes with "place.edge" (which edge to hang over)`);
+      if (pl.within !== undefined) {
+        if (pl.near === undefined) problems.push(`${ref}: "place.within" goes with "place.near" (the most it may be from that part or pin)`);
+        else if (typeof pl.within !== "number" || !(pl.within > 0) || pl.within > 50) problems.push(`${ref}: "place.within" is a distance in mm (more than 0, up to 50)`);
+      }
       if (pl.near !== undefined && pl.x !== undefined) problems.push(`${ref}: "place.near" has no effect with a fixed x and y; give one or the other`);
     }
     if (part.viaInPad !== undefined && typeof part.viaInPad !== "boolean") problems.push(`${ref}: "viaInPad" is true or false`);

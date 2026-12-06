@@ -711,6 +711,8 @@ export interface NewZone {
   thermalWidth?: number;
   priority?: number;
   name?: string;
+  /** How pads of its net join it (KiCad's pad connection); default thermal reliefs. */
+  connect?: "thermal" | "solid" | "none" | "tht";
   /** A rule area instead of copper: what it keeps out (true = not allowed). `net` is then "". */
   keepout?: { tracks?: boolean; vias?: boolean; pads?: boolean; copperpour?: boolean; footprints?: boolean };
 }
@@ -813,7 +815,7 @@ export function addZone(root: List, z: NewZone): string {
   items.push(list("hatch", sym("edge"), 0.5));
   if (z.priority) items.push(list("priority", z.priority));
   items.push(
-    list("connect_pads", list("clearance", z.clearance ?? (z.keepout ? 0 : 0.5))),
+    list("connect_pads", ...(z.connect && z.connect !== "thermal" ? [sym(z.connect === "solid" ? "yes" : z.connect === "none" ? "no" : "thru_hole_only")] : []), list("clearance", z.clearance ?? (z.keepout ? 0 : 0.5))),
     list("min_thickness", z.minThickness ?? 0.25),
     list("filled_areas_thickness", sym("no")),
     ...(z.keepout
