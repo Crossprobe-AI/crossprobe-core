@@ -21,12 +21,13 @@
 import type { List } from "@crossprobe/kicad-sexpr";
 import { arg, findChild, findChildren, headOf, isList, list, parse } from "@crossprobe/kicad-sexpr";
 import type { BlockPart, BlockSpec } from "./design-block.js";
-import { libPins, type LibPinGeom } from "./design-block.js";
+import { libPins, padsOfPin, pinsFor, type LibPinGeom } from "./design-block.js";
 import { symbolUnits } from "./symbol-edit.js";
 import type { Point } from "./geometry.js";
 import type { Footprint, Zone } from "./board.js";
 import { chainOutlines } from "./outline-chain.js";
 import { resolveLibrarySymbol } from "./library.js";
+import { stackedPinNumbers } from "./connectivity.js";
 import { PAPER_SIZES } from "./page-settings.js";
 import { rectangleOutline, type RectCutout } from "./zone-fill.js";
 
@@ -382,11 +383,6 @@ function symbolResolver(libs: Pick<DesignLibraries, "symbol">) {
   };
 }
 
-function pinsFor(pins: LibPinGeom[], key: string): LibPinGeom[] {
-  const byNumber = pins.filter((p) => p.number === key);
-  return byNumber.length ? byNumber : pins.filter((p) => p.name === key);
-}
-
 /**
  * A part as the units it is drawn in. A single-unit symbol is one, with the spec's pins as given. A
  * multi-unit symbol is every unit, an unused one too (KiCad's ERC wants them all on the sheet), each
@@ -550,6 +546,7 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
     }
     const pins = libPins(def, "all");
     const used = new Set<string>();
+    const unknown: string[] = [];
     for (const [key, net] of Object.entries(part.pins)) {
       if (typeof net !== "string" || !net.trim()) {
         problems.push(`${ref} pin ${key} has no net name`);
@@ -557,7 +554,7 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
       }
       const found = pinsFor(pins, key);
       if (!found.length) {
-        problems.push(`${ref} (${part.symbol}) has no pin "${key}". Its pins: ${pins.map((p) => `${p.number} ${p.name}`).join(", ")}`);
+        unknown.push(key);
         uncounted.add(net);
         continue;
       }
@@ -567,6 +564,14 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
         (netPins.get(net) ?? netPins.set(net, []).get(net)!).push(`${ref}.${p.number}`);
       }
     }
+    // One problem for all of a part's unknown pins, with its pin list once.
+    if (unknown.length) {
+      const stacked = pins.some((p) => stackedPinNumbers(p.number));
+      problems.push(
+        `${ref} (${part.symbol}) has no pin${unknown.length > 1 ? "s" : ""} ${unknown.map((k) => JSON.stringify(k)).join(", ")}. Its pins: ${pins.map((p) => `${p.number} ${p.name}`).join(", ")}` +
+          (stacked ? ` (a pin numbered [2,13] is pads 2 and 13 on one drawn pin: name it by either number, or by its name)` : ""),
+      );
+    }
     // The footprint: it must exist and have a pad for every connected pin.
     const fp = typeof part.footprint === "string" && part.footprint ? libs.footprint(part.footprint) : undefined;
     if (!fp) {
@@ -574,10 +579,10 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
       continue;
     }
     const pads = new Set([...fp.matchAll(/\(pad\s+"?([^"\s)]*)"?/g)].map((m) => m[1]!));
-    const missing = [...used].filter((n) => !pads.has(n));
+    const missing = [...new Set([...used].flatMap(padsOfPin))].filter((n) => !pads.has(n)).sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
     if (missing.length) problems.push(`${ref}: footprint ${part.footprint} has no pad ${missing.join(", ")} (its pads: ${[...pads].filter(Boolean).join(", ")})`);
     // Pins the spec leaves out still need a pad: schematic and board would not match otherwise.
-    const padless = [...new Set(pins.map((p) => p.number))].filter((n) => !used.has(n) && !pads.has(n));
+    const padless = [...new Set(pins.map((p) => p.number))].filter((n) => !used.has(n)).flatMap(padsOfPin).filter((n) => !pads.has(n));
     if (padless.length && !missing.length) {
       const own = String(arg(findChildren(def, "property").find((p) => arg(p, 0) === "Footprint"), 1) ?? "");
       problems.push(
