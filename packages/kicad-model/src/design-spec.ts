@@ -244,7 +244,7 @@ export interface DesignNetClass {
   clearance?: number;
   viaDiameter?: number;
   viaDrill?: number;
-  /** A differential pair's track width and the gap between its two tracks (nets named …_P and …_N, or …+ and …-). */
+  /** A differential pair's track width and the gap between its two tracks (nets named …_P and …_N, or …+ and …-; USB's …DP and …DM route as a pair too, at least the clearance apart). */
   diffPairWidth?: number;
   diffPairGap?: number;
 }

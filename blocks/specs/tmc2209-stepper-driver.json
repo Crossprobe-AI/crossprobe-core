@@ -1,0 +1,632 @@
+{
+  "id": "tmc2209-stepper-driver",
+  "title": "Stepper motor driver (TMC2209, UART)",
+  "description": "TMC2209 two-phase stepper driver with the charge pump, 5VOUT and supply capacitors and the two sense resistors of the datasheet's standard application circuit, set up for StealthChop with the internal clock and controlled over its single-wire UART (address 0). 150 mΩ sense resistors give up to 1.35 A RMS per coil from a 4.75 to 29 V motor supply.",
+  "keywords": [
+    "TMC2209",
+    "TMC2209-LA",
+    "stepper driver",
+    "stepper motor",
+    "StealthChop",
+    "UART",
+    "STEP/DIR",
+    "3D printer",
+    "CNC",
+    "Analog Devices",
+    "Trinamic",
+    "QFN-28"
+  ],
+  "category": "Motor driver",
+  "status": "draft",
+  "license": "Apache-2.0",
+  "seo": {
+    "title": "TMC2209 stepper driver reference schematic for KiCad",
+    "description": "KiCad schematic for the TMC2209 stepper driver: sense resistors for 1.35 A RMS, charge pump, supply capacitors and single-wire UART. Free download."
+  },
+  "sources": [
+    {
+      "id": "ds",
+      "title": "TMC2209 Datasheet, Rev. 1.09 (2023-02-16)",
+      "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/TMC2209_datasheet_rev1.09.pdf",
+      "publisher": "Analog Devices (Trinamic)",
+      "note": "Values are quoted as facts, with page numbers; the circuit is drawn here, not copied."
+    }
+  ],
+  "power": {
+    "VS": "power:VS",
+    "+3V3": "power:+3V3",
+    "GND": "power:GND"
+  },
+  "parts": [
+    {
+      "ref": "U1",
+      "symbol": "Driver_Motor:TMC2209-LA",
+      "value": "TMC2209-LA",
+      "footprint": "Package_DFN_QFN:VQFN-28-1EP_5x5mm_P0.5mm_EP3.7x3.7mm_ThermalVias",
+      "at": [
+        127,
+        101.6
+      ],
+      "pins": {
+        "16": "STEP",
+        "19": "DIR",
+        "13": "GND",
+        "14": "PDN_UART",
+        "9": "GND",
+        "10": "GND",
+        "7": "GND",
+        "2": "ENN",
+        "20": "GND",
+        "11": "DIAG",
+        "12": "INDEX",
+        "8": "5VOUT",
+        "17": "5VOUT",
+        "4": "CPO",
+        "5": "CPI",
+        "24": "OA1",
+        "21": "OA2",
+        "26": "OB1",
+        "1": "OB2",
+        "23": "BRA",
+        "27": "BRB",
+        "15": "+3V3",
+        "22": "VS",
+        "28": "VS",
+        "6": "Net-(U1-VCP)",
+        "3": "GND",
+        "18": "GND",
+        "29": "GND"
+      },
+      "otherPins": "no_connect",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 9,
+        "where": "Signal Descriptions (pins 1-14); p. 10 (pins 15-28, exposed pad)"
+      },
+      "note": "CLK to GND: internal clock (p. 9). SPREAD to GND: StealthChop (p. 9). MS1 and MS2 to GND: UART address 0 (p. 14). STDBY to GND: always on (p. 10). VREF to 5VOUT: full current scale, the same as the internal reference (p. 54). Pin 25 is unused (p. 10); the exposed pad is GND."
+    },
+    {
+      "ref": "C1",
+      "symbol": "Device:C",
+      "value": "22nF 50V",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "at": [
+        177.8,
+        81.28
+      ],
+      "pins": {
+        "1": "CPO",
+        "2": "CPI"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 9,
+        "where": "Signal Descriptions, CPI: 22nF 50V to CPO"
+      }
+    },
+    {
+      "ref": "C2",
+      "symbol": "Device:C",
+      "value": "100nF 16V",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "at": [
+        132.08,
+        64.77
+      ],
+      "rotate": 180,
+      "pins": {
+        "1": "Net-(U1-VCP)",
+        "2": "VS"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 9,
+        "where": "Signal Descriptions, VCP: 100nF to VS"
+      }
+    },
+    {
+      "ref": "C3",
+      "symbol": "Device:C",
+      "value": "2.2uF",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "at": [
+        165.1,
+        81.28
+      ],
+      "pins": {
+        "1": "5VOUT",
+        "2": "GND"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 9,
+        "where": "Signal Descriptions, 5VOUT: 2.2uF to 4.7uF ceramic to GND"
+      },
+      "note": "Ceramic, 10 V or more so the capacitance holds at 5 V (the datasheet's figure shows 6.3 V)."
+    },
+    {
+      "ref": "C4",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "at": [
+        101.6,
+        45.72
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 11,
+        "where": "Figure 3.1, VCC_IO capacitor"
+      }
+    },
+    {
+      "ref": "C5",
+      "symbol": "Device:C",
+      "value": "100nF 50V",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "at": [
+        121.92,
+        45.72
+      ],
+      "pins": {
+        "1": "VS",
+        "2": "GND"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 11,
+        "where": "Figure 3.1, VS filter capacitors"
+      },
+      "note": "Rated for the motor supply with margin: 50 V for 24 V."
+    },
+    {
+      "ref": "C6",
+      "symbol": "Device:C",
+      "value": "100nF 50V",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "at": [
+        139.7,
+        45.72
+      ],
+      "pins": {
+        "1": "VS",
+        "2": "GND"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 11,
+        "where": "Figure 3.1, VS filter capacitors"
+      }
+    },
+    {
+      "ref": "C7",
+      "symbol": "Device:C_Polarized",
+      "value": "100uF 35V",
+      "footprint": "Capacitor_SMD:CP_Elec_8x10.5",
+      "at": [
+        157.48,
+        45.72
+      ],
+      "pins": {
+        "1": "VS",
+        "2": "GND"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 11,
+        "where": "Figure 3.1 and text: low-ESR, at least 100uF near the driver"
+      },
+      "note": "Low-ESR electrolytic; its voltage rating suits a 24 V supply."
+    },
+    {
+      "ref": "R1",
+      "symbol": "Device:R",
+      "value": "150m",
+      "footprint": "Resistor_SMD:R_1206_3216Metric",
+      "at": [
+        165.1,
+        124.46
+      ],
+      "pins": {
+        "1": "BRA",
+        "2": "GND"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 52,
+        "where": "Choice of RSENSE: 150 mΩ for 1.35 A RMS"
+      },
+      "note": "Low-inductance type, 0.5 W (p. 11, p. 52). Choose the value for the motor from the table on p. 52."
+    },
+    {
+      "ref": "R2",
+      "symbol": "Device:R",
+      "value": "150m",
+      "footprint": "Resistor_SMD:R_1206_3216Metric",
+      "at": [
+        177.8,
+        124.46
+      ],
+      "pins": {
+        "1": "BRB",
+        "2": "GND"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 52,
+        "where": "Choice of RSENSE: 150 mΩ for 1.35 A RMS"
+      }
+    },
+    {
+      "ref": "R3",
+      "symbol": "Device:R",
+      "value": "1k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "at": [
+        81.28,
+        134.62
+      ],
+      "rotate": 90,
+      "pins": {
+        "1": "UART_TX",
+        "2": "PDN_UART"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 20,
+        "where": "Figure 4.1: a resistor from TXD to the RXD and PDN_UART line; 1k as in Figure 4.2 (p. 21)"
+      },
+      "note": "Connect the microcontroller's TX to UART_TX and its RX straight to PDN_UART (p. 20, Figure 4.1)."
+    },
+    {
+      "ref": "R4",
+      "symbol": "Device:R",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "at": [
+        86.36,
+        104.14
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "ENN"
+      },
+      "basis": "convention",
+      "note": "Pull-up on ENN: the outputs stay off until the microcontroller pulls ENN low, so the motor does not get the full default current (IRUN = 31) at power-up before the firmware sets it (p. 52, Attention). ENN high disables the power stage (p. 9)."
+    },
+    {
+      "ref": "J1",
+      "symbol": "Connector_Generic:Conn_01x04",
+      "value": "Motor",
+      "footprint": "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical",
+      "at": [
+        182.88,
+        101.6
+      ],
+      "pins": {
+        "1": "OA1",
+        "2": "OA2",
+        "3": "OB1",
+        "4": "OB2"
+      },
+      "basis": "convention",
+      "note": "Coil A on pins 1-2, coil B on pins 3-4. Check the motor's wire colours: swapping the two wires of one coil reverses the direction."
+    }
+  ],
+  "join": [
+    [
+      "U1.6",
+      "C2.1"
+    ],
+    [
+      "U1.8",
+      "U1.17"
+    ],
+    [
+      "U1.9",
+      "U1.10",
+      "U1.7"
+    ]
+  ],
+  "notes": [
+    {
+      "at": [
+        63.5,
+        15.24
+      ],
+      "text": "Stepper motor driver (TMC2209, UART)",
+      "heading": true
+    },
+    {
+      "at": [
+        63.5,
+        19.05
+      ],
+      "text": "Standard application circuit (datasheet p. 11), StealthChop, internal clock, UART address 0 (p. 14)"
+    },
+    {
+      "at": [
+        63.5,
+        22.86
+      ],
+      "text": "Sense resistors 150 mOhm: 1.35 A RMS per coil (p. 52). VS 4.75 to 29 V; logic 3.3 V on VCC_IO."
+    },
+    {
+      "at": [
+        63.5,
+        26.67
+      ],
+      "text": "MCU TX to UART_TX, MCU RX to PDN_UART (single wire, p. 20). ENN low enables the outputs (p. 9); R4 keeps them off until then."
+    }
+  ],
+  "checklist": [
+    {
+      "severity": "required",
+      "text": "Choose the sense resistors for the motor: 150 mOhm gives 1.35 A RMS at full scale, 100 mOhm 1.92 A, 220 mOhm 0.96 A (table on p. 52; IRMS = 325 mV / (RSENSE + 20 mOhm) / sqrt(2)). Use low-inductance resistors; 0.5 W is enough up to 1.2 A RMS. Until the firmware lowers IRUN over UART, the full current flows at power-up when ENN is enabled.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 52,
+        "where": "Choice of RSENSE; Attention box; p. 53 current formula"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Keep at least 100 uF of low-ESR capacitance on VS near the driver, plus the 100 nF ceramics, and keep VS slopes below 1 V/us. A motor turned by hand or braked fast feeds energy back into VS: provide overvoltage protection (a TVS or a larger capacitor) if the supply cannot absorb it.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 11,
+        "where": "Standard application circuit text and Attention box"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "VS is 4.75 to 29 V. Rate the VS capacitors for the supply with margin (50 V ceramics and a 35 V electrolytic for 24 V).",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 1,
+        "where": "Features: 4.75 to 29 V supply (the ratings are a convention)"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "ENN high switches the power stage off (outputs floating); low enables it. The datasheet lists no internal pull resistor for it (it does for DIR, SPREAD, MS1, MS2 and STDBY); R4 pulls it up, so the motor stays off until the microcontroller drives ENN low. A high on ENN also resets a driver error shown on DIAG.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 9,
+        "where": "Signal Descriptions, ENN and DIAG"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "In UART mode, set GCONF.pdn_disable = 1 before using PDN_UART for communication; otherwise the pin also works as the standstill power-down input.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 14,
+        "where": "PDN_UART configuration"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "The configuration pins are tied for UART: MS1 and MS2 to GND give address 0 (up to four drivers share one wire with addresses 0 to 3 by tying MS1/MS2 to VCC_IO), and SPREAD to GND selects StealthChop. Without UART the same pins select 8, 16, 32 or 64 microsteps.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 14,
+        "where": "Configuration pins table"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "VREF is tied to 5VOUT, which scales the current the same as the internal reference (2.5 V or more is 100%). For a board shared by different motors, a divider from 5VOUT to VREF scales the current down instead (0 to 2.5 V is 0 to 100%).",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 54,
+        "where": "Analog Current Scaling VREF"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "DIAG goes high on a stall (StallGuard) or a driver error; INDEX gives a configurable index pulse. Both are outputs and can be left unconnected.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 9,
+        "where": "Signal Descriptions, DIAG and INDEX"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "Pin 25 is unused and may be tied to GND for routing; STDBY is tied to GND (it has a 100 kOhm pull-down and may be left open) and pulled high puts the driver in a low-power standby.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 10,
+        "where": "Signal Descriptions, pin 25 and STDBY"
+      }
+    }
+  ],
+  "ercExpected": [
+    {
+      "type": "isolated_pin_label",
+      "why": "STEP, DIR, DIAG, INDEX and UART_TX each carry a label on one pin: the microcontroller on the board the block goes into connects them."
+    },
+    {
+      "type": "pin_not_driven",
+      "why": "STEP and DIR are inputs the microcontroller drives; in the block alone nothing does."
+    }
+  ],
+  "layout": {
+    "routed": false,
+    "fabReferences": true,
+    "parts": {
+      "U1": {
+        "at": [
+          20,
+          20
+        ]
+      },
+      "C1": {
+        "at": [
+          15.4,
+          20.25
+        ],
+        "rotate": 90
+      },
+      "C2": {
+        "at": [
+          15.4,
+          23.6
+        ]
+      },
+      "C3": {
+        "at": [
+          18.5,
+          25.2
+        ],
+        "rotate": 90
+      },
+      "R3": {
+        "at": [
+          21.5,
+          25.2
+        ],
+        "rotate": 90
+      },
+      "C4": {
+        "at": [
+          24.6,
+          22.4
+        ],
+        "rotate": 90
+      },
+      "C5": {
+        "at": [
+          24.6,
+          16.2
+        ],
+        "rotate": 90
+      },
+      "C6": {
+        "at": [
+          15.4,
+          16.2
+        ],
+        "rotate": 90
+      },
+      "R1": {
+        "at": [
+          21.9,
+          13.8
+        ],
+        "rotate": 90
+      },
+      "R2": {
+        "at": [
+          18.1,
+          13.8
+        ],
+        "rotate": 90
+      },
+      "C7": {
+        "at": [
+          20,
+          5.5
+        ]
+      },
+      "R4": {
+        "at": [
+          12.9,
+          20.25
+        ],
+        "rotate": 90
+      },
+      "J1": {
+        "at": [
+          30.5,
+          16.25
+        ],
+        "rotate": 270
+      }
+    },
+    "tracks": [],
+    "vias": [],
+    "rules": [
+      {
+        "severity": "required",
+        "text": "Join the exposed die pad to a solid ground plane through thermal vias (the footprint has them) and keep the plane under and around the driver unbroken: the pad carries the driver's heat. Above 1.4 A RMS the board's thermal design becomes critical.",
+        "basis": "datasheet",
+        "source": {
+          "doc": "ds",
+          "page": 81,
+          "where": "21.1 Exposed Die Pad; p. 14, 3.5 High Motor Current"
+        }
+      },
+      {
+        "severity": "required",
+        "text": "R1 and R2 sit right at BRA and BRB. Give each its own via, or more, to the ground plane, with no other current in its ground connection, and do not let the two share a trace or via. Keep the two sense paths short, straight and the same length.",
+        "basis": "datasheet",
+        "source": {
+          "doc": "ds",
+          "page": 81,
+          "where": "21.2 Wiring GND, Attention; p. 52 Attention"
+        }
+      },
+      {
+        "severity": "required",
+        "text": "C3 (5VOUT) goes as close to pin 8 as it can, with its ground straight to the die pad or the nearest GND pin, not shared with other loads.",
+        "basis": "datasheet",
+        "source": {
+          "doc": "ds",
+          "page": 81,
+          "where": "21.3 Supply Filtering"
+        }
+      },
+      {
+        "severity": "required",
+        "text": "Decouple VS (pins 22 and 28) close to the device: C5 and C6 at the two VS pins and the electrolytic C7 nearby, with short, wide connections.",
+        "basis": "datasheet",
+        "source": {
+          "doc": "ds",
+          "page": 81,
+          "where": "21.3 Supply Filtering"
+        }
+      },
+      {
+        "severity": "recommended",
+        "text": "The motor outputs switch fast (high dV/dt): route OA1, OA2, OB1 and OB2 wide and short to J1, away from high-impedance signals such as VREF, and do not run them alongside other traces for long.",
+        "basis": "datasheet",
+        "source": {
+          "doc": "ds",
+          "page": 81,
+          "where": "21.3 Supply Filtering, last paragraph"
+        }
+      },
+      {
+        "severity": "info",
+        "text": "Placement only (nothing routed): the 0.5 mm pitch fan-out depends on your board's rules. The block takes the board outline and ground plane of the project it goes into.",
+        "basis": "convention"
+      }
+    ]
+  }
+}

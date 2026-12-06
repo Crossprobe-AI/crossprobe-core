@@ -1,0 +1,5 @@
+{
+  "description": "TMC2209 two-phase stepper driver with the charge pump, 5VOUT and supply capacitors and the two sense resistors of the datasheet's standard application circuit, set up for StealthChop with the internal clock and controlled over its single-wire UART (address 0). 150 mΩ sense resistors give up to 1.35 A RMS per coil from a 4.75 to 29 V motor supply.",
+  "keywords": "TMC2209 TMC2209-LA stepper driver stepper motor StealthChop UART STEP/DIR 3D printer CNC Analog Devices Trinamic QFN-28",
+  "fields": {}
+}

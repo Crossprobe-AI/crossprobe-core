@@ -7,19 +7,47 @@ import type { Board, Footprint, Pad } from "./board.js";
 import { diffPairBase, netClassOf, type CopperItem, type DesignRules } from "./drc.js";
 import type { Point } from "./geometry.js";
 
+/**
+ * The base name if `a` and `b` are a USB data pair named …DP and …DM (USB_DP, USB1_DM, DP): routed as a
+ * pair, though KiCad's DRC does not take them as one (it knows only a final +/- or P/N).
+ */
+export function usbPairBase(a: string, b: string): string | undefined {
+  if (a.length !== b.length || a.length < 2) return undefined;
+  const base = a.slice(0, -2);
+  if (base.toUpperCase() !== b.slice(0, -2).toUpperCase()) return undefined;
+  const ends = [a.slice(-2).toUpperCase(), b.slice(-2).toUpperCase()].sort().join(",");
+  if (ends !== "DM,DP") return undefined;
+  const name = base.slice(base.lastIndexOf("/") + 1);
+  return name === "" || /[_\-.]$/.test(name) || /USB\d*$/i.test(name) ? base : undefined;
+}
+
+/** The base name if `a` and `b` are the two nets of a pair to route together: KiCad's pairs, and USB's …DP/…DM. */
+export function routedPairBase(a: string, b: string): string | undefined {
+  return diffPairBase(a, b) ?? usbPairBase(a, b);
+}
+
 /** The other net of a differential pair, if it exists on the board. */
 export function diffPartnerOnBoard(board: Board, net: string): string | undefined {
   if (!net) return undefined;
   const nets = new Set(board.footprints.flatMap((f) => f.pads.map((p) => p.net)));
-  for (const n of nets) if (n !== net && diffPairBase(net, n) !== undefined) return n;
+  for (const n of nets) if (n !== net && routedPairBase(net, n) !== undefined) return n;
   return undefined;
 }
 
-/** Track width and gap for a pair: the net class's diff-pair values, else its track width and clearance. */
-export function diffPairSizes(rules: DesignRules, net: string): { width: number; gap: number; viaGap: number; via: { size: number; drill: number } } {
+/**
+ * Track width and gap for a pair: the net class's diff-pair values, else its track width and clearance.
+ * With a `partner` KiCad does not take as the net's pair (USB_DP and USB_DM), its DRC still asks for the
+ * class's clearance between the two, so the gap is never less than that.
+ */
+export function diffPairSizes(rules: DesignRules, net: string, partner?: string): { width: number; gap: number; viaGap: number; via: { size: number; drill: number } } {
   const c = netClassOf(rules, net);
-  const gap = c.diffPairGap ?? c.clearance;
-  return { width: c.diffPairWidth ?? c.trackWidth, gap, viaGap: c.diffPairViaGap ?? gap, via: { size: c.viaDiameter, drill: c.viaDrill } };
+  let gap = c.diffPairGap ?? c.clearance;
+  let viaGap = c.diffPairViaGap ?? gap;
+  if (partner !== undefined && diffPairBase(net, partner) === undefined) {
+    gap = Math.max(gap, c.clearance);
+    viaGap = Math.max(viaGap, c.clearance);
+  }
+  return { width: c.diffPairWidth ?? c.trackWidth, gap, viaGap, via: { size: c.viaDiameter, drill: c.viaDrill } };
 }
 
 /** The partner net's pad nearest to `pad` (within `reach` mm), e.g. the other pin of a USB connector's D+/D-. */
@@ -220,10 +248,10 @@ export function pairCoupling(board: Board, rules: DesignRules): Array<{ nets: [s
   };
   const out: Array<{ nets: [string, string]; coupled: number }> = [];
   for (const [net, mine] of byNet) {
-    const partner = [...byNet.keys()].find((n) => n !== net && diffPairBase(net, n) !== undefined);
+    const partner = [...byNet.keys()].find((n) => n !== net && routedPairBase(net, n) !== undefined);
     if (!partner || partner < net) continue;
     const theirs = byNet.get(partner)!;
-    const sz = diffPairSizes(rules, net);
+    const sz = diffPairSizes(rules, net, partner);
     const pitch = sz.width + sz.gap;
     let total = 0, near = 0;
     for (const t of mine) {

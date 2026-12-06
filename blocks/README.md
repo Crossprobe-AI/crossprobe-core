@@ -87,6 +87,7 @@ then numbers them. Items that touch existing wires join their nets, so
 | `usb-c-power-input`: USB-C receptacle as a 5 V sink with USB 2.0 data | draft | USB Type-C Cable and Connector Specification, Release 2.0 |
 | `stm32h723-tfbga100-minimal`: STM32H723 (TFBGA-100, 0.8 mm) on one 3.3 V supply, LDO mode, no crystal: decoupling, VDDA filter, VCAP, NRST and BOOT0; every I/O ball labelled | draft | ST DS13313 Rev 5; AN5419 Rev 3 |
 | `epm570-bga256-minimal`: MAX II EPM570 CPLD (FineLine BGA-256, 1.0 mm) on one 3.3 V supply: decoupling, JTAG pull-up and pull-down; every I/O ball labelled | draft | Altera MAX II Device Handbook, Section I; AN 428 |
+| `tmc2209-stepper-driver`: TMC2209 two-phase stepper driver, UART-controlled, StealthChop: charge pump, 5VOUT and VS capacitors, 150 mΩ sense resistors (1.35 A RMS), 1k single-wire UART resistor, ENN pull-up, motor connector | draft | Analog Devices TMC2209 datasheet Rev. 1.09 |
 | `ecp5-85f-cabga381-minimal`: Lattice ECP5 LFE5U-85F (caBGA-381, 0.8 mm) on 1.1, 2.5 (filtered VCCAUX) and 3.3 V: per-ball decoupling, JTAG and configuration pulls, master SPI boot straps, nets for a configuration flash; every I/O ball labelled | draft | Lattice FPGA-TN-02038 v2.1; FPGA-DS-02012 v3.4; ECP5U-85 pinout |
 
 Blocks combine: take 3.3 V for the RP2040 or ESP32 block from the LDO block.
@@ -108,6 +109,7 @@ notes that come from KiCad's own footprint.
 | `stm32h723-tfbga100-minimal`, `epm570-bga256-minimal` | 4 layers (GND and +3V3 planes inside), the BGA fanned out when the block is built (`"fanout"`: dogbones to vias between the balls, every I/O ball escaped past the ball field), decoupling on the back, all routed |
 | `ecp5-85f-cabga381-minimal` | the same on 6 layers: GND plane, two escape layers, and a split power plane (+3V3 with a +1V1 island) |
 | `rp2040-minimal` | placement only: decoupling at the supply pins, crystal at XIN/XOUT, flash near the QSPI pins; nothing routed (0.4 mm pitch fan-out depends on your rules) |
+| `tmc2209-stepper-driver` | placement only: sense resistors at BRA and BRB, 5VOUT, charge-pump and VS capacitors at their pins, the bulk capacitor and motor connector beside it; nothing routed |
 
 `fabReferences` puts reference designators on the fab layer in dense placements.
 
