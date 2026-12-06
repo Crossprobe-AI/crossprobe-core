@@ -21,12 +21,13 @@
 import type { List } from "@crossprobe/kicad-sexpr";
 import { arg, findChild, findChildren, headOf, isList, list, parse } from "@crossprobe/kicad-sexpr";
 import type { BlockPart, BlockSpec } from "./design-block.js";
-import { libPins, type LibPinGeom } from "./design-block.js";
+import { libPins, padsOfPin, pinsFor, type LibPinGeom } from "./design-block.js";
 import { symbolUnits } from "./symbol-edit.js";
 import type { Point } from "./geometry.js";
 import type { Footprint, Zone } from "./board.js";
 import { chainOutlines } from "./outline-chain.js";
 import { resolveLibrarySymbol } from "./library.js";
+import { stackedPinNumbers } from "./connectivity.js";
 import { PAPER_SIZES } from "./page-settings.js";
 import { rectangleOutline, type RectCutout } from "./zone-fill.js";
 
@@ -114,8 +115,22 @@ export interface DesignBoard {
    * BGA's inner balls: on 4 layers, a whole-layer plane on In2.Cu leaves them the bottom layer only.
    */
   planes?: DesignPlane[];
+  /**
+   * The board's own rules, for every net no class says otherwise for (KiCad's Default net class):
+   * clearance, track width, via diameter and drill, mm, e.g. a board house's finer process for a
+   * 0.4 mm pitch part ({ "clearance": 0.1, "trackWidth": 0.15 }). The board's minimums come down to
+   * them. What it leaves out stays at KiCad's defaults (0.2 mm clearance and tracks, 0.6/0.3 mm vias).
+   */
+  rules?: DesignRulesSpec;
   /** Wider tracks for nets, e.g. [{ "nets": ["+5V", "+3V3"], "width": 0.5 }]. Net names may use * and ?. */
   trackWidths?: Array<{ nets: string[]; width: number }>;
+  /**
+   * The current each net carries, amperes, e.g. { "+24V": 4, "MOTOR_A": 2 }: its tracks are made as
+   * wide as IPC-2221 asks for that current on an outer layer of 1 oz copper with a 10 °C rise
+   * (currentTrackWidth), or as wide as "trackWidths" gives, whichever is wider. They neck down only
+   * for the stretch out of a fine-pitch pad.
+   */
+  currents?: Record<string, number>;
   /**
    * Net classes, for nets that need other rules than the board's: finer tracks, clearance and vias
    * to reach a fine-pitch BGA's inner balls, or a differential pair's width and gap. Each becomes a
@@ -189,6 +204,14 @@ export interface DesignLengthMatch {
 }
 
 /** A net class in a design spec (board.netClasses), in mm. */
+/** The board's default rules in a design spec (board.rules), mm. */
+export interface DesignRulesSpec {
+  clearance?: number;
+  trackWidth?: number;
+  viaDiameter?: number;
+  viaDrill?: number;
+}
+
 export interface DesignNetClass {
   /** Its name in KiCad (default "Class_1", "Class_2", … in order). */
   name?: string;
@@ -382,11 +405,6 @@ function symbolResolver(libs: Pick<DesignLibraries, "symbol">) {
   };
 }
 
-function pinsFor(pins: LibPinGeom[], key: string): LibPinGeom[] {
-  const byNumber = pins.filter((p) => p.number === key);
-  return byNumber.length ? byNumber : pins.filter((p) => p.name === key);
-}
-
 /**
  * A part as the units it is drawn in. A single-unit symbol is one, with the spec's pins as given. A
  * multi-unit symbol is every unit, an unused one too (KiCad's ERC wants them all on the sheet), each
@@ -420,6 +438,36 @@ export function designPowerNets(spec: DesignSpec, libs: Pick<DesignLibraries, "s
   for (const part of spec.parts) for (const net of Object.values(part.pins)) if (!(net in out) && resolve(`${POWER_LIB}:${net}`)) out[net] = `${POWER_LIB}:${net}`;
   for (const net of spec.powerFlags ?? []) if (!(net in out) && resolve(`${POWER_LIB}:${net}`)) out[net] = `${POWER_LIB}:${net}`;
   return out;
+}
+
+/** The most current a net may be given in "board.currents", amperes (beyond it a track is no way to carry it). */
+export const MAX_CURRENT = 50;
+
+/**
+ * The width a track needs for a current, mm: IPC-2221's chart for an outer layer of 1 oz (35 µm)
+ * copper and a 10 °C rise (I = 0.048 · ΔT^0.44 · A^0.725, A in square mils), rounded up to 0.05 mm.
+ * 1 A takes 0.35 mm, 2 A 0.8 mm, 4 A 2.05 mm.
+ */
+export function currentTrackWidth(amps: number): number {
+  const area = (amps / (0.048 * Math.pow(10, 0.44))) ** (1 / 0.725);
+  const mm = (area / 1.378) * 0.0254;
+  return Math.max(1, Math.ceil(mm / 0.05 - 1e-9)) * 5 / 100;
+}
+
+/**
+ * The spec's track widths with its currents in them: a width for each net with a current, as wide as
+ * the current asks or as the widest "trackWidths" entry naming the net, first, so that its class takes
+ * priority (KiCad ranks classes by their order); then "trackWidths" as given. A current that the
+ * board's default width `least` already carries adds nothing (a class would only make it thinner).
+ */
+export function specTrackWidths(b: Pick<DesignBoard, "trackWidths" | "currents">, least = 0): Array<{ nets: string[]; width: number }> {
+  const given = b.trackWidths ?? [];
+  const wild = (p: string) => new RegExp(`^${p.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".")}$`);
+  const derived = Object.entries(b.currents ?? {})
+    .filter(([, amps]) => typeof amps === "number" && amps > 0)
+    .map(([net, amps]) => ({ nets: [net], width: Math.max(currentTrackWidth(amps), ...given.filter((t) => t.nets.some((p) => wild(p).test(net) || wild(p).test(net.replace(/^\//, "")))).map((t) => t.width)) }))
+    .filter((t) => t.width > least + 1e-9);
+  return [...derived, ...given];
 }
 
 /**
@@ -498,6 +546,22 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
         if (t.side !== undefined && t.side !== "front" && t.side !== "back") problems.push(`${at}: "side" is front or back`);
       });
     for (const t of b.trackWidths ?? []) if (!Array.isArray(t?.nets) || !(t.width > 0)) problems.push(`"board.trackWidths" entries need "nets" and a "width" in mm`);
+    if (b.rules !== undefined) {
+      const r = b.rules;
+      if (!r || typeof r !== "object" || Array.isArray(r)) problems.push(`"board.rules" is an object of clearance, trackWidth, viaDiameter and viaDrill, in mm`);
+      else {
+        const keys = ["clearance", "trackWidth", "viaDiameter", "viaDrill"] as const;
+        for (const k of Object.keys(r)) if (!(keys as readonly string[]).includes(k)) problems.push(`"board.rules" has no "${k}" (it takes ${keys.join(", ")})`);
+        for (const k of keys) if (r[k] !== undefined && (typeof r[k] !== "number" || !(r[k]! > 0) || r[k]! > 5)) problems.push(`"board.rules.${k}" is a size in mm, more than 0`);
+        if (!((r.viaDrill ?? 0.3) < (r.viaDiameter ?? 0.6))) problems.push(`"board.rules": "viaDrill" must be smaller than "viaDiameter"`);
+      }
+    }
+    if (b.currents !== undefined) {
+      if (!b.currents || typeof b.currents !== "object" || Array.isArray(b.currents)) problems.push(`"board.currents" maps net names to amperes, e.g. {"+24V": 4}`);
+      else
+        for (const [net, amps] of Object.entries(b.currents))
+          if (typeof amps !== "number" || !(amps > 0) || amps > MAX_CURRENT) problems.push(`"board.currents": ${JSON.stringify(net)} needs a current in amperes, more than 0 and at most ${MAX_CURRENT}`);
+    }
     const fields = ["trackWidth", "clearance", "viaDiameter", "viaDrill", "diffPairWidth", "diffPairGap"] as const;
     (b.netClasses ?? []).forEach((c, i) => {
       const at = `"board.netClasses[${i}]"`;
@@ -550,6 +614,7 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
     }
     const pins = libPins(def, "all");
     const used = new Set<string>();
+    const unknown: string[] = [];
     for (const [key, net] of Object.entries(part.pins)) {
       if (typeof net !== "string" || !net.trim()) {
         problems.push(`${ref} pin ${key} has no net name`);
@@ -557,7 +622,7 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
       }
       const found = pinsFor(pins, key);
       if (!found.length) {
-        problems.push(`${ref} (${part.symbol}) has no pin "${key}". Its pins: ${pins.map((p) => `${p.number} ${p.name}`).join(", ")}`);
+        unknown.push(key);
         uncounted.add(net);
         continue;
       }
@@ -567,6 +632,14 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
         (netPins.get(net) ?? netPins.set(net, []).get(net)!).push(`${ref}.${p.number}`);
       }
     }
+    // One problem for all of a part's unknown pins, with its pin list once.
+    if (unknown.length) {
+      const stacked = pins.some((p) => stackedPinNumbers(p.number));
+      problems.push(
+        `${ref} (${part.symbol}) has no pin${unknown.length > 1 ? "s" : ""} ${unknown.map((k) => JSON.stringify(k)).join(", ")}. Its pins: ${pins.map((p) => `${p.number} ${p.name}`).join(", ")}` +
+          (stacked ? ` (a pin numbered [2,13] is pads 2 and 13 on one drawn pin: name it by either number, or by its name)` : ""),
+      );
+    }
     // The footprint: it must exist and have a pad for every connected pin.
     const fp = typeof part.footprint === "string" && part.footprint ? libs.footprint(part.footprint) : undefined;
     if (!fp) {
@@ -574,10 +647,10 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
       continue;
     }
     const pads = new Set([...fp.matchAll(/\(pad\s+"?([^"\s)]*)"?/g)].map((m) => m[1]!));
-    const missing = [...used].filter((n) => !pads.has(n));
+    const missing = [...new Set([...used].flatMap(padsOfPin))].filter((n) => !pads.has(n)).sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
     if (missing.length) problems.push(`${ref}: footprint ${part.footprint} has no pad ${missing.join(", ")} (its pads: ${[...pads].filter(Boolean).join(", ")})`);
     // Pins the spec leaves out still need a pad: schematic and board would not match otherwise.
-    const padless = [...new Set(pins.map((p) => p.number))].filter((n) => !used.has(n) && !pads.has(n));
+    const padless = [...new Set(pins.map((p) => p.number))].filter((n) => !used.has(n)).flatMap(padsOfPin).filter((n) => !pads.has(n));
     if (padless.length && !missing.length) {
       const own = String(arg(findChildren(def, "property").find((p) => arg(p, 0) === "Footprint"), 1) ?? "");
       problems.push(

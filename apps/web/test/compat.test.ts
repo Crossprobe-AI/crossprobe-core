@@ -49,6 +49,8 @@ describe("compatibility", () => {
     expect(checkCompatibility(strong)[0]!.title).toContain("680");
     const high = project({ nets: [net("+3V3", [node("U1", "1", "VDD", "power_in"), node("U2", "1", "VDD", "power_in")]), net("+5V", [node("R1", "2", "~", "passive")]), bus([node("R1", "1", "~", "passive")])] });
     expect(checkCompatibility(high)[0]!.title).toContain("above the supply of U1, U2");
+    // An unused SCL with a no-connect flag sits alone on its net: no bus, nothing to pull up.
+    expect(checkCompatibility(project({ nets: [...rails, net("unconnected-(U2-SCL-Pad17)", [node("U2", "17", "SCL", "bidirectional")])] }))).toEqual([]);
   });
 });
 

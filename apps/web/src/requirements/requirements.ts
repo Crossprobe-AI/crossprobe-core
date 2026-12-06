@@ -152,6 +152,15 @@ const fmt = (v: number) => String(Math.round(v * 100) / 100);
 const findNet = (p: ProjectView, name: string) =>
   p.nets.find((n) => n.name === name) ?? p.nets.find((n) => n.aliases.includes(name) || n.name.replace(/^\//, "") === name.replace(/^\//, ""));
 
+/** How long a narrow stretch out of a pad may be and still be a neck, mm (min_track_width). */
+const NECK_LENGTH = 1.5;
+
+/** The board's top-left corner, which positions in messages are measured from. */
+function boardOrigin(board: NonNullable<ProjectView["board"]>): { x: number; y: number } {
+  const pts = board.outline.flatMap((o) => o.points);
+  return pts.length ? { x: Math.min(...pts.map((q) => q.x)), y: Math.min(...pts.map((q) => q.y)) } : { x: 0, y: 0 };
+}
+
 export function checkRequirement(p: ProjectView, r: Requirement): RequirementResult {
   const out = (status: RequirementStatus, detail: string, extra: Pick<RequirementResult, "references" | "nets"> = {}): RequirementResult => ({ id: r.id, title: r.title, status, detail, ...extra });
   switch (r.kind) {
@@ -230,8 +239,32 @@ export function checkRequirement(p: ProjectView, r: Requirement): RequirementRes
       if (!n) return out("fail", `No net named ${r.net}.`, { nets: [r.net] });
       const tracks = p.board.tracks.filter((t) => t.net === n.name);
       if (!tracks.length) return out("unknown", `${n.name} has no tracks (it may be a zone or unrouted).`, { nets: [n.name] });
-      const min = Math.min(...tracks.map((t) => t.width));
-      return min + 1e-6 >= r.minWidthMm ? out("pass", `Thinnest track on ${n.name} is ${fmt(min)} mm (needs ${fmt(r.minWidthMm)}).`, { nets: [n.name] }) : out("fail", `Thinnest track on ${n.name} is ${fmt(min)} mm, under ${fmt(r.minWidthMm)}.`, { nets: [n.name] });
+      // A neck: a short stretch out of one of the net's pads, too tight there for the full width, that
+      // meets a track at the full width (as KiCad's router leaves a fine-pitch pin). Not the net's width.
+      const pads = p.board.footprints.flatMap((f) => f.pads.filter((q) => q.net === n.name).map((q) => ({ at: q.at, r: Math.max(q.size.x, q.size.y) / 2, name: `${f.reference}:${q.number}` })));
+      const near = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y) < 1e-3;
+      const wide = tracks.filter((t) => t.width + 1e-6 >= r.minWidthMm);
+      const neckAt = (t: (typeof tracks)[number]) => {
+        if (Math.hypot(t.end.x - t.start.x, t.end.y - t.start.y) > NECK_LENGTH) return undefined;
+        for (const [a, b] of [[t.start, t.end], [t.end, t.start]] as const) {
+          const pad = pads.find((q) => Math.hypot(q.at.x - a.x, q.at.y - a.y) <= q.r + 1e-3);
+          if (pad && wide.some((w) => w.layer === t.layer && (near(w.start, b) || near(w.end, b)))) return pad.name;
+        }
+        return undefined;
+      };
+      const thin = tracks.filter((t) => t.width + 1e-6 < r.minWidthMm);
+      const necks = thin.map((t) => ({ t, pad: neckAt(t) })).filter((x) => x.pad);
+      const rest = thin.filter((t) => !necks.some((x) => x.t === t));
+      const neckNote = necks.length ? ` Narrower only where it leaves ${[...new Set(necks.map((x) => x.pad))].slice(0, 6).join(", ")} (${fmt(Math.min(...necks.map((x) => x.t.width)))} mm, a neck out of a fine-pitch pad, up to ${fmt(NECK_LENGTH)} mm long), which does not count.` : "";
+      if (!rest.length) {
+        const min = Math.min(...(wide.length ? wide : tracks).map((t) => t.width));
+        return out("pass", `Thinnest track on ${n.name} is ${fmt(min)} mm (needs ${fmt(r.minWidthMm)}).${neckNote}`, { nets: [n.name] });
+      }
+      const min = Math.min(...rest.map((t) => t.width));
+      const worst = rest.find((t) => t.width === min)!;
+      const c = boardOrigin(p.board);
+      const where = `(${fmt(worst.start.x - c.x)}, ${fmt(worst.start.y - c.y)}) to (${fmt(worst.end.x - c.x)}, ${fmt(worst.end.y - c.y)}) on ${worst.layer}`;
+      return out("fail", `Thinnest track on ${n.name} is ${fmt(min)} mm, under ${fmt(r.minWidthMm)}, from ${where}${rest.length > 1 ? ` (${rest.length} segments under it)` : ""}.${neckNote}`, { nets: [n.name] });
     }
   }
 }

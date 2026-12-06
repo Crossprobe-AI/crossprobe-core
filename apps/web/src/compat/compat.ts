@@ -194,7 +194,8 @@ function i2cPullups(p: ProjectView, rails: Map<string, number>): CompatFinding[]
   };
   for (const n of p.nets) {
     const line = isI2c(n);
-    if (!line) continue;
+    // A pin on its own (a no-connect flag on an unused SCL) is no bus: there is nothing to pull up.
+    if (!line || n.nodes.length < 2) continue;
     const parts = new Set(n.nodes.map((x) => x.reference));
     // Pull-ups: two-pin passive resistors from this net to a net with a named voltage.
     const pulls: Array<{ ref: string; ohms: number; rail: number; railNet: string }> = [];

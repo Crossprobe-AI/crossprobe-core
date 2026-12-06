@@ -13,7 +13,7 @@
  * and each claim in the spec can be traced back to a document.
  */
 import { appendChild, arg, findChild, findChildren, format, headOf, insertAt, isList, list, parse, removeChild, serialize, setArg, str, sym, type List } from "@crossprobe/kicad-sexpr";
-import { buildNetlist } from "./connectivity.js";
+import { buildNetlist, stackedPinNumbers } from "./connectivity.js";
 import { pointKey, transformLibPoint, type Point } from "./geometry.js";
 import { strokeAdvance } from "./stroke-font.js";
 import { librarySymbolResolver } from "./library.js";
@@ -216,6 +216,20 @@ export function libPins(def: List, unit: number | "all" = 1): LibPinGeom[] {
   }
   return out;
 }
+
+/**
+ * The symbol's pins a spec's pin key names: by number, then by one of the pads of a stacked pin
+ * ("13" is the pin numbered "[2,13]", as KiCad writes several pads on one drawn pin), then by name.
+ */
+export function pinsFor(pins: LibPinGeom[], key: string): LibPinGeom[] {
+  const byNumber = pins.filter((p) => p.number === key);
+  if (byNumber.length) return byNumber;
+  const stacked = pins.filter((p) => stackedPinNumbers(p.number)?.includes(key));
+  return stacked.length ? stacked : pins.filter((p) => p.name === key);
+}
+
+/** The pads a pin number stands for: its own, or each of a stacked pin's ("[2,13]" is pads 2 and 13). */
+export const padsOfPin = (number: string): string[] => stackedPinNumbers(number) ?? [number];
 
 const orient = (rotation: number) => ({ rotation, mirrorX: false, mirrorY: false });
 const ZERO: Point = { x: 0, y: 0 };
@@ -506,8 +520,7 @@ export function generateBlockSchematic(spec: BlockSpec, symbols: SymbolLibraryTe
     const nets = new Map<string, string>(); // tip position → net, so stacked pins (several GND) connect once
     const wanted: Array<{ pin: LibPinGeom; net: string }> = [];
     for (const [key, net] of Object.entries(part.pins)) {
-      const matches = pins.filter((p) => p.number === key);
-      const found = matches.length ? matches : pins.filter((p) => p.name === key);
+      const found = pinsFor(pins, key);
       if (!found.length) throw new Error(`${part.ref} (${part.symbol}) has no pin "${key}"`);
       for (const pin of found) wanted.push({ pin, net });
     }
@@ -650,17 +663,16 @@ export function verifyBlock(spec: BlockSpec, schematicText: string, symbols: Sym
     const pins = libPins(resolve(part.symbol), part.unit ?? 1);
     const used = new Set<string>();
     for (const [key, net] of Object.entries(part.pins)) {
-      const matches = pins.filter((p) => p.number === key);
-      for (const pin of matches.length ? matches : pins.filter((p) => p.name === key)) {
+      for (const pin of pinsFor(pins, key)) {
         used.add(pin.number);
-        (expected.get(net) ?? expected.set(net, new Set()).get(net)!).add(`${part.ref}.${pin.number}`);
+        for (const pad of padsOfPin(pin.number)) (expected.get(net) ?? expected.set(net, new Set()).get(net)!).add(`${part.ref}.${pad}`);
       }
     }
     if (part.otherPins === "label") {
-      for (const pin of pins) if (!used.has(pin.number)) (expected.get(pin.name) ?? expected.set(pin.name, new Set()).get(pin.name)!).add(`${part.ref}.${pin.number}`);
+      for (const pin of pins) if (!used.has(pin.number)) for (const pad of padsOfPin(pin.number)) (expected.get(pin.name) ?? expected.set(pin.name, new Set()).get(pin.name)!).add(`${part.ref}.${pad}`);
     }
     if (part.otherPins === "no_connect") {
-      for (const pin of pins) if (!used.has(pin.number)) noConnect.add(`${part.ref}.${pin.number}`);
+      for (const pin of pins) if (!used.has(pin.number)) noConnect.add(padsOfPin(pin.number).map((pad) => `${part.ref}.${pad}`).sort().join(" "));
     }
   }
 
@@ -683,7 +695,8 @@ export function verifyBlock(spec: BlockSpec, schematicText: string, symbols: Sym
     }
   }
   for (const [net, got] of actual) {
-    if (net.startsWith("unconnected-") && got.size === 1 && noConnect.has([...got][0]!)) continue;
+    // A no-connect pin sits alone on its net, with every pad of a stacked pin.
+    if (net.startsWith("unconnected-") && noConnect.has([...got].sort().join(" "))) continue;
     if (!expected.has(net)) problems.push({ kind: "net-mismatch", message: `Unexpected net ${net} with ${[...got].join(", ")}` });
   }
   return problems;
@@ -740,8 +753,7 @@ export function blockManifest(spec: BlockSpec, symbols?: SymbolLibraryText, pcb?
   for (const part of spec.parts) {
     const geom = resolve ? libPins(resolve(part.symbol), part.unit ?? 1) : [];
     for (const [key, net] of Object.entries(part.pins)) {
-      const byNumber = geom.filter((p) => p.number === key);
-      const found = byNumber.length ? byNumber : geom.filter((p) => p.name === key);
+      const found = pinsFor(geom, key);
       if (!found.length) pins.push({ ref: part.ref, number: key, name: "", net });
       for (const p of found) pins.push({ ref: part.ref, number: p.number, name: p.name, net });
     }
