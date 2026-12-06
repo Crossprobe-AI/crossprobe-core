@@ -716,6 +716,11 @@ export interface SheetLayout {
   paper: string;
   /** Where a line of text below everything goes (mm): the left margin, under the last row, still on the paper. */
   below: [number, number];
+  /**
+   * Pins whose net label or power symbol has no room, by reference: they face into a gap inside
+   * their symbol (one drawn as several boxes side by side), and the label runs into what lies across.
+   */
+  crowded: Array<{ ref: string; pins: string[] }>;
 }
 
 interface Cell {
@@ -726,6 +731,8 @@ interface Cell {
   r: number;
   t: number;
   b: number;
+  /** Labelled pins whose label runs into another pin of the same symbol (see SheetLayout.crowded). */
+  crowded: string[];
 }
 
 /** The room a symbol needs with its stubs, labels and power symbols, from its anchor. */
@@ -759,6 +766,7 @@ function cellOf(ref: string, group: string, value: string, pins: LibPinGeom[], n
     b = Math.max(b, f.y1);
   }
   let sideways = false;
+  const ends: Array<{ pin: LibPinGeom; x: number; y: number; out: { x: number; y: number }; reach?: number }> = [];
   for (const p of pins) {
     // Sheet coordinates: Y down.
     const x = p.tip.x, y = -p.tip.y;
@@ -767,21 +775,39 @@ function cellOf(ref: string, group: string, value: string, pins: LibPinGeom[], n
     t = Math.max(t, -y);
     b = Math.max(b, y);
     const net = nets[p.number] ?? nets[p.name];
-    if (net === undefined) continue;
-    const reach = STUB + (power[net] ? 6.35 : net.length * CHAR + 1.27);
     const rad = (p.angle * Math.PI) / 180;
     const out = { x: -Math.round(Math.cos(rad)), y: Math.round(Math.sin(rad)) }; // away from the body, on the sheet
+    if (net === undefined) {
+      ends.push({ pin: p, x, y, out });
+      continue;
+    }
+    const reach = STUB + (power[net] ? 6.35 : net.length * CHAR + 1.27);
+    ends.push({ pin: p, x, y, out, reach });
     if (out.x < 0) l = Math.max(l, -x + reach);
     if (out.x > 0) r = Math.max(r, x + reach);
     if (out.y < 0) t = Math.max(t, -y + reach);
     if (out.y > 0) b = Math.max(b, y + reach);
     if (out.x) sideways = true;
   }
+  // A label runs into another pin of the symbol in front of it (across a gap inside the symbol), or
+  // meets that pin's own label coming the other way.
+  const crowded = new Set<string>();
+  for (const e of ends) {
+    if (e.reach === undefined) continue;
+    for (const o of ends) {
+      if (o === e) continue;
+      const ahead = (o.x - e.x) * e.out.x + (o.y - e.y) * e.out.y;
+      const aside = Math.abs((o.x - e.x) * e.out.y - (o.y - e.y) * e.out.x);
+      if (ahead <= 0 || aside >= 1.27) continue;
+      const facing = o.out.x === -e.out.x && o.out.y === -e.out.y && o.reach !== undefined;
+      if (ahead < e.reach + (facing ? o.reach! : 0)) crowded.add(e.pin.number);
+    }
+  }
   // Reference and value: beside an upright two-pin part, above a part with pins to its sides.
   const text = Math.max(ref.length, value.length) * CHAR + 2.54;
   if (sideways) t += 5.08;
   else r = Math.max(r, 2.54 + text);
-  return { ref, group, l: snapUp(l), r: snapUp(r), t: snapUp(t), b: snapUp(b) };
+  return { ref, group, l: snapUp(l), r: snapUp(r), t: snapUp(t), b: snapUp(b), crowded: [...crowded] };
 }
 
 const MARGIN = 15.24;
@@ -842,6 +868,7 @@ export function layoutDesignSheet(spec: DesignSpec, libs: Pick<DesignLibraries, 
   const resolve = symbolResolver(libs);
   const power = designPowerNets(spec, libs);
   const cells: Cell[] = [];
+  const crowded: SheetLayout["crowded"] = [];
   const groups: string[] = [];
   const group = (g: string) => {
     if (!groups.includes(g)) groups.push(g);
@@ -851,7 +878,13 @@ export function layoutDesignSheet(spec: DesignSpec, libs: Pick<DesignLibraries, 
     const def = resolve(part.symbol);
     if (!def) throw new Error(`No symbol ${part.symbol}`);
     const fields = fieldBoxes(def, { Reference: part.ref, Value: part.value });
-    for (const u of partUnits(part, def)) cells.push(cellOf(u.key, group(part.group ?? ""), part.value, libPins(def, u.unit), u.pins, power, fields));
+    const pins: string[] = [];
+    for (const u of partUnits(part, def)) {
+      const cell = cellOf(u.key, group(part.group ?? ""), part.value, libPins(def, u.unit), u.pins, power, fields);
+      cells.push(cell);
+      pins.push(...cell.crowded);
+    }
+    if (pins.length) crowded.push({ ref: part.ref, pins });
   }
   const flag = resolve(`${POWER_LIB}:PWR_FLAG`);
   for (const f of designPowerFlags(spec)) {
@@ -867,7 +900,7 @@ export function layoutDesignSheet(spec: DesignSpec, libs: Pick<DesignLibraries, 
       const at: SheetLayout["at"] = {};
       for (const [ref, p] of Object.entries(packed.at)) at[ref] = shift(p);
       const below: [number, number] = [snapUp(MARGIN), Math.min(round(snapUp(MARGIN) + packed.height + 2 * GRID), h - MARGIN)];
-      return { at, notes: packed.notes.map((n) => ({ ...n, at: shift(n.at) })), paper, below };
+      return { at, notes: packed.notes.map((n) => ({ ...n, at: shift(n.at) })), paper, below, crowded };
     }
   }
   throw new Error("unreachable");
