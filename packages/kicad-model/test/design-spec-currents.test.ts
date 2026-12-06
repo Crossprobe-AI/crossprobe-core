@@ -23,7 +23,7 @@ describe("the board's own rules in a design spec", () => {
 
 describe("currents in a design spec", () => {
   it("are track widths by IPC-2221 (outer layer, 1 oz, 10 °C), rounded up to 0.05 mm", () => {
-    expect([0.5, 1, 2, 3, 4, 10].map(currentTrackWidth)).toEqual([0.15, 0.35, 0.8, 1.4, 2.05, 7.2]);
+    expect([0.5, 1, 2, 3, 4, 10].map((a) => currentTrackWidth(a))).toEqual([0.15, 0.35, 0.8, 1.4, 2.05, 7.2]);
   });
 
   it("come first, as wide as the widest width given for the net", () => {

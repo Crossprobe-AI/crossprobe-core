@@ -25,6 +25,7 @@ import { libPins, padsOfPin, pinsFor, type LibPinGeom } from "./design-block.js"
 import { PIN_TYPES, symbolUnits } from "./symbol-edit.js";
 import type { Point } from "./geometry.js";
 import type { Footprint, Zone } from "./board.js";
+import type { StackupSpec } from "./board-edit.js";
 import { chainOutlines } from "./outline-chain.js";
 import { resolveLibrarySymbol } from "./library.js";
 import { stackedPinNumbers } from "./connectivity.js";
@@ -108,7 +109,7 @@ export interface DesignBoard {
   /** Net of the ground pour (back layer on 2 layers, first inner layer on 4). Default "GND" when the design has that net; `null` for no pour. */
   pour?: string | null;
   /**
-   * Power planes on the inner layers of a 4-layer board, besides the ground pour (which takes In1.Cu):
+   * Power planes and pours, besides the ground pour (which takes In1.Cu on 4 layers, B.Cu on 2):
    * each a net on one layer, over the whole board or an area of it. Every SMD pin of a plane's net gets
    * a via into it (a BGA's supply balls one each, between the balls); what the plane doesn't reach is
    * routed. Several nets may share a layer, each in its area (a split plane: +3V3 over the board with a
@@ -116,6 +117,8 @@ export interface DesignBoard {
    * on one layer merge into one pour (overlapping rectangles make an L or a corridor), and a net listed
    * later is poured over one listed earlier. A plane takes its layer from the escapes of a fanned-out
    * BGA's inner balls: on 4 layers, a whole-layer plane on In2.Cu leaves them the bottom layer only.
+   * On an outer layer (either board) a plane is a pour over an area, for current: a phase node over
+   * its FETs' pads, a supply over its input capacitors. Its pads join it whole and get no via.
    */
   planes?: DesignPlane[];
   /**
@@ -129,11 +132,17 @@ export interface DesignBoard {
   trackWidths?: Array<{ nets: string[]; width: number }>;
   /**
    * The current each net carries, amperes, e.g. { "+24V": 4, "MOTOR_A": 2 }: its tracks are made as
-   * wide as IPC-2221 asks for that current on an outer layer of 1 oz copper with a 10 °C rise
+   * wide as IPC-2221 asks for that current on an outer layer ("copper.outer", default 1 oz) with a 10 °C rise
    * (currentTrackWidth), or as wide as "trackWidths" gives, whichever is wider. They neck down only
    * for the stretch out of a fine-pitch pad.
    */
   currents?: Record<string, number>;
+  /**
+   * Copper weight in oz per square foot (1 oz is 35 µm): "outer" for F.Cu and B.Cu (default 1),
+   * "inner" for a 4-layer board's In1.Cu and In2.Cu (default 0.5). Written into the board's stackup;
+   * currents take tracks as wide as IPC-2221 asks for on the outer weight (2 oz halves them).
+   */
+  copper?: { outer?: number; inner?: number };
   /**
    * Net classes, for nets that need other rules than the board's: finer tracks, clearance and vias
    * to reach a fine-pitch BGA's inner balls, or a differential pair's width and gap. Each becomes a
@@ -188,13 +197,24 @@ export interface DesignSilkscreen {
 /** A power plane (board.planes). */
 export interface DesignPlane {
   net: string;
-  /** An inner layer: "In1.Cu" or "In2.Cu" (In1.Cu holds the ground pour unless "pour" is null). */
+  /**
+   * A copper layer. An inner one ("In1.Cu" or "In2.Cu" on 4 layers; In1.Cu holds the ground pour
+   * unless "pour" is null) may be poured over the whole board. An outer one ("F.Cu", "B.Cu") needs an
+   * area: copper for current round a power stage (a phase node over its FETs' pads, a supply over its
+   * input capacitors), poured over the ground pour there.
+   */
   layer: string;
   /**
    * Where it is poured; default the whole board. A rectangle in mm from the board's top-left corner,
-   * or round a part: its courtyard's box grown by `margin` mm (default 1), wherever the part is placed.
+   * or round parts: the box of their courtyards (one part's reference, or several) grown by `margin`
+   * mm (default 1), wherever they are placed.
    */
-  area?: { x: number; y: number; width: number; height: number } | { around: string; margin?: number };
+  area?: { x: number; y: number; width: number; height: number } | { around: string | string[]; margin?: number };
+  /**
+   * How the net's pads join it: "solid" (whole pads, for current) or "thermal" (spokes, easier to
+   * solder by hand). Default solid on an outer layer, thermal on an inner one.
+   */
+  connect?: "solid" | "thermal";
 }
 
 /** Nets matched in length (board.lengthMatch), in mm. */
@@ -512,14 +532,39 @@ export function designPowerNets(spec: DesignSpec, libs: Pick<DesignLibraries, "s
 export const MAX_CURRENT = 50;
 
 /**
- * The width a track needs for a current, mm: IPC-2221's chart for an outer layer of 1 oz (35 µm)
- * copper and a 10 °C rise (I = 0.048 · ΔT^0.44 · A^0.725, A in square mils), rounded up to 0.05 mm.
- * 1 A takes 0.35 mm, 2 A 0.8 mm, 4 A 2.05 mm.
+ * The width a track needs for a current, mm: IPC-2221's chart for an outer layer of `oz` (default 1,
+ * 35 µm) copper and a 10 °C rise (I = 0.048 · ΔT^0.44 · A^0.725, A in square mils), rounded up to
+ * 0.05 mm. On 1 oz, 1 A takes 0.35 mm, 2 A 0.8 mm, 4 A 2.05 mm.
  */
-export function currentTrackWidth(amps: number): number {
+export function currentTrackWidth(amps: number, oz = 1): number {
   const area = (amps / (0.048 * Math.pow(10, 0.44))) ** (1 / 0.725);
-  const mm = (area / 1.378) * 0.0254;
+  const mm = (area / (1.378 * oz)) * 0.0254;
   return Math.max(1, Math.ceil(mm / 0.05 - 1e-9)) * 5 / 100;
+}
+
+/** The copper weights a spec may ask for, oz. */
+export const COPPER_WEIGHTS = { least: 0.5, most: 4 };
+/** One ounce of copper per square foot, mm thick. */
+export const OZ_MM = 0.035;
+
+/**
+ * The stackup a spec's copper weights ask for, or undefined when it gives none: 1.6 mm of FR4, the
+ * dielectrics of a common 4-layer build (7628 prepreg either side of the core) on 4 layers.
+ */
+export function specStackup(b: Pick<DesignBoard, "copper" | "layers">): StackupSpec | undefined {
+  if (!b.copper) return undefined;
+  const outer = (b.copper.outer ?? 1) * OZ_MM;
+  if ((b.layers ?? 2) === 2) return { copper: [outer, outer], dielectrics: [{ type: "core", thickness: Math.round((1.6 - 2 * outer) * 1e4) / 1e4, material: "FR4", epsilonR: 4.5 }] };
+  const inner = (b.copper.inner ?? 0.5) * OZ_MM;
+  const prepreg = 0.2104;
+  return {
+    copper: [outer, inner, inner, outer],
+    dielectrics: [
+      { type: "prepreg", thickness: prepreg, material: "7628", epsilonR: 4.4 },
+      { type: "core", thickness: Math.round((1.6 - 2 * outer - 2 * inner - 2 * prepreg) * 1e4) / 1e4, material: "FR4", epsilonR: 4.6 },
+      { type: "prepreg", thickness: prepreg, material: "7628", epsilonR: 4.4 },
+    ],
+  };
 }
 
 /**
@@ -528,12 +573,12 @@ export function currentTrackWidth(amps: number): number {
  * priority (KiCad ranks classes by their order); then "trackWidths" as given. A current that the
  * board's default width `least` already carries adds nothing (a class would only make it thinner).
  */
-export function specTrackWidths(b: Pick<DesignBoard, "trackWidths" | "currents">, least = 0): Array<{ nets: string[]; width: number }> {
+export function specTrackWidths(b: Pick<DesignBoard, "trackWidths" | "currents" | "copper">, least = 0): Array<{ nets: string[]; width: number }> {
   const given = b.trackWidths ?? [];
   const wild = (p: string) => new RegExp(`^${p.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".")}$`);
   const derived = Object.entries(b.currents ?? {})
     .filter(([, amps]) => typeof amps === "number" && amps > 0)
-    .map(([net, amps]) => ({ nets: [net], width: Math.max(currentTrackWidth(amps), ...given.filter((t) => t.nets.some((p) => wild(p).test(net) || wild(p).test(net.replace(/^\//, "")))).map((t) => t.width)) }))
+    .map(([net, amps]) => ({ nets: [net], width: Math.max(currentTrackWidth(amps, b.copper?.outer ?? 1), ...given.filter((t) => t.nets.some((p) => wild(p).test(net) || wild(p).test(net.replace(/^\//, "")))).map((t) => t.width)) }))
     .filter((t) => t.width > least + 1e-9);
   return [...derived, ...given];
 }
@@ -581,19 +626,23 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
     (b.planes ?? []).forEach((pl, i) => {
       const at = `"board.planes[${i}]"`;
       if (!pl || typeof pl.net !== "string" || !pl.net) return void problems.push(`${at} needs "net" and "layer"`);
-      if (!inner.length) return void problems.push(`${at}: planes go on the inner layers of a 4-layer board ("layers": 4)`);
-      if (!inner.includes(pl.layer)) return void problems.push(`${at}: "layer" is ${inner.join(" or ")}`);
+      const outer = ["F.Cu", "B.Cu"];
+      if (!inner.includes(pl.layer) && !outer.includes(pl.layer)) return void problems.push(`${at}: "layer" is ${[...outer, ...inner].join(", ")}${inner.length ? "" : ' (inner layers need "layers": 4)'}`);
+      if (pl.connect !== undefined && pl.connect !== "solid" && pl.connect !== "thermal") problems.push(`${at}: "connect" is "solid" or "thermal"`);
       const a = pl.area as Record<string, unknown> | undefined;
-      if (a === undefined) {
+      if (a === undefined && outer.includes(pl.layer)) problems.push(`${at}: a pour on ${pl.layer} needs an "area" (a rectangle, or "around" the parts it serves): over the whole board it would leave no room to route`);
+      else if (a === undefined) {
         const groundHere = pl.layer === "In1.Cu" && b.pour !== null;
         if (whole.has(pl.layer) || groundHere) problems.push(`${at}: ${pl.layer} already has ${whole.get(pl.layer) ?? "the ground pour"} over the whole board; give this plane an "area" (a split plane) or another layer`);
         whole.set(pl.layer, pl.net);
-      } else if (typeof a.around === "string") {
-        if (!spec.parts.some((p) => p.ref === a.around)) problems.push(`${at}: "area.around" names ${a.around}, which is not a part`);
+      } else if (typeof a.around === "string" || Array.isArray(a.around)) {
+        const refs = ([] as unknown[]).concat(a.around);
+        if (!refs.length || refs.some((r) => typeof r !== "string")) problems.push(`${at}: "area.around" is a part's reference, or a list of them`);
+        for (const r of refs) if (typeof r === "string" && !spec.parts.some((p) => p.ref === r)) problems.push(`${at}: "area.around" names ${r}, which is not a part`);
         if (a.margin !== undefined && !(typeof a.margin === "number" && a.margin >= 0 && a.margin <= 20)) problems.push(`${at}: "area.margin" is a distance in mm (0 to 20)`);
       } else if ([a.x, a.y, a.width, a.height].every((v) => typeof v === "number" && Number.isFinite(v)) && (a.width as number) > 0 && (a.height as number) > 0) {
         if ((a.x as number) < 0 || (a.y as number) < 0 || (a.x as number) + (a.width as number) > b.width || (a.y as number) + (a.height as number) > b.height) problems.push(`${at}: "area" reaches outside the board`);
-      } else problems.push(`${at}: "area" is x, y, width and height in mm, or { "around": a part's reference }`);
+      } else problems.push(`${at}: "area" is x, y, width and height in mm, or { "around": a part's reference, or a list of them }`);
     });
     if (b.silkscreen !== undefined && !Array.isArray(b.silkscreen)) problems.push(`"board.silkscreen" is a list of texts and logos`);
     else if ((b.silkscreen?.length ?? 0) > DESIGN_LIMITS.silkscreen) problems.push(`"board.silkscreen": at most ${DESIGN_LIMITS.silkscreen} items`);
@@ -622,6 +671,16 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
         for (const k of Object.keys(r)) if (!(keys as readonly string[]).includes(k)) problems.push(`"board.rules" has no "${k}" (it takes ${keys.join(", ")})`);
         for (const k of keys) if (r[k] !== undefined && (typeof r[k] !== "number" || !(r[k]! > 0) || r[k]! > 5)) problems.push(`"board.rules.${k}" is a size in mm, more than 0`);
         if (!((r.viaDrill ?? 0.3) < (r.viaDiameter ?? 0.6))) problems.push(`"board.rules": "viaDrill" must be smaller than "viaDiameter"`);
+      }
+    }
+    if (b.copper !== undefined) {
+      const c = b.copper as Record<string, unknown> | null;
+      const weight = (v: unknown) => typeof v === "number" && v >= COPPER_WEIGHTS.least && v <= COPPER_WEIGHTS.most;
+      if (!c || typeof c !== "object" || Array.isArray(c)) problems.push(`"board.copper" is {"outer": oz, "inner": oz}, e.g. {"outer": 2}`);
+      else {
+        for (const k of Object.keys(c)) if (k !== "outer" && k !== "inner") problems.push(`"board.copper.${k}": the weights are "outer" and "inner"`);
+        for (const k of ["outer", "inner"]) if (c[k] !== undefined && !weight(c[k])) problems.push(`"board.copper.${k}" is a copper weight in oz, ${COPPER_WEIGHTS.least} to ${COPPER_WEIGHTS.most}`);
+        if (c.inner !== undefined && (b.layers ?? 2) !== 4) problems.push(`"board.copper.inner": a 2-layer board has no inner layers`);
       }
     }
     if (b.currents !== undefined) {
