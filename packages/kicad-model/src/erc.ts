@@ -84,6 +84,11 @@ export interface ErcViolation {
   items: ErcItem[];
   /** Where KiCad puts the marker, when not at the first item (a wire's loose end): exclusions name it. */
   at?: Point;
+  /**
+   * The net it is about, for the checks of a net's pins (pin conflicts, a pin not driven): the message
+   * names only the pins, as KiCad's does, and a power symbol's pin says nothing of its rail.
+   */
+  net?: string;
 }
 
 export interface ErcOptions {
@@ -195,7 +200,12 @@ export function runErc(schematic: Schematic, netlist: Netlist, options: ErcOptio
   };
 
   for (const group of netlist.detail.groups) {
-    checkNet(group.subgraphs, pinMap, report);
+    const onNet: Report = (...args) => {
+      const before = out.length;
+      report(...args);
+      if (group.name) for (let k = before; k < out.length; k++) out[k]!.net = group.name;
+    };
+    checkNet(group.subgraphs, pinMap, onNet);
     const netPins = uniquePins(group.subgraphs.flatMap((s) => s.pins));
     for (const sg of group.subgraphs) checkSubgraph(sg, group.subgraphs, netPins, report);
   }
