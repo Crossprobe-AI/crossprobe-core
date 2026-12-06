@@ -52,8 +52,9 @@ describe("fan-out to the pours, on a fine-pitch part", () => {
 
 // An HTSSOP's row near its end: 0.4 × 1.55 mm pins at 0.65 mm pitch pointing down, pin 3 the plane's
 // net P between pins of a 0.4 mm class (W), the exposed pad (another net) behind the row, and a
-// resistor's pad straight in front of it. No
-// spot keeps both of P's neighbours' ways out, so the via takes one of them only.
+// resistor's pad straight in front of it. No spot for the net's 0.6 mm via keeps both of P's
+// neighbours' ways out; the smallest via the board's rules allow (0.5 mm, KiCad's default minimum)
+// fits straight out of P, between them.
 describe("fan-out between two pins of a wide net, with a part in front", () => {
   const wnets = ["W1", "W2", "P", "W4", "W5"];
   const row = wnets.map((n, k) => `(pad "${k + 1}" smd rect (at ${-2.6 + k * 0.65} 2.9) (size 0.4 1.55) (layers "F.Cu") (net "${n}"))`).join(" ");
@@ -76,13 +77,13 @@ describe("fan-out between two pins of a wide net, with a part in front", () => {
   const board = parseBoard(new Editor().apply({ [FILE]: hpcb, "board.kicad_pro": hpro }, [{ op: "stitchPours", file: FILE, fanout: true, every: ["P"] }])[FILE]!);
   const pin = (n: number) => board.footprints[0]!.pads.find((p) => p.number === String(n))!;
 
-  it("keeps the way out of one neighbour and of every pin further along", () => {
+  it("keeps the way out of both neighbours and of every pin further along", () => {
     const vias = board.vias.filter((v) => v.net === "P");
     expect(vias).toHaveLength(1);
-    // A neighbour's way out: its 0.4 mm track and 0.2 mm clearance, straight down; the via's ring is 0.3 mm.
-    const clear = (n: number) => Math.abs(vias[0]!.at.x - pin(n).at.x) >= 0.2 + 0.2 + 0.3 - 1e-6 || vias[0]!.at.y < pin(n).at.y;
-    expect(clear(2) || clear(4)).toBe(true);
-    expect(clear(1) && clear(5)).toBe(true);
+    expect(vias[0]!.size).toBeCloseTo(0.5, 6);
+    // A neighbour's way out: its 0.4 mm track and 0.2 mm clearance, straight down; then the via's ring.
+    const clear = (n: number) => Math.abs(vias[0]!.at.x - pin(n).at.x) >= 0.2 + 0.2 + vias[0]!.size / 2 - 1e-6 || vias[0]!.at.y < pin(n).at.y;
+    expect([1, 2, 4, 5].every(clear)).toBe(true);
     expect(checkClearance(board, projectDesignRules(hpro))).toEqual([]);
   });
 });
@@ -141,5 +142,56 @@ describe.each([
       expect(autorouteConnection(board, rules, { from: pin(net).at, to, net }, copperItems(board)), net).toBeDefined();
     }
     expect(checkClearance(board, rules)).toEqual([]);
+  });
+});
+
+// A supply pin between two 0.4 mm outputs at 0.65 mm pitch, with nothing in front: the net's 0.6 mm
+// via has no spot beside the pin out of both outputs' ways, so the fan-out takes the smallest via the
+// board's rules allow (0.5 mm) there, rather than one further out where the outputs turn off.
+describe("fan-out between two pins of a wide net, with a smaller via", () => {
+  const wnets = ["W1", "W2", "P", "W4", "W5"];
+  const row = wnets.map((n, k) => `(pad "${k + 1}" smd rect (at ${-1.3 + k * 0.65} 2.9) (size 0.4 1.55) (layers "F.Cu") (net "${n}"))`).join(" ");
+  const ends = wnets.filter((n) => n !== "P").map((n, k) => `(footprint "T:TP" (layer "F.Cu") (uuid "${uuid(30 + k)}") (at ${25 + 3 * k} 37) ${text(`TP${k + 1}`)} (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu") (net "${n}")))`).join(" ");
+  const spcb = `(kicad_pcb (version 20260206) (generator "test") (general (thickness 1.6))
+  (layers (0 "F.Cu" signal) (2 "B.Cu" signal) (25 "Edge.Cuts" user))
+  (footprint "T:HTSSOP" (layer "F.Cu") (uuid "${uuid(21)}") (at 30 30) ${text("U1")} ${row} (pad "6" smd rect (at 0 0) (size 6.2 2.75) (layers "F.Cu") (net "G")))
+  ${ends}
+  ${zone("P", 22, 0, box(22, 22, 38, 38))}
+  (gr_rect (start 20 20) (end 40 40) (stroke (width 0.1) (type solid)) (fill no) (layer "Edge.Cuts")))`;
+  const spro = JSON.stringify({
+    board: { design_settings: { rules: { min_track_width: 0.15, min_via_diameter: 0.5, min_through_hole_diameter: 0.2, min_via_annular_width: 0.1 } } },
+    net_settings: {
+      classes: [
+        { name: "Default", clearance: 0.2, track_width: 0.2, via_diameter: 0.6, via_drill: 0.3 },
+        { name: "Wide", clearance: 0.2, track_width: 0.4, via_diameter: 0.6, via_drill: 0.3 },
+      ],
+      netclass_patterns: [{ pattern: "W*", netclass: "Wide" }],
+    },
+  });
+  const board = parseBoard(new Editor().apply({ [FILE]: spcb, "board.kicad_pro": spro }, [{ op: "stitchPours", file: FILE, fanout: true, every: ["P"] }])[FILE]!);
+  const rules = projectDesignRules(spro);
+  const pin = (net: string) => board.footprints[0]!.pads.find((p) => p.net === net)!;
+
+  it("puts a 0.5 mm via beside the pin, out of both outputs' ways", () => {
+    const vias = board.vias.filter((v) => v.net === "P");
+    expect(vias).toHaveLength(1);
+    const v = vias[0]!;
+    expect(v.size).toBeCloseTo(0.5, 6);
+    expect(v.drill).toBeCloseTo(0.3, 6);
+    // Within 1.5 mm of the pin's middle, not past the outputs' ways out.
+    expect(Math.hypot(v.at.x - pin("P").at.x, v.at.y - pin("P").at.y)).toBeLessThanOrEqual(1.5 + 1e-6);
+    for (const net of ["W2", "W4"]) {
+      const p = pin(net).at;
+      const lane = { x0: p.x - 0.4, x1: p.x + 0.4, y0: p.y, y1: p.y + 0.775 + 1.5 };
+      expect(Math.hypot(Math.max(0, lane.x0 - v.at.x, v.at.x - lane.x1), Math.max(0, lane.y0 - v.at.y, v.at.y - lane.y1)), net).toBeGreaterThanOrEqual(0.25 - 1e-6);
+    }
+    expect(checkClearance(board, rules)).toEqual([]);
+  });
+
+  it("leaves the outputs beside it their way to the rest of their nets", () => {
+    for (const net of ["W2", "W4"]) {
+      const to = board.footprints.find((f) => f.reference !== "U1" && f.pads[0]!.net === net)!.pads[0]!.at;
+      expect(autorouteConnection(board, rules, { from: pin(net).at, to, net }, copperItems(board)), net).toBeDefined();
+    }
   });
 });

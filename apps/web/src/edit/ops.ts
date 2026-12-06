@@ -1266,7 +1266,7 @@ function applyBoardOp(root: List, op: EditOp, doc: Document, read: (file: string
         const cls = netClassOf(rules, net);
         for (const st of op.fanout ? fanoutPours(board, rules, net, op.every?.includes(net)) : stitchToPours(board, rules, net, op.deadline)) {
           for (const run of st.runs) for (let k = 1; k < run.points.length; k++) addTrack(root, { start: run.points[k - 1]!, end: run.points[k]!, width: run.width ?? cls.trackWidth, layer: run.layer, net });
-          for (const v of st.vias) addVia(root, { at: v, size: cls.viaDiameter, drill: cls.viaDrill, layers: span, net });
+          for (const v of st.vias) addVia(root, { at: v, size: st.via?.size ?? cls.viaDiameter, drill: st.via?.drill ?? cls.viaDrill, layers: span, net });
         }
       }
       break;

@@ -65,6 +65,8 @@ export interface MultiLayerRoute {
    */
   runs: Array<{ layer: string; points: Point[]; width?: number }>;
   vias: Point[];
+  /** The vias' size, where it is not the net class's (a fan-out via beside a fine-pitch pin: fanoutPours). */
+  via?: { size: number; drill: number };
 }
 
 const S = 1e5; // boardArea's clipper scale
@@ -2065,17 +2067,22 @@ export function fanoutPours(board: Board, rules: DesignRules, net: string, every
           z.layers.some((l) => l !== layer && board.copperLayers.includes(l) && !board.zones.some((o) => !o.keepout && o.net !== net && o.priority > z.priority && o.layers.includes(l) && insidePolygon(o.outline, v))) &&
           insidePolygon(z.outline, v),
         );
-      const ok = (v: Point, layer: string) =>
+      const okFor = (via: { size: number; drill: number }) => (v: Point, layer: string) =>
         over(v, layer) &&
-        !inNoViaArea(board, v, cls.viaDiameter / 2) &&
-    holesClear(board, rules, v, { size: cls.viaDiameter, drill: cls.viaDrill }, out.flatMap((o) => o.vias)) &&
-        holeClearOfCopper(others, rules, v, cls.viaDrill, net) &&
-        viaOffPads(others, v, r) &&
-        !board.copperLayers.some((l) => trackConflicts(others, rules, { a: v, b: v, width: cls.viaDiameter, layer: l, net }).length);
+        !inNoViaArea(board, v, via.size / 2) &&
+        holesClear(board, rules, v, via, out.flatMap((o) => o.vias)) &&
+        holeClearOfCopper(others, rules, v, via.drill, net) &&
+        viaOffPads(others, v, via.size / 2) &&
+        !board.copperLayers.some((l) => trackConflicts(others, rules, { a: v, b: v, width: via.size, layer: l, net }).length);
+      const ok = okFor({ size: cls.viaDiameter, drill: cls.viaDrill });
       // Off the straight way out of the part's other fine-pitch pins (the other nets'), where a spot
       // in reach allows it; else as near as anything allows.
       const lanes = escapeLanes(fp, net, rules);
-      const free = (v: Point, layer: string) => ok(v, layer) && lanes.every((ln) => !circleHitsBox(v, r, ln));
+      const freeFor = (via: { size: number; drill: number }) => {
+        const fits = okFor(via);
+        return (v: Point, layer: string) => fits(v, layer) && lanes.every((ln) => !circleHitsBox(v, via.size / 2, ln));
+      };
+      const free = freeFor({ size: cls.viaDiameter, drill: cls.viaDrill });
       const mates = fp.pads.filter((q) => q !== pad && q.net === net && q.type === "smd" && q.layers.includes(layer ?? "") && !joined.has(q) && Math.hypot(q.at.x - pad.at.x, q.at.y - pad.at.y) < 1).sort((p, q) => Math.hypot(p.at.x - pad.at.x, p.at.y - pad.at.y) - Math.hypot(q.at.x - pad.at.x, q.at.y - pad.at.y));
       // Two pins of the net side by side: their via straight out from between them, where the pins'
       // own lanes are (the other nets' ways out are on either side).
@@ -2089,6 +2096,15 @@ export function fanoutPours(board: Board, rules: DesignRules, net: string, every
         if (free(v, layer) && !trackConflicts(others, rules, { a: pad.at, b: v, width: cls.trackWidth, layer, net }).length) b = { points: [pad.at, v], via: v, layer, d: 0 };
       }
       b ??= viaBeside(pad, cls, rules, net, others, free, board.copperLayers, 1.5, 48);
+      // Else, where the net's via doesn't fit between the others' ways out, the smallest the board's
+      // rules allow, beside the pin all the same: as fine-pitch parts are fanned out (a 0.5 mm via
+      // straight out from a pin at 0.65 mm pitch leaves 0.4 mm outputs on either side their way).
+      let size: { size: number; drill: number } | undefined;
+      const small = smallVia(rules, cls);
+      if (!b && small) {
+        b = viaBeside(pad, cls, rules, net, others, freeFor(small), board.copperLayers, 1.5, 48);
+        if (b) size = small;
+      }
       // Else further out, past the other pins' ways out (a supply pin between two wide outputs leaves
       // no room for a via between them), with the track to it kept out of them too.
       const clearOfLanes = (a: Point, z: Point) => {
@@ -2142,13 +2158,27 @@ export function fanoutPours(board: Board, rules: DesignRules, net: string, every
         b ??= viaBeside(pad, cls, rules, net, others, ok, board.copperLayers, 1.5);
       }
       if (!b) continue;
-      out.push({ runs: [{ layer: b.layer, points: b.points }], vias: [b.via] });
-      placed.push({ shapes: [{ kind: "seg", a: b.via, b: b.via, r }], layers: new Set(board.copperLayers), item: { kind: "via", net, description: `Via [${net}]` }, box: { x0: b.via.x - r, y0: b.via.y - r, x1: b.via.x + r, y1: b.via.y + r } });
+      out.push({ runs: [{ layer: b.layer, points: b.points }], vias: [b.via], ...(size ? { via: size } : {}) });
+      const vr = size ? size.size / 2 : r;
+      placed.push({ shapes: [{ kind: "seg", a: b.via, b: b.via, r: vr }], layers: new Set(board.copperLayers), item: { kind: "via", net, description: `Via [${net}]` }, box: { x0: b.via.x - vr, y0: b.via.y - vr, x1: b.via.x + vr, y1: b.via.y + vr } });
       placed.push(itemOf(net, b.layer, b.points, cls.trackWidth));
       fanned.add(pad);
     }
   }
   return out;
+}
+
+/**
+ * The smallest via the board's rules allow (Board Setup's minimum via diameter, and its minimum hole
+ * with the minimum annular ring round it), with the net's drill where that fits: undefined when it is
+ * no smaller than the net class's.
+ */
+function smallVia(rules: DesignRules, cls: { viaDiameter: number; viaDrill: number }): { size: number; drill: number } | undefined {
+  const ring = rules.minViaAnnular ?? 0.1;
+  const hole = rules.minHoleSize ?? 0.3;
+  const size = Math.max(rules.minViaDiameter ?? 0.5, hole + 2 * ring);
+  if (size >= cls.viaDiameter - 1e-9) return undefined;
+  return { size, drill: Math.max(hole, Math.min(cls.viaDrill, size - 2 * ring)) };
 }
 
 /** A ball grid array as fanoutBga sees it: its balls on a grid of `cols` × `rows` at `pitch`. */
