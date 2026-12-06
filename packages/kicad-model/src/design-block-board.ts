@@ -201,7 +201,7 @@ export function generateBlockBoard(spec: BlockSpec, schematicText: string, footp
     const lay = (net: string, r: MultiLayerRoute) => {
       const cls = netClassOf(rules, net);
       for (const run of r.runs) for (let k = 1; k < run.points.length; k++) addTrack(root, { start: run.points[k - 1]!, end: run.points[k]!, width: run.width ?? cls.trackWidth, layer: run.layer, net });
-      for (const v of r.vias) addVia(root, { at: v, size: cls.viaDiameter, drill: cls.viaDrill, layers: span, net });
+      for (const v of r.vias) addVia(root, { at: v, size: r.via?.size ?? cls.viaDiameter, drill: r.via?.drill ?? cls.viaDrill, layers: span, net });
     };
     const fan = fanoutBga(board(), rules, layout.fanout, { alone: true });
     if (fan.skipped.length) throw new Error(`layout: fan-out left ${fan.skipped.map((k) => `${k.reference}.${k.pad} (${k.why})`).join(", ")}`);
