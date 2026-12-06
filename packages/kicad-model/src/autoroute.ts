@@ -1338,27 +1338,7 @@ export function autorouteConnection(board: Board, rules: DesignRules, c: { from:
       }
     return undefined;
   };
-  /**
-   * Stubs out of the pad at `at` at the widest width that fits (in 0.05 mm steps, not below the
-   * board's minimum track width, nor 0.1 mm), out to where the full width clears its neighbours.
-   * Only for a pad the net's track can't leave for the other pads of its own footprint: a neck is
-   * for a fine pitch, not for routes crowding a pad, which are routed round or lifted instead.
-   */
-  const necks = (at: Point): Stub[] => {
-    const fp = board.footprints.find((f) => f.pads.some((p) => p.net === c.net && Math.hypot(p.at.x - at.x, p.at.y - at.y) < 1e-6));
-    if (!fp) return [];
-    const own = items.filter((it) => it.logicalPad?.startsWith(`${fp.uuid}\0`));
-    if (padStubs(board, rules, own, at, c.net, width).length) return [];
-    const least = Math.max(rules.minTrackWidth ?? 0, 0.1);
-    const widths: number[] = [];
-    for (let w = Math.round((width - 0.05) * 100) / 100; w > least + 1e-9; w = Math.round((w - 0.05) * 100) / 100) widths.push(w);
-    if (least < width - 1e-9) widths.push(least);
-    for (const w of widths) {
-      const stubs = padStubs(board, rules, items, at, c.net, w, width);
-      if (stubs.length) return stubs.map((st) => ({ ...st, width: w }));
-    }
-    return [];
-  };
+  const necks = (at: Point): Stub[] => padNecks(board, rules, items, at, c.net, width);
   const r = between(c.from, c.to);
   if (r || !alternates) return r;
   // The nearest pads aren't reachable from each other: any other pad of the two pieces joins them as
@@ -1422,7 +1402,8 @@ function through(board: Board, rules: DesignRules, net: string, points: Array<{ 
     const a = points[k]!, b = points[k + 1]!;
     const fromLayers = arrived ? [arrived] : a.layer ? [a.layer] : k > 0 ? layers : undefined;
     const toLayers = b.layer ? [b.layer] : k + 2 < points.length ? layers : undefined;
-    const leg = routeWithVias(board, rules, { from: a.at, to: b.at, net, width: cls.trackWidth, via: { size: cls.viaDiameter, drill: cls.viaDrill }, layers, fromLayers, toLayers }, plus(items, made));
+    const all = plus(items, made);
+    const leg = routeWithVias(board, rules, { from: a.at, to: b.at, net, width: cls.trackWidth, via: { size: cls.viaDiameter, drill: cls.viaDrill }, layers, fromLayers, toLayers }, all) ?? leavingPads(board, rules, net, a.at, b.at, layers, fromLayers, toLayers, all);
     if (!leg) return Date.now() > deadline ? { failed: k, late: true } : { failed: k };
     // A stretch that goes on on the layer the last one ended on continues its run.
     for (const run of leg.runs) {
@@ -1436,6 +1417,40 @@ function through(board: Board, rules: DesignRules, net: string, points: Array<{ 
     made = [...made, ...leg.runs.map((run) => itemOf(net, run.layer, run.points, run.width ?? cls.trackWidth)), ...leg.vias.map(viaItem)];
   }
   return { route: { runs, vias } };
+}
+
+/**
+ * A stretch of a hand route whose ends the router can't leave or reach on its grid, tried again as
+ * the build's router does (autorouteConnection): out of a pad at either end by a straight stub along
+ * it, at the net's width, or by a neck where that width can't pass between the pads of its own
+ * footprint (a fine-pitch pin of a wide net), and widening once clear.
+ */
+function leavingPads(board: Board, rules: DesignRules, net: string, from: Point, to: Point, layers: string[], fromLayers: string[] | undefined, toLayers: string[] | undefined, items: CopperItem[]): MultiLayerRoute | undefined {
+  const cls = netClassOf(rules, net);
+  const width = cls.trackWidth;
+  const exits = (at: Point, allowed: string[] | undefined) => {
+    const stubs = padStubs(board, rules, items, at, net, width);
+    return (stubs.length ? stubs : padNecks(board, rules, items, at, net, width)).filter((st) => !allowed || allowed.includes(st.layer));
+  };
+  const as = exits(from, fromLayers), bs = exits(to, toLayers);
+  const combos: Array<[Stub | undefined, Stub | undefined]> = [...as.map((a): [Stub, undefined] => [a, undefined]), ...bs.map((b): [undefined, Stub] => [undefined, b]), ...as.flatMap((a) => bs.map((b): [Stub, Stub] => [a, b]))];
+  const solid = items.filter((it) => it.item.kind !== "zone");
+  for (const [sa, sb] of combos) {
+    const r = routeWithVias(board, rules, { from: sa?.end ?? from, to: sb?.end ?? to, net, width, via: { size: cls.viaDiameter, drill: cls.viaDrill }, layers, fromLayers: sa ? [sa.layer] : fromLayers, toLayers: sb ? [sb.layer] : toLayers }, items);
+    if (!r?.runs.length) continue;
+    if (sa?.width) r.runs.unshift({ layer: sa.layer, points: [sa.start, sa.end], width: sa.width });
+    else if (sa) {
+      r.runs[0]!.points.unshift(sa.start);
+      cutCorners(board, rules, items, solid, r.runs[0]!, width, net);
+    }
+    if (sb?.width) r.runs.push({ layer: sb.layer, points: [sb.end, sb.start], width: sb.width });
+    else if (sb) {
+      r.runs.at(-1)!.points.push(sb.start);
+      cutCorners(board, rules, items, solid, r.runs.at(-1)!, width, net);
+    }
+    return r;
+  }
+  return undefined;
 }
 
 /** How much dearer a millimetre of track is on a layer another net pours. */
@@ -2780,6 +2795,29 @@ interface Stub {
   layer: string;
   /** A neck's width (narrower than the net's track). */
   width?: number;
+}
+
+/**
+ * Stubs out of the pad of `net` at `at` at the widest width under `width` that fits (in 0.05 mm
+ * steps, not below the board's minimum track width, nor 0.1 mm), out to where the full width clears
+ * its neighbours. Only for a pad a track `width` wide can't leave for the other pads of its own
+ * footprint: a neck is for a fine pitch, not for routes crowding a pad, which are routed round or
+ * lifted instead.
+ */
+function padNecks(board: Board, rules: DesignRules, items: CopperItem[], at: Point, net: string, width: number): Stub[] {
+  const fp = board.footprints.find((f) => f.pads.some((p) => p.net === net && Math.hypot(p.at.x - at.x, p.at.y - at.y) < 1e-6));
+  if (!fp) return [];
+  const own = items.filter((it) => it.logicalPad?.startsWith(`${fp.uuid}\0`));
+  if (padStubs(board, rules, own, at, net, width).length) return [];
+  const least = Math.max(rules.minTrackWidth ?? 0, 0.1);
+  const widths: number[] = [];
+  for (let w = Math.round((width - 0.05) * 100) / 100; w > least + 1e-9; w = Math.round((w - 0.05) * 100) / 100) widths.push(w);
+  if (least < width - 1e-9) widths.push(least);
+  for (const w of widths) {
+    const stubs = padStubs(board, rules, items, at, net, w, width);
+    if (stubs.length) return stubs.map((st) => ({ ...st, width: w }));
+  }
+  return [];
 }
 
 /**
