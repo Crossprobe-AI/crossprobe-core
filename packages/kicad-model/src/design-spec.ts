@@ -19,10 +19,10 @@
  * is the reviewable source of a generated design: change it and build again.
  */
 import type { List } from "@crossprobe/kicad-sexpr";
-import { arg, findChild, findChildren, headOf, isList, list, parse } from "@crossprobe/kicad-sexpr";
+import { arg, findChild, findChildren, headOf, isList, list, parse, serialize, setArg, str, sym, walk } from "@crossprobe/kicad-sexpr";
 import type { BlockPart, BlockSpec } from "./design-block.js";
 import { libPins, padsOfPin, pinsFor, type LibPinGeom } from "./design-block.js";
-import { symbolUnits } from "./symbol-edit.js";
+import { PIN_TYPES, symbolUnits } from "./symbol-edit.js";
 import type { Point } from "./geometry.js";
 import type { Footprint, Zone } from "./board.js";
 import { chainOutlines } from "./outline-chain.js";
@@ -67,11 +67,14 @@ export interface DesignPart {
    * part's pins, to sit as close to that pad as the courtyards allow (a decoupling capacitor at the
    * supply pin of a large module).
    * Without it the part is placed next to what it connects to.
+   * `within` (with `near`): the most it may be from what `near` names, mm: the gap between that pin's
+   * pad and the nearest of the part's pads (copper edge to edge), or between the two parts' outlines. A build that
+   * cannot keep to it says so and stops, before routing.
    * `side`: "back" puts the part on the bottom of the board, flipped as KiCad flips it (turned by
    * `rotate` first, then mirrored left/right in place); `x` and `y` are still seen from the front.
    * A part on one side may sit over a surface-mount part on the other; a through-hole part takes both.
    */
-  place?: { x?: number; y?: number; rotate?: number; edge?: "left" | "right" | "top" | "bottom"; align?: "start" | "center" | "end"; along?: number; overhang?: number; near?: string; side?: "front" | "back" };
+  place?: { x?: number; y?: number; rotate?: number; edge?: "left" | "right" | "top" | "bottom"; align?: "start" | "center" | "end"; along?: number; overhang?: number; near?: string; within?: number; side?: "front" | "back" };
   /**
    * Vias in the pads that tracks can't leave between their neighbours (a fine-pitch BGA's inner
    * balls), reached from the layers below. Balls of one net side by side share one via, joined on
@@ -259,8 +262,17 @@ export interface DesignSpec {
 }
 
 export interface DesignSpecLibraries {
-  /** "Nickname:Name" → the symbol: a .kicad_sym file's text (a whole library that holds the symbol), or one `(symbol "Name" …)`. */
+  /**
+   * "Nickname:Name" → the symbol: a .kicad_sym file's text (a whole library that holds the symbol), one
+   * `(symbol "Name" …)`, or a .kicad_sch file whose own copy of the symbol is taken (its `lib_symbols`).
+   */
   symbols?: Record<string, string>;
+  /**
+   * "Nickname:Name" of a carried symbol → its pins' electrical types where the file has them wrong (a
+   * symbol drawn with every pin an input): pin number or name → input, output, bidirectional,
+   * tri_state, passive, free, unspecified, power_in, power_out, open_collector, open_emitter or no_connect.
+   */
+  pinTypes?: Record<string, Record<string, string>>;
   /** "Nickname:Name" → the footprint: a .kicad_mod file's text. */
   footprints?: Record<string, string>;
   /** Per nickname, where the files come from and under which licence: credited on the schematic and in the report. */
@@ -272,19 +284,67 @@ export const SPEC_LIBRARY_LIMITS = { file: 500_000, total: 3_000_000 };
 
 const LIB_ID = /^[\w.+-]+:[^\\/:]+$/;
 
-/** A symbol carried in a spec, in embeddable form; throws with what is wrong with the text. */
-export function specSymbol(text: string, libId: string): List {
+/**
+ * The symbols a schematic carries (its `lib_symbols`, each named "Library:Name" there), as a symbol
+ * library's text with their names alone: the form a library file has.
+ */
+export function schematicSymbolLibrary(text: string): string {
+  const doc = parse(text, { recover: true });
+  const sch = doc.children.find((c): c is List => isList(c) && headOf(c) === "kicad_sch");
+  const libSymbols = sch && findChild(sch, "lib_symbols");
+  const symbols = libSymbols ? findChildren(libSymbols, "symbol") : [];
+  return `(kicad_symbol_lib (version 20241209) (generator "crossprobe")\n${symbols
+    .map((s) => {
+      const own = parse(serialize(s)).children[0] as List;
+      const name = String(arg(own, 0) ?? "");
+      setArg(own, 0, str(name.includes(":") ? name.slice(name.indexOf(":") + 1) : name));
+      return serialize(own);
+    })
+    .join("\n")}\n)`;
+}
+
+/** A symbol carried in a spec, in embeddable form, with `pinTypes` applied; throws with what is wrong with the text. */
+export function specSymbol(text: string, libId: string, pinTypes?: Record<string, string>): List {
   const lib = libId.slice(0, libId.indexOf(":")), name = libId.slice(libId.indexOf(":") + 1);
   const t = text.trimStart();
-  if (/^EESchema-LIBRARY/.test(t)) throw new Error("this is a KiCad 5 library (.lib); a .kicad_sym file is needed (open it in KiCad 6 or later and save it, or find the newer file)");
-  if (!t.startsWith("(kicad_symbol_lib") && !t.startsWith("(symbol")) throw new Error("this is not a KiCad symbol: it should start with (kicad_symbol_lib or (symbol");
-  const library = t.startsWith("(symbol") ? `(kicad_symbol_lib\n${t}\n)` : t;
+  if (/^EESchema-LIBRARY/.test(t)) throw new Error("this is a KiCad 5 library (.lib); a .kicad_sym file is needed (open it in KiCad 6 or later and save it, or find the newer file, or a KiCad 6+ .kicad_sch that uses the part)");
+  if (!t.startsWith("(kicad_symbol_lib") && !t.startsWith("(symbol") && !t.startsWith("(kicad_sch")) throw new Error("this is not a KiCad symbol: it should start with (kicad_symbol_lib or (symbol, or be a .kicad_sch that uses the part");
+  const library = t.startsWith("(symbol") ? `(kicad_symbol_lib\n${t}\n)` : t.startsWith("(kicad_sch") ? schematicSymbolLibrary(t) : t;
+  let def: List;
   try {
-    return resolveLibrarySymbol(library, lib, name);
+    def = resolveLibrarySymbol(library, lib, name.includes(":") ? name.slice(name.indexOf(":") + 1) : name);
   } catch {
     const names = [...library.matchAll(/^\s*\(symbol\s+"([^"]+)"/gm)].map((m) => m[1]!).filter((n) => !/_\d+_\d+$/.test(n));
     throw new Error(`the text holds no symbol named "${name}"${names.length ? ` (it has: ${names.slice(0, 12).join(", ")})` : ""}. The part after the colon must be the symbol's name`);
   }
+  if (pinTypes && Object.keys(pinTypes).length) {
+    const unknown = new Set(Object.keys(pinTypes));
+    walk(def, (n) => {
+      if (headOf(n) !== "pin") return;
+      const number = String(arg(findChild(n, "number"), 0) ?? ""), pinName = String(arg(findChild(n, "name"), 0) ?? "");
+      const key = [number, ...(stackedPinNumbers(number) ?? []), pinName].find((k) => Object.hasOwn(pinTypes, k));
+      if (key === undefined) return;
+      unknown.delete(key);
+      if ((PIN_TYPES as string[]).includes(pinTypes[key]!)) setArg(n, 0, sym(pinTypes[key]!));
+    });
+    const bad = Object.entries(pinTypes).filter(([, v]) => !(PIN_TYPES as string[]).includes(v));
+    if (bad.length) throw new Error(`pin types ${bad.map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", ")} are not KiCad's (${PIN_TYPES.join(", ")})`);
+    if (unknown.size) throw new Error(`the symbol has no pin ${[...unknown].join(", ")} to give a type`);
+  }
+  return def;
+}
+
+/**
+ * A carried symbol whose pins all have one driving type (every pin an input, say): ERC then finds
+ * nothing driving the nets its outputs drive. The type and the pin count, or undefined.
+ */
+export function uniformPinType(def: List): { type: string; pins: number } | undefined {
+  const types: string[] = [];
+  walk(def, (n) => {
+    if (headOf(n) === "pin") types.push(String(arg(n, 0) ?? ""));
+  });
+  if (types.length < 6 || !types.every((t) => t === types[0])) return undefined;
+  return ["input", "output", "bidirectional", "power_in"].includes(types[0]!) ? { type: types[0]!, pins: types.length } : undefined;
 }
 
 /** What is wrong with a footprint carried in a spec, or undefined. */
@@ -313,7 +373,7 @@ export function withSpecLibraries(spec: DesignSpec, base: DesignLibraries): Desi
       if (typeof text !== "string") return base.symbol(id);
       if (!symbols.has(id)) {
         try {
-          symbols.set(id, specSymbol(text, id));
+          symbols.set(id, specSymbol(text, id, own.pinTypes?.[id]));
         } catch {
           symbols.set(id, undefined);
         }
@@ -352,7 +412,7 @@ function specLibraryProblems(spec: DesignSpec): string[] {
         total += text.length;
         if (kind === "symbols") {
           try {
-            specSymbol(text, id);
+            specSymbol(text, id, own.pinTypes?.[id]);
           } catch (e) {
             problems.push(`${at}: ${(e as Error).message}`);
           }
@@ -362,6 +422,14 @@ function specLibraryProblems(spec: DesignSpec): string[] {
         }
       }
     }
+  }
+  if (own.pinTypes !== undefined) {
+    if (!own.pinTypes || typeof own.pinTypes !== "object") problems.push(`"libraries.pinTypes" maps a carried symbol's "Nickname:Name" to its pins' types ({"5": "power_in"})`);
+    else
+      for (const [id, types] of Object.entries(own.pinTypes)) {
+        if (typeof own.symbols?.[id] !== "string") problems.push(`"libraries.pinTypes" names ${id}, which "libraries.symbols" does not carry: pin types are for carried symbols`);
+        else if (!types || typeof types !== "object" || Object.values(types).some((v) => typeof v !== "string")) problems.push(`"libraries.pinTypes[${JSON.stringify(id)}]" maps pin numbers or names to types ({"5": "power_in"})`);
+      }
   }
   if (total > SPEC_LIBRARY_LIMITS.total) problems.push(`"libraries" holds ${Math.round(total / 1000)} kB, more than the ${SPEC_LIBRARY_LIMITS.total / 1000} kB a spec may carry`);
   const used = new Set(spec.parts?.flatMap((p) => [p?.symbol, p?.footprint]) ?? []);
@@ -680,6 +748,10 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
       }
       if (pl.overhang !== undefined && (typeof pl.overhang !== "number" || !(pl.overhang >= 0) || pl.overhang > 20)) problems.push(`${ref}: "place.overhang" is a distance in mm (0 to 20)`);
       if (pl.overhang !== undefined && pl.edge === undefined) problems.push(`${ref}: "place.overhang" goes with "place.edge" (which edge to hang over)`);
+      if (pl.within !== undefined) {
+        if (pl.near === undefined) problems.push(`${ref}: "place.within" goes with "place.near" (the most it may be from that part or pin)`);
+        else if (typeof pl.within !== "number" || !(pl.within > 0) || pl.within > 50) problems.push(`${ref}: "place.within" is a distance in mm (more than 0, up to 50)`);
+      }
       if (pl.near !== undefined && pl.x !== undefined) problems.push(`${ref}: "place.near" has no effect with a fixed x and y; give one or the other`);
     }
     if (part.viaInPad !== undefined && typeof part.viaInPad !== "boolean") problems.push(`${ref}: "viaInPad" is true or false`);
