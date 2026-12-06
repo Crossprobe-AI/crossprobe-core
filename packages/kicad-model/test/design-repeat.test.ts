@@ -4,7 +4,7 @@ import { expandRepeats, type DesignSpec } from "../src/index.js";
 
 const bridge = (): DesignSpec => ({
   name: "bridge",
-  board: { width: 80, height: 50, currents: { PH_A: 10 }, planes: [{ net: "PH_A", layer: "F.Cu", area: { around: ["Q1", "Q2"], margin: 0.5 } }], trackWidths: [{ nets: ["GH_A", "GL_A"], width: 0.4 }] },
+  board: { width: 80, height: 50, currents: { PH_A: 10 }, planes: [{ net: "PH_A", layer: "F.Cu", area: { around: ["Q1", "Q2"], margin: 0.5 } }], stitch: [{ net: "PH_A", area: { around: "Q1" } }], trackWidths: [{ nets: ["GH_A", "GL_A"], width: 0.4 }] },
   parts: [
     { ref: "Q1", symbol: "Device:Q_NMOS", value: "BSC", footprint: "F:Q", group: "Phase A", pins: { G: "GH_A", D: "VBUS", S: "PH_A" }, place: { x: 10, y: 20 } },
     { ref: "Q2", symbol: "Device:Q_NMOS", value: "BSC", footprint: "F:Q", group: "Phase A", pins: { G: "GL_A", D: "PH_A", S: "GND" }, place: { x: 10, y: 30, rotate: 180 } },
@@ -33,6 +33,7 @@ describe("a repeated group", () => {
     expect(spec.board.currents).toEqual({ PH_A: 10, PH_B: 10, PH_C: 10 });
     expect(spec.board.trackWidths).toEqual([{ nets: ["GH_A", "GL_A", "GH_B", "GL_B", "GH_C", "GL_C"], width: 0.4 }]);
     expect(spec.board.planes!.map((p) => [p.net, (p.area as { around: string[] }).around])).toEqual([["PH_A", ["Q1", "Q2"]], ["PH_B", ["Q3", "Q4"]], ["PH_C", ["Q5", "Q6"]]]);
+    expect(spec.board.stitch!.map((st) => [st.net, (st.area as { around: string }).around])).toEqual([["PH_A", "Q1"], ["PH_B", "Q3"], ["PH_C", "Q5"]]);
     // The spec given is left as it was.
     expect(bridge().parts).toHaveLength(6);
   });
