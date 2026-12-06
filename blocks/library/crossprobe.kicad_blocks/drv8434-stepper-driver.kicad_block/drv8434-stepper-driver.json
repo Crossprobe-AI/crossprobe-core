@@ -1,0 +1,5 @@
+{
+  "description": "TI DRV8434 two-phase stepper driver with integrated current sensing (no sense resistors), driven by STEP and DIR: the VM, charge-pump and DVDD capacitors of the datasheet's external components table, full-scale current set to 2 A (1.4 A RMS) by a divider from DVDD, 1/16 microstepping and smart tune ripple control decay set by pin straps. Motor supply 4.5 to 48 V.",
+  "keywords": "DRV8434 DRV8434PWP stepper driver stepper motor STEP/DIR microstepping smart tune 3D printer CNC Texas Instruments HTSSOP-28 DRV8424 DRV8436",
+  "fields": {}
+}
