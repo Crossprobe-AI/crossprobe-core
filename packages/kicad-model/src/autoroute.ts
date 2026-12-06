@@ -866,13 +866,57 @@ function corners(g: Grid, cells: number[], from: Point, to: Point): Point[] {
  * last net's are kept; what nets share is in the owner maps (cachedOwners).
  */
 const obstacleCache = new WeakMap<CopperItem[], { net: string; maps: Map<string, { blocked: Uint8Array; hard: Uint8Array }> }>();
-function cachedObstacles(g: Grid, board: Board, rules: DesignRules, items: CopperItem[], net: string, layer: string, half: number) {
+function cachedObstacles(g: Grid, board: Board, rules: DesignRules, items: CopperItem[], net: string, layer: string, half: number, tracks = false) {
   let m = obstacleCache.get(items);
   if (!m || m.net !== net) obstacleCache.set(items, (m = { net, maps: new Map() }));
-  const key = `${layer}\0${half}\0${g.pitch}\0${g.x0},${g.y0},${g.W},${g.H}`;
+  const key = `${layer}\0${half}\0${g.pitch}\0${g.x0},${g.y0},${g.W},${g.H}\0${tracks}`;
   let o = m.maps.get(key);
-  if (!o) m.maps.set(key, (o = obstacles(g, board, rules, items, net, layer, half)));
+  if (!o) {
+    o = obstacles(g, board, rules, items, net, layer, half);
+    if (tracks) {
+      const areas = planeAreas(g, board, layer, half);
+      if (areas) {
+        const blocked = o.blocked.slice();
+        const mine = areas.ids.get(net) ?? -2;
+        for (let k = 0; k < blocked.length; k++) if (areas.owner[k]! >= 0 && areas.owner[k] !== mine) blocked[k] = 1;
+        o = { blocked, hard: o.hard };
+      }
+    }
+    m.maps.set(key, o);
+  }
   return o;
+}
+
+/**
+ * The areas of an inner layer that nets' pours plane (a +24V area under a motor driver, beside
+ * +3V3 on the same layer), cell by cell: whose each cell is (the pour KiCad fills first, of higher
+ * priority, where two overlap), with a track's half-width round each. Another net's track there
+ * would cut the plane up, as on a whole plane layer (routingLayers); vias still pass through.
+ * Undefined on an outer layer, or one without such a pour.
+ */
+const planeCache = new WeakMap<Grid, Map<string, { owner: Int32Array; ids: Map<string, number> } | undefined>>();
+function planeAreas(g: Grid, board: Board, layer: string, half: number): { owner: Int32Array; ids: Map<string, number> } | undefined {
+  if (!/^In\d+\.Cu$/.test(layer)) return undefined;
+  let m = planeCache.get(g);
+  if (!m) planeCache.set(g, (m = new Map()));
+  const key = `${layer}\0${half}`;
+  if (m.has(key)) return m.get(key);
+  const pours = board.zones.filter((z) => !z.keepout && z.net && z.outline.length >= 3 && z.layers.includes(layer)).sort((a, b) => b.priority - a.priority);
+  let out: { owner: Int32Array; ids: Map<string, number> } | undefined;
+  if (pours.length) {
+    const owner = new Int32Array(g.W * g.H).fill(-1);
+    const ids = new Map<string, number>();
+    for (const z of pours) {
+      let id = ids.get(z.net);
+      if (id === undefined) ids.set(z.net, (id = ids.size));
+      const cells = new Uint8Array(g.W * g.H);
+      blockArea(g, cells, z.outline, half);
+      for (let k = 0; k < cells.length; k++) if (cells[k] && owner[k]! < 0) owner[k] = id;
+    }
+    out = { owner, ids };
+  }
+  m.set(key, out);
+  return out;
 }
 
 function freeAround(g: Grid, m: { blocked: Uint8Array; hard: Uint8Array }, cell: number, half: number) {
@@ -915,7 +959,7 @@ export function routeWithVias(board: Board, rules: DesignRules, req: MultiLayerR
   const goalLayers = layers.map((l, k) => ((req.toLayers ? req.toLayers.includes(l) : reaches(items, req.net, l, req.to)) ? k : -1)).filter((k) => k >= 0);
   if (!startLayers.length || !goalLayers.length) return undefined;
   const masks = layers.map((l) => {
-    const c = cachedObstacles(g, board, rules, items, req.net, l, half);
+    const c = cachedObstacles(g, board, rules, items, req.net, l, half, true);
     const m = { blocked: c.blocked.slice(), hard: c.hard };
     freeAround(g, m, s, half);
     freeAround(g, m, t, half);
@@ -1216,13 +1260,19 @@ export function crossings(
     ...padStubs(board, rules, hard, p, c.net, cls.trackWidth).map((st) => ({ cell: cellOf(g, st.end), layers: [layers.indexOf(st.layer)].filter((k) => k >= 0) })),
   ].filter((e) => e.cell >= 0 && e.layers.length);
   const froms = ends(c.from), tos = ends(c.to);
-  const hardMasks = layers.map((l) => cachedObstacles(g, board, rules, hard, c.net, l, half));
+  const hardMasks = layers.map((l) => cachedObstacles(g, board, rules, hard, c.net, l, half, true));
   const via = new Uint8Array(C).fill(1);
   const reach = Math.max(cls.viaDiameter / 2, cls.viaDrill / 2 + (rules.holeClearance ?? 0) - cls.clearance - slackOf(g));
   for (const l of board.copperLayers) {
     const o = cachedObstacles(g, board, rules, hard, c.net, l, reach);
     for (let k = 0; k < C; k++) if (o.blocked[k]) via[k] = 0;
   }
+  // Nor in or against a pad, nor in a rule area that keeps vias out, as routeWithVias has it: else
+  // the way found here takes a via the route can't have, and lifting what it crosses gains nothing.
+  const nearPads = padViaMask(g, hard, cls.viaDiameter / 2);
+  const off = new Uint8Array(C);
+  for (const z of board.zones) if (z.noVias) blockArea(g, off, z.outline, cls.viaDiameter / 2);
+  for (let k = 0; k < C; k++) if (nearPads[k] || off[k]) via[k] = 0;
   // The soft routes' cells: what entering one costs, and whose it is.
   const slack = slackOf(g);
   const cost = layers.map(() => new Float32Array(C));
@@ -1257,9 +1307,31 @@ export function crossings(
   if (!path) return undefined;
   const victims = new Set<number>();
   const cells: Array<[string, number]> = [];
+  // A via is wider than the track the cells above were drawn for, and stands on every copper layer
+  // (another net's plane layer too) with its hole: what it comes too close to is checked exactly.
+  const groups = new Map<number, CopperItem[]>();
+  for (const { it, idx } of soft) {
+    let gr = groups.get(idx);
+    if (!gr) groups.set(idx, (gr = []));
+    gr.push(it);
+  }
+  const holeGapMin = rules.minHoleToHole ?? 0.25;
+  const viaVictims = (v: Point) => {
+    for (const [idx, its] of groups) {
+      if (victims.has(idx)) continue;
+      const near = board.copperLayers.some((l) => trackConflicts(its, rules, { a: v, b: v, width: cls.viaDiameter, layer: l, net: c.net }).length > 0);
+      const holes = its.some((it) => {
+        const sh = it.shapes[0];
+        return it.item.kind === "via" && sh?.kind === "seg" && Math.hypot(sh.a.x - v.x, sh.a.y - v.y) < netClassOf(rules, it.item.net).viaDrill / 2 + cls.viaDrill / 2 + holeGapMin - 1e-9;
+      });
+      if (near || holes) victims.add(idx);
+    }
+  };
   path.forEach(([li, k], n) => {
+    const isVia = n > 0 && path[n - 1]![0] !== li;
+    if (isVia) viaVictims({ x: g.x0 + (k % g.W) * g.pitch, y: g.y0 + Math.floor(k / g.W) * g.pitch });
     // A via stands on every layer.
-    const at = n > 0 && path[n - 1]![0] !== li ? layers.map((_, x) => x) : [li];
+    const at = isVia ? layers.map((_, x) => x) : [li];
     for (const x of at) {
       const v = who[x]![k]!;
       if (v < 0) continue;
