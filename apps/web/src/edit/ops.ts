@@ -426,9 +426,10 @@ export type EditOp =
   /**
    * Vias from pads the pours don't reach down to a pour of their net on another layer; follow with
    * refillZones. `fanout`: before routing, fine-pitch parts' pads of poured nets; `every`: nets (power
-   * planes) whose every SMD pad then gets one.
+   * planes) whose every SMD pad then gets one. `nets`: only these poured nets (all when left out).
+   * `deadline` (a `Date.now()` time): stitching stops by then, and what is left stays apart.
    */
-  | { op: "stitchPours"; file: string; fanout?: boolean; every?: string[] }
+  | { op: "stitchPours"; file: string; fanout?: boolean; every?: string[]; nets?: string[]; deadline?: number }
   | { op: "placeFootprint"; file: string; text: string; libId: string; at: Point; reference: string; value: string; layer?: "F.Cu" | "B.Cu" }
   /**
    * Update PCB from Schematic: apply `plan` (from the analysis), placing
@@ -1260,9 +1261,10 @@ function applyBoardOp(root: List, op: EditOp, doc: Document, read: (file: string
       const board = parseBoard(serialize(doc));
       const rules = projectDesignRules(read(op.file.replace(/\.kicad_pcb$/, ".kicad_pro")));
       const span: [string, string] = [board.copperLayers[0]!, board.copperLayers[board.copperLayers.length - 1]!];
-      for (const net of new Set(board.zones.filter((z) => !z.keepout && z.net).map((z) => z.net))) {
+      for (const net of new Set(board.zones.filter((z) => !z.keepout && z.net && (!op.nets || op.nets.includes(z.net))).map((z) => z.net))) {
+        if (Date.now() > (op.deadline ?? Infinity)) break;
         const cls = netClassOf(rules, net);
-        for (const st of op.fanout ? fanoutPours(board, rules, net, op.every?.includes(net)) : stitchToPours(board, rules, net)) {
+        for (const st of op.fanout ? fanoutPours(board, rules, net, op.every?.includes(net)) : stitchToPours(board, rules, net, op.deadline)) {
           for (const run of st.runs) for (let k = 1; k < run.points.length; k++) addTrack(root, { start: run.points[k - 1]!, end: run.points[k]!, width: run.width ?? cls.trackWidth, layer: run.layer, net });
           for (const v of st.vias) addVia(root, { at: v, size: cls.viaDiameter, drill: cls.viaDrill, layers: span, net });
         }

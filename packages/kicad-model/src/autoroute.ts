@@ -1828,8 +1828,9 @@ const REROUTE = { ratio: 2, excess: 8, gain: 0.7, most: 16, lift: 5 };
  * Pieces of a poured net that the pour doesn't reach (an SMD pad hemmed in by tracks on its own
  * layer, a cut-off fill island): for each, a short track from one of its pads to a via that lands
  * in the net's fill on another layer, as a designer stitches them. Refill the zones afterwards.
+ * `deadline` (a `Date.now()` time): no piece is started after it, and the pieces left stay apart.
  */
-export function stitchToPours(board: Board, rules: DesignRules, net: string): MultiLayerRoute[] {
+export function stitchToPours(board: Board, rules: DesignRules, net: string, deadline?: number): MultiLayerRoute[] {
   const fills = board.zones.filter((z) => !z.keepout && z.net === net).flatMap((z) => z.fills);
   if (!fills.length) return [];
   const islands = netIslands(board, net);
@@ -1850,6 +1851,7 @@ export function stitchToPours(board: Board, rules: DesignRules, net: string): Mu
     !board.copperLayers.some((l) => trackConflicts(others, rules, { a: v, b: v, width: cls.viaDiameter, layer: l, net }).length);
   for (const isl of islands) {
     if (isl === main) continue;
+    if (Date.now() > (deadline ?? Infinity)) break;
     const pads = isl.flatMap((q) => (q.kind === "pad" ? board.footprints.flatMap((f) => f.pads).filter((p) => p.net === net && Math.hypot(p.at.x - q.at.x, p.at.y - q.at.y) < 1e-6) : []));
     const others = [...items, ...placed];
     let best: { points: Point[]; via: Point; layer: string; d: number } | undefined;
