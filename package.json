@@ -31,7 +31,7 @@
     "@types/node": "^22.10.0",
     "@vitest/browser-playwright": "^5.1.2",
     "playwright": "^1.65.2",
-    "puppeteer-core": "^25.19.0",
+    "puppeteer-core": "^26.0.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
     "vitest-browser-react": "^2.3.0"
