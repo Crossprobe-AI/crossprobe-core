@@ -1536,6 +1536,7 @@ g.hl text {
   background: var(--panel-2);
   border: 1px solid var(--border-control);
   border-radius: 2px;
+  padding: 2px 4px;
 }
 .viewport.editing:not(.tool-select) {
   cursor: crosshair;
