@@ -44,8 +44,45 @@ describe("fan-out to the pours, on a fine-pitch part", () => {
   it("gives two plane pins side by side one via, off their neighbours' way out", () => {
     const vias = board.vias.filter((v) => v.net === "P");
     expect(vias).toHaveLength(1);
-    // Pins 3 and 6 leave straight down: the via's ring keeps their pin width plus track and clearance free.
-    for (const n of [3, 6]) expect(Math.abs(vias[0]!.at.x - pin(n).at.x)).toBeGreaterThanOrEqual(0.125 + 0.2 + 0.1 + 0.3 - 1e-6);
+    // Pins 3 and 6 leave straight down: the via's ring keeps their track and its clearance free.
+    for (const n of [3, 6]) expect(Math.abs(vias[0]!.at.x - pin(n).at.x)).toBeGreaterThanOrEqual(0.1 + 0.2 + 0.3 - 1e-6);
     expect(checkClearance(board, projectDesignRules(pro))).toEqual([]);
+  });
+});
+
+// An HTSSOP's row near its end: 0.4 × 1.55 mm pins at 0.65 mm pitch pointing down, pin 3 the plane's
+// net P between pins of a 0.4 mm class (W), the exposed pad (another net) behind the row, and a
+// resistor's pad straight in front of it. No
+// spot keeps both of P's neighbours' ways out, so the via takes one of them only.
+describe("fan-out between two pins of a wide net, with a part in front", () => {
+  const wnets = ["W1", "W2", "P", "W4", "W5"];
+  const row = wnets.map((n, k) => `(pad "${k + 1}" smd rect (at ${-2.6 + k * 0.65} 2.9) (size 0.4 1.55) (layers "F.Cu") (net "${n}"))`).join(" ");
+  const hpcb = `(kicad_pcb (version 20260206) (generator "test") (general (thickness 1.6))
+  (layers (0 "F.Cu" signal) (2 "B.Cu" signal) (25 "Edge.Cuts" user))
+  (footprint "T:HTSSOP" (layer "F.Cu") (uuid "${uuid(11)}") (at 30 30) ${text("U1")} ${row} (pad "6" smd rect (at 0 0) (size 6.2 2.75) (layers "F.Cu") (net "G")))
+  (footprint "T:R" (layer "F.Cu") (uuid "${uuid(12)}") (at 29.3 35.3) ${text("R1")} (pad "1" smd rect (at 0 0) (size 2.5 1) (layers "F.Cu") (net "N")))
+  ${zone("P", 13, 0, box(22, 22, 38, 38))}
+  (gr_rect (start 20 20) (end 40 40) (stroke (width 0.1) (type solid)) (fill no) (layer "Edge.Cuts")))`;
+  const hpro = JSON.stringify({
+    board: { design_settings: { rules: { min_track_width: 0.15 } } },
+    net_settings: {
+      classes: [
+        { name: "Default", clearance: 0.2, track_width: 0.2, via_diameter: 0.6, via_drill: 0.3 },
+        { name: "Wide", clearance: 0.2, track_width: 0.4, via_diameter: 0.6, via_drill: 0.3 },
+      ],
+      netclass_patterns: [{ pattern: "W*", netclass: "Wide" }],
+    },
+  });
+  const board = parseBoard(new Editor().apply({ [FILE]: hpcb, "board.kicad_pro": hpro }, [{ op: "stitchPours", file: FILE, fanout: true, every: ["P"] }])[FILE]!);
+  const pin = (n: number) => board.footprints[0]!.pads.find((p) => p.number === String(n))!;
+
+  it("keeps the way out of one neighbour and of every pin further along", () => {
+    const vias = board.vias.filter((v) => v.net === "P");
+    expect(vias).toHaveLength(1);
+    // A neighbour's way out: its 0.4 mm track and 0.2 mm clearance, straight down; the via's ring is 0.3 mm.
+    const clear = (n: number) => Math.abs(vias[0]!.at.x - pin(n).at.x) >= 0.2 + 0.2 + 0.3 - 1e-6 || vias[0]!.at.y < pin(n).at.y;
+    expect(clear(2) || clear(4)).toBe(true);
+    expect(clear(1) && clear(5)).toBe(true);
+    expect(checkClearance(board, projectDesignRules(hpro))).toEqual([]);
   });
 });
