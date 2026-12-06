@@ -29,6 +29,7 @@ import type { StackupSpec } from "./board-edit.js";
 import { chainOutlines } from "./outline-chain.js";
 import { resolveLibrarySymbol } from "./library.js";
 import { stackedPinNumbers } from "./connectivity.js";
+import { expandRepeats, type DesignRepeat } from "./design-repeat.js";
 import { PAPER_SIZES } from "./page-settings.js";
 import { rectangleOutline, type RectCutout } from "./zone-fill.js";
 
@@ -279,6 +280,11 @@ export interface DesignSpec {
    * used like library parts, and written into the project as its own libraries.
    */
   libraries?: DesignSpecLibraries;
+  /**
+   * Groups copied as many times as the board has identical channels (expandRepeats): each copy with
+   * the next free references, its nets renamed by the channel, its fixed positions moved by a pitch.
+   */
+  repeat?: DesignRepeat[];
 }
 
 export interface DesignSpecLibraries {
@@ -591,6 +597,10 @@ export function specTrackWidths(b: Pick<DesignBoard, "trackWidths" | "currents" 
 export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string[] {
   const problems: string[] = [];
   if (!spec || typeof spec !== "object") return ["The spec must be an object"];
+  // Repeated channels are checked as written out.
+  const repeated = expandRepeats(spec);
+  if (repeated.problems.length) return repeated.problems;
+  spec = repeated.spec;
   problems.push(...specLibraryProblems(spec));
   libs = withSpecLibraries(spec, libs);
   if (typeof spec.name !== "string" || !spec.name.trim()) problems.push(`"name" is required`);
