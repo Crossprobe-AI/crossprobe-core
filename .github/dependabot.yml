@@ -7,6 +7,9 @@ updates:
     schedule:
       interval: weekly
     groups:
+      # vitest and its browser provider pin each other's exact version: they only install together.
+      vitest:
+        patterns: ["vitest", "@vitest/*"]
       minor-and-patch:
         update-types: [minor, patch]
     commit-message:
