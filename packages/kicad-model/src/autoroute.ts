@@ -399,7 +399,13 @@ function owners(g: Grid, board: Board, rules: DesignRules, items: CopperItem[], 
 
 /** Does copper of `net` on `layer` reach point p (so a route on that layer can end there)? */
 function reaches(items: CopperItem[], net: string, layer: string, p: Point): boolean {
-  return items.some((it) => it.layers.has(layer) && it.item.net === net && it.item.kind !== "zone" && it.shapes.some((sh) => shapeDistance({ kind: "seg", a: p, b: p, r: 0 }, sh, 0.01).dist <= 1e-6));
+  const on = (it: CopperItem) => it.shapes.some((sh) => shapeDistance({ kind: "seg", a: p, b: p, r: 0 }, sh, 0.01).dist <= 1e-6);
+  const here = items.filter((it) => it.item.net === net && it.item.kind !== "zone" && on(it));
+  // At a pad, on its layers (or a via's there): a track of the net on another layer that only passes
+  // under it (an SMD pad's spot, crossed on an inner layer) doesn't reach it. A route ending on that
+  // track there would end beside its middle line, joined to the pad only if the track happens to be.
+  const pads = here.some((it) => it.item.kind === "pad");
+  return here.some((it) => it.layers.has(layer) && (!pads || it.item.kind === "pad" || it.item.kind === "via"));
 }
 
 const DIRS: Array<[number, number, number]> = [
