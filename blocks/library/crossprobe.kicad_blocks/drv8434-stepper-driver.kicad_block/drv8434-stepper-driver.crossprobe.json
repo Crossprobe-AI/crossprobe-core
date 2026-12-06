@@ -1,0 +1,671 @@
+{
+  "id": "drv8434-stepper-driver",
+  "title": "Stepper motor driver (DRV8434, STEP/DIR)",
+  "description": "TI DRV8434 two-phase stepper driver with integrated current sensing (no sense resistors), driven by STEP and DIR: the VM, charge-pump and DVDD capacitors of the datasheet's external components table, full-scale current set to 2 A (1.4 A RMS) by a divider from DVDD, 1/16 microstepping and smart tune ripple control decay set by pin straps. Motor supply 4.5 to 48 V.",
+  "keywords": [
+    "DRV8434",
+    "DRV8434PWP",
+    "stepper driver",
+    "stepper motor",
+    "STEP/DIR",
+    "microstepping",
+    "smart tune",
+    "3D printer",
+    "CNC",
+    "Texas Instruments",
+    "HTSSOP-28",
+    "DRV8424",
+    "DRV8436"
+  ],
+  "category": "Motor driver",
+  "status": "draft",
+  "license": "Apache-2.0",
+  "seo": {
+    "title": "DRV8434 stepper driver reference schematic for KiCad",
+    "description": "KiCad schematic and placement for TI's DRV8434 STEP/DIR stepper driver: 2 A full scale set from DVDD, charge pump, supply capacitors, 1/16 step. Free download."
+  },
+  "sources": [
+    {
+      "id": "ds",
+      "title": "DRV8434 Stepper Driver With Integrated Current Sense, SLOSE47A (November 2020, revised May 2022)",
+      "url": "https://www.ti.com/lit/ds/symlink/drv8434.pdf",
+      "publisher": "Texas Instruments",
+      "note": "Values are quoted as facts, with page numbers; the circuit is drawn here, not copied."
+    }
+  ],
+  "layout": {
+    "footprints": 11,
+    "tracks": 0,
+    "vias": 0,
+    "routed": false,
+    "rules": [
+      {
+        "severity": "required",
+        "text": "C1 and C2 at the two VM pins (2 and 13), each with a short, thick connection or a via to the ground plane next to the PGND pin beside it.",
+        "basis": "datasheet",
+        "source": {
+          "doc": "ds",
+          "page": 39,
+          "where": "10.1 Layout Guidelines"
+        }
+      },
+      {
+        "severity": "required",
+        "text": "C5 (CPH-CPL), C4 (VCP-VM) and C6 (DVDD) as close to their pins as they go.",
+        "basis": "datasheet",
+        "source": {
+          "doc": "ds",
+          "page": 39,
+          "where": "10.1 Layout Guidelines"
+        }
+      },
+      {
+        "severity": "required",
+        "text": "Join the thermal pad to the ground plane through the footprint's thermal vias and keep the plane under the driver unbroken: the pad carries its heat, and the RMS current it can drive depends on it.",
+        "basis": "datasheet",
+        "source": {
+          "doc": "ds",
+          "page": 4,
+          "where": "PAD: connect to system ground; p. 13, RMS current rating set by thermal performance"
+        }
+      },
+      {
+        "severity": "recommended",
+        "text": "Motor outputs at the width of the motor current (pins 4-11 are paired for it), straight to the connector.",
+        "basis": "convention"
+      }
+    ]
+  },
+  "pins": [
+    {
+      "ref": "C1",
+      "number": "1",
+      "name": "",
+      "net": "VS"
+    },
+    {
+      "ref": "C1",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C2",
+      "number": "1",
+      "name": "",
+      "net": "VS"
+    },
+    {
+      "ref": "C2",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C3",
+      "number": "1",
+      "name": "",
+      "net": "VS"
+    },
+    {
+      "ref": "C3",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "C4",
+      "number": "1",
+      "name": "",
+      "net": "Net-(U1-VCP)"
+    },
+    {
+      "ref": "C4",
+      "number": "2",
+      "name": "",
+      "net": "VS"
+    },
+    {
+      "ref": "C5",
+      "number": "1",
+      "name": "",
+      "net": "CPH"
+    },
+    {
+      "ref": "C5",
+      "number": "2",
+      "name": "",
+      "net": "CPL"
+    },
+    {
+      "ref": "C6",
+      "number": "1",
+      "name": "",
+      "net": "DVDD"
+    },
+    {
+      "ref": "C6",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "J1",
+      "number": "1",
+      "name": "Pin_1",
+      "net": "AOUT1"
+    },
+    {
+      "ref": "J1",
+      "number": "2",
+      "name": "Pin_2",
+      "net": "AOUT2"
+    },
+    {
+      "ref": "J1",
+      "number": "3",
+      "name": "Pin_3",
+      "net": "BOUT1"
+    },
+    {
+      "ref": "J1",
+      "number": "4",
+      "name": "Pin_4",
+      "net": "BOUT2"
+    },
+    {
+      "ref": "R1",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "R1",
+      "number": "2",
+      "name": "",
+      "net": "nFAULT"
+    },
+    {
+      "ref": "R2",
+      "number": "1",
+      "name": "",
+      "net": "DVDD"
+    },
+    {
+      "ref": "R2",
+      "number": "2",
+      "name": "",
+      "net": "VREF"
+    },
+    {
+      "ref": "R3",
+      "number": "1",
+      "name": "",
+      "net": "VREF"
+    },
+    {
+      "ref": "R3",
+      "number": "2",
+      "name": "",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "[2,13]",
+      "name": "VM",
+      "net": "VS"
+    },
+    {
+      "ref": "U1",
+      "number": "[3,12]",
+      "name": "PGND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "[4,5]",
+      "name": "AOUT1",
+      "net": "AOUT1"
+    },
+    {
+      "ref": "U1",
+      "number": "[6,7]",
+      "name": "AOUT2",
+      "net": "AOUT2"
+    },
+    {
+      "ref": "U1",
+      "number": "[8,9]",
+      "name": "BOUT2",
+      "net": "BOUT2"
+    },
+    {
+      "ref": "U1",
+      "number": "[10,11]",
+      "name": "BOUT1",
+      "net": "BOUT1"
+    },
+    {
+      "ref": "U1",
+      "number": "1",
+      "name": "VCP",
+      "net": "Net-(U1-VCP)"
+    },
+    {
+      "ref": "U1",
+      "number": "14",
+      "name": "GND",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "15",
+      "name": "DVDD",
+      "net": "DVDD"
+    },
+    {
+      "ref": "U1",
+      "number": "16",
+      "name": "~{FAULT}",
+      "net": "nFAULT"
+    },
+    {
+      "ref": "U1",
+      "number": "17",
+      "name": "VREF",
+      "net": "VREF"
+    },
+    {
+      "ref": "U1",
+      "number": "19",
+      "name": "TOFF",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "20",
+      "name": "DECAY1",
+      "net": "DVDD"
+    },
+    {
+      "ref": "U1",
+      "number": "21",
+      "name": "DECAY0",
+      "net": "GND"
+    },
+    {
+      "ref": "U1",
+      "number": "22",
+      "name": "M1",
+      "net": "DVDD"
+    },
+    {
+      "ref": "U1",
+      "number": "23",
+      "name": "STEP",
+      "net": "STEP"
+    },
+    {
+      "ref": "U1",
+      "number": "24",
+      "name": "DIR",
+      "net": "DIR"
+    },
+    {
+      "ref": "U1",
+      "number": "25",
+      "name": "ENABLE",
+      "net": "ENABLE"
+    },
+    {
+      "ref": "U1",
+      "number": "26",
+      "name": "~{SLEEP}",
+      "net": "nSLEEP"
+    },
+    {
+      "ref": "U1",
+      "number": "27",
+      "name": "CPL",
+      "net": "CPL"
+    },
+    {
+      "ref": "U1",
+      "number": "28",
+      "name": "CPH",
+      "net": "CPH"
+    },
+    {
+      "ref": "U1",
+      "number": "29",
+      "name": "PAD",
+      "net": "GND"
+    }
+  ],
+  "nets": [
+    {
+      "name": "VS",
+      "pins": [
+        "C1.1",
+        "C2.1",
+        "C3.1",
+        "C4.2",
+        "U1.[2,13]"
+      ]
+    },
+    {
+      "name": "+3V3",
+      "pins": [
+        "R1.1"
+      ]
+    },
+    {
+      "name": "GND",
+      "pins": [
+        "C1.2",
+        "C2.2",
+        "C3.2",
+        "C6.2",
+        "R3.2",
+        "U1.[3,12]",
+        "U1.14",
+        "U1.19",
+        "U1.21",
+        "U1.29"
+      ]
+    },
+    {
+      "name": "AOUT1",
+      "pins": [
+        "J1.1",
+        "U1.[4,5]"
+      ]
+    },
+    {
+      "name": "AOUT2",
+      "pins": [
+        "J1.2",
+        "U1.[6,7]"
+      ]
+    },
+    {
+      "name": "BOUT1",
+      "pins": [
+        "J1.3",
+        "U1.[10,11]"
+      ]
+    },
+    {
+      "name": "BOUT2",
+      "pins": [
+        "J1.4",
+        "U1.[8,9]"
+      ]
+    },
+    {
+      "name": "CPH",
+      "pins": [
+        "C5.1",
+        "U1.28"
+      ]
+    },
+    {
+      "name": "CPL",
+      "pins": [
+        "C5.2",
+        "U1.27"
+      ]
+    },
+    {
+      "name": "DIR",
+      "pins": [
+        "U1.24"
+      ]
+    },
+    {
+      "name": "DVDD",
+      "pins": [
+        "C6.1",
+        "R2.1",
+        "U1.15",
+        "U1.20",
+        "U1.22"
+      ]
+    },
+    {
+      "name": "ENABLE",
+      "pins": [
+        "U1.25"
+      ]
+    },
+    {
+      "name": "Net-(U1-VCP)",
+      "pins": [
+        "C4.1",
+        "U1.1"
+      ]
+    },
+    {
+      "name": "nFAULT",
+      "pins": [
+        "R1.2",
+        "U1.16"
+      ]
+    },
+    {
+      "name": "nSLEEP",
+      "pins": [
+        "U1.26"
+      ]
+    },
+    {
+      "name": "STEP",
+      "pins": [
+        "U1.23"
+      ]
+    },
+    {
+      "name": "VREF",
+      "pins": [
+        "R2.2",
+        "R3.1",
+        "U1.17"
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "ref": "U1",
+      "symbol": "Driver_Motor:DRV8434PWP",
+      "value": "DRV8434PWP",
+      "footprint": "Package_SO:TSSOP-28-1EP_4.4x9.7mm_P0.65mm_EP3.4x9.7mm_Mask3.1x4.05mm_ThermalVias",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 3,
+        "where": "5.1 Pin Functions (p. 3-4)"
+      },
+      "note": "M0 open (Hi-Z) and M1 to DVDD: 1/16 step (Table 7-2, p. 14). DECAY0 to GND and DECAY1 to DVDD: smart tune ripple control (Table 7-6, p. 19), as in the typical application (Figure 8-1, p. 32). TOFF to GND: 7 us off time (Table 7-8, p. 26). Inputs tied high go to DVDD (p. 27). PGND and the thermal pad to ground (p. 3-4)."
+    },
+    {
+      "ref": "C1",
+      "symbol": "Device:C",
+      "value": "10nF 100V",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 13,
+        "where": "Table 7-1, CVM1: two X7R 0.01 uF VM-rated ceramics"
+      },
+      "note": "X7R, at VM pin 2. 100 V covers the full 48 V supply with margin (the rating is a convention)."
+    },
+    {
+      "ref": "C2",
+      "symbol": "Device:C",
+      "value": "10nF 100V",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 13,
+        "where": "Table 7-1, CVM1: one for each VM pin"
+      },
+      "note": "X7R, at VM pin 13."
+    },
+    {
+      "ref": "C3",
+      "symbol": "Device:C_Polarized",
+      "value": "100uF 63V",
+      "footprint": "Capacitor_SMD:CP_Elec_10x10.5",
+      "basis": "convention",
+      "note": "Bulk VM capacitor: the datasheet asks for one rated for VM and leaves its value to system testing (Table 7-1, p. 13; 9.1, p. 38). 100 uF, 63 V for a supply up to 48 V; an electrolytic is fine (p. 39)."
+    },
+    {
+      "ref": "C4",
+      "symbol": "Device:C",
+      "value": "220nF 16V",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 13,
+        "where": "Table 7-1, CVCP: X7R 0.22 uF 16 V, VCP to VM"
+      }
+    },
+    {
+      "ref": "C5",
+      "symbol": "Device:C",
+      "value": "22nF 100V",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 13,
+        "where": "Table 7-1, CSW: X7R 0.022 uF VM-rated, CPH to CPL"
+      },
+      "note": "VM-rated: 100 V for a 48 V supply."
+    },
+    {
+      "ref": "C6",
+      "symbol": "Device:C",
+      "value": "470nF 10V",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 13,
+        "where": "Table 7-1, CDVDD: X7R 0.47 uF to 1 uF, 6.3 V"
+      },
+      "note": "10 V instead of 6.3 V so the capacitance holds at 5 V (a convention)."
+    },
+    {
+      "ref": "R1",
+      "symbol": "Device:R",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 13,
+        "where": "Table 7-1, RnFAULT: more than 4.7 kOhm to VCC"
+      },
+      "note": "Pulled up to the microcontroller's 3.3 V, so nFAULT reads at its logic level."
+    },
+    {
+      "ref": "R2",
+      "symbol": "Device:R",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 34,
+        "where": "8.2.2.2: DVDD can provide VREF through a resistor divider; Table 7-1 (p. 13): RREF1 and RREF2 in parallel under 50 kOhm"
+      },
+      "note": "With R3: VREF = 5 V x 11/21 = 2.62 V, IFS = VREF / 1.32 V/A = 1.98 A full scale, 1.4 A RMS (p. 18). DVDD's 4.75 to 5.25 V (p. 7) moves it 5%."
+    },
+    {
+      "ref": "R3",
+      "symbol": "Device:R",
+      "value": "11k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 18,
+        "where": "IFS (A) = VREF (V) / KV (V/A) = VREF (V) / 1.32 (V/A)"
+      }
+    },
+    {
+      "ref": "J1",
+      "symbol": "Connector_Generic:Conn_01x04",
+      "value": "Motor",
+      "footprint": "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical",
+      "basis": "convention",
+      "note": "Coil A on pins 1-2, coil B on pins 3-4 (AOUT1/AOUT2 is winding A, p. 3). Swapping the two wires of one coil reverses the direction. The JST XH is rated 3 A per contact."
+    }
+  ],
+  "checklist": [
+    {
+      "severity": "required",
+      "text": "Set the full-scale current for the motor with R2 and R3: IFS = VREF / 1.32 V/A, VREF at most 3.3 V, and the two resistors in parallel under 50 kOhm. 10k and 11k give 1.98 A; IFS is at most 2.5 A, and the driver's RMS rating is 1.8 A per bridge, depending on cooling.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 18,
+        "where": "7.3.4 current regulation formula; p. 6 VREF and IFS limits; p. 13 RMS rating and Table 7-1"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Drive nSLEEP from the microcontroller (or pull it up to the logic supply): it has an internal pull-down and must not be tied to DVDD, or the device never leaves sleep. An nSLEEP low pulse clears faults.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 27,
+        "where": "7.3.8: nSLEEP must not be tied to DVDD; p. 4 nSLEEP pin description"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Rate C1, C2, C3 and C5 for the motor supply with margin (they are VM-rated in the datasheet). 100 V ceramics and a 63 V electrolytic suit up to 48 V; smaller ratings are fine for a 12 or 24 V supply.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 13,
+        "where": "Table 7-1: VM-rated capacitors (the ratings chosen are a convention)"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "Change the microstep, decay and off time by moving the straps: M0 and M1 (Table 7-2, p. 14), DECAY0 and DECAY1 (Table 7-6, p. 19), TOFF (Table 7-8, p. 26). Tri-level and quad-level pins read open as Hi-Z and a 330 kOhm resistor to GND as a fourth level. To change them at run time, connect them to the microcontroller instead.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 14,
+        "where": "Tables 7-2, 7-6 and 7-8"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "STEP, DIR and ENABLE take 1.8, 3.3 or 5 V logic (VIH 1.5 V). STEP and DIR have internal pull-downs, ENABLE a pull-up to DVDD. nFAULT is open drain, low on a fault.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 7,
+        "where": "Logic-level inputs; p. 3-4 pin descriptions"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "DRV8424, DRV8425, DRV8426 and DRV8436 are pin to pin compatible, with lower voltage or higher on-resistance.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 1,
+        "where": "Features: pin to pin compatible devices"
+      }
+    }
+  ]
+}

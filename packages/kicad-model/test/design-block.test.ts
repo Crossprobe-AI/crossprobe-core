@@ -14,7 +14,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { arg, findChild, findChildren, parse, serialize, type List } from "@crossprobe/kicad-sexpr";
-import { blockManifest, buildNetlist, checkSpecCitations, findFreeSpot, findItem, generateBlockSchematic, insertBlock, loadSchematic, planAnnotation, setSymbolField, sheetRoot, verifyBlock, type BlockSpec } from "../src/index.js";
+import { blockManifest, buildNetlist, checkSpecCitations, findFreeSpot, findItem, generateBlockSchematic, insertBlock, loadSchematic, padsOfPin, planAnnotation, setSymbolField, sheetRoot, verifyBlock, type BlockSpec } from "../src/index.js";
 
 const ROOT = fileURLToPath(new URL("../../../blocks/", import.meta.url));
 const SYMBOLS = process.env.KICAD_SYMBOLS!;
@@ -99,7 +99,9 @@ describe.skipIf(!existsSync(SYMBOLS) || !hasKicadCli())("design blocks in KiCad"
         const nodes = findChildren(n, "node").map((x) => `${arg(findChild(x, "ref"), 0)}.${arg(findChild(x, "pin"), 0)}`);
         kicad.set(String(arg(findChild(n, "name"), 0)).replace(/^\//, ""), new Set(nodes));
       }
-      for (const [name, pins] of expectedNets(spec)) expect([...(kicad.get(name) ?? [])].sort(), `${spec.id} net ${name}`).toEqual([...pins].sort());
+      // KiCad's netlist lists each pad of a stacked pin ("[3,12]") on its own.
+      const pads = (pins: Set<string>) => [...pins].flatMap((p) => padsOfPin(p.slice(p.indexOf(".") + 1)).map((n) => `${p.slice(0, p.indexOf("."))}.${n}`));
+      for (const [name, pins] of expectedNets(spec)) expect([...(kicad.get(name) ?? [])].sort(), `${spec.id} net ${name}`).toEqual(pads(pins).sort());
 
       // ERC.
       const erc = join(dir, "erc.json");
