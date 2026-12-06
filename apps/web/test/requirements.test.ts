@@ -18,7 +18,11 @@ const project = {
   board: {
     copperLayers: ["F.Cu", "B.Cu"],
     outline: [{ points: [{ x: 0, y: 0 }, { x: 40, y: 0 }, { x: 40, y: 50 }, { x: 0, y: 50 }] }],
-    tracks: [{ net: "+5V", width: 0.5 }, { net: "+5V", width: 0.25 }],
+    footprints: [],
+    tracks: [
+      { net: "+5V", width: 0.5, layer: "F.Cu", start: { x: 5, y: 5 }, end: { x: 15, y: 5 } },
+      { net: "+5V", width: 0.25, layer: "F.Cu", start: { x: 20, y: 5 }, end: { x: 30, y: 5 } },
+    ],
   },
 } as unknown as ProjectView;
 
@@ -82,6 +86,21 @@ describe("requirements", () => {
     expect(run({ kind: "min_track_width", net: "+5V", minWidthMm: 0.3 }).status).toBe("fail");
     expect(run({ kind: "min_track_width", net: "+5V", minWidthMm: 0.2 }).status).toBe("pass");
     expect(run({ kind: "min_track_width", net: "/D+", minWidthMm: 0.2 }).status).toBe("unknown");
+    expect(run({ kind: "min_track_width", net: "+5V", minWidthMm: 0.3 }).detail).toMatch(/0\.25 mm, under 0\.3, from \(20, 5\) to \(30, 5\) on F\.Cu/);
+  });
+  it("min track width: a neck out of a fine-pitch pad does not count", () => {
+    // A 0.35 mm neck from U1 pad 5, 0.8 mm long, then the net at 0.5 mm; a 0.35 mm stretch elsewhere does count.
+    const pad = { number: "5", net: "+5V", at: { x: 10, y: 10 }, size: { x: 0.24, y: 0.8 } };
+    const neck = { net: "+5V", width: 0.35, layer: "F.Cu", start: { x: 10, y: 10 }, end: { x: 10, y: 10.8 } };
+    const on = { net: "+5V", width: 0.5, layer: "F.Cu", start: { x: 10, y: 10.8 }, end: { x: 10, y: 20 } };
+    const board = { ...project.board!, footprints: [{ reference: "U1", pads: [pad] }], tracks: [neck, on] } as unknown as ProjectView["board"];
+    const check = (b: ProjectView["board"]) => checkRequirement({ ...project, board: b } as ProjectView, { id: "r", title: "t", kind: "min_track_width", net: "+5V", minWidthMm: 0.5 });
+    const ok = check(board);
+    expect(ok.status).toBe("pass");
+    expect(ok.detail).toMatch(/Thinnest track on \+5V is 0\.5 mm .*Narrower only where it leaves U1:5 \(0\.35 mm/);
+    expect(check({ ...board!, tracks: [neck, on, { ...neck, start: { x: 10, y: 20 }, end: { x: 10, y: 25 } }] }).status).toBe("fail");
+    // Not a neck when it never widens: a thin stub to nowhere.
+    expect(check({ ...board!, tracks: [neck] }).status).toBe("fail");
   });
 });
 
