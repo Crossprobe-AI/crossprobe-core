@@ -1899,15 +1899,18 @@ export function stitchToPours(board: Board, rules: DesignRules, net: string, dea
   return out;
 }
 
-/** The nearest via spot beside an SMD pad (with the straight track to it) that `ok` accepts, closer than `within`. */
-function viaBeside(pad: Pad, cls: { trackWidth: number }, rules: DesignRules, net: string, others: CopperItem[], ok: (v: Point, layer: string) => boolean, copper: string[], within = Infinity): { points: Point[]; via: Point; layer: string; d: number } | undefined {
+/**
+ * The nearest via spot beside an SMD pad (with the straight track to it) that `ok` accepts, closer
+ * than `within`, tried in `turns` directions round the pad.
+ */
+function viaBeside(pad: Pad, cls: { trackWidth: number }, rules: DesignRules, net: string, others: CopperItem[], ok: (v: Point, layer: string) => boolean, copper: string[], within = Infinity, turns = 16): { points: Point[]; via: Point; layer: string; d: number } | undefined {
   const layer = pad.layers.find((l) => copper.includes(l));
   if (!layer || pad.type !== "smd") return undefined; // through-hole pads reach every layer's pour already
   let best: { points: Point[]; via: Point; layer: string; d: number } | undefined;
   // From just off the pad outwards (`ok` keeps the via's ring off every pad: see viaOffPads).
   const reach = Math.min(pad.size.x, pad.size.y) / 2 + 0.05;
-  for (let k = 0; k < 16; k++) {
-    const a = (k * Math.PI) / 8;
+  for (let k = 0; k < turns; k++) {
+    const a = (k * 2 * Math.PI) / turns;
     for (let step = 0; step < 30; step++) {
       const d = reach + step * 0.1;
       if (d >= (best?.d ?? within)) break;
@@ -1927,6 +1930,18 @@ function copperBox(pad: Pad) {
   return { x0: Math.min(...bs.map((b) => b.x0)), y0: Math.min(...bs.map((b) => b.y0)), x1: Math.max(...bs.map((b) => b.x1)), y1: Math.max(...bs.map((b) => b.y1)) };
 }
 
+/**
+ * Which way a fine-pitch pin leaves its footprint: along the pad's long side, away from the
+ * footprint's middle (a square pad: along the nearer axis).
+ */
+function outward(fp: Board["footprints"][number], pad: Pad): Point {
+  const b = copperBox(pad);
+  const w = b.x1 - b.x0, h = b.y1 - b.y0;
+  const dx = pad.at.x - fp.at.x, dy = pad.at.y - fp.at.y;
+  const across = w > 1.2 * h ? true : h > 1.2 * w ? false : Math.abs(dx) >= Math.abs(dy);
+  return across ? { x: Math.sign(dx) || 1, y: 0 } : { x: 0, y: Math.sign(dy) || 1 };
+}
+
 /** Whether a circle of radius r at c touches a box. */
 function circleHitsBox(c: Point, r: number, b: { x0: number; y0: number; x1: number; y1: number }) {
   return Math.hypot(Math.max(0, b.x0 - c.x, c.x - b.x1), Math.max(0, b.y0 - c.y, c.y - b.y1)) < r;
@@ -1935,22 +1950,23 @@ function circleHitsBox(c: Point, r: number, b: { x0: number; y0: number; x1: num
 /**
  * The straight ways out of a footprint's fine-pitch pins of other nets than `net` (each pin with
  * another within 1 mm, not an exposed pad): from the pin outwards, away from the footprint's middle
- * along the nearer axis, 1.5 mm past its copper, as wide as the pin grown by its net's clearance and
- * half its track. A fan-out via kept out of them leaves those pins their escape.
+ * (see outward), 1.5 mm past its copper, as wide as the pin's track with its net's clearance on
+ * each side. A fan-out via kept out of them leaves those pins their escape.
  */
 function escapeLanes(fp: Board["footprints"][number], net: string, rules: DesignRules) {
-  const lanes: Array<{ x0: number; y0: number; x1: number; y1: number }> = [];
+  // Each lane is the room the pin's own track takes, with its clearance, from the pin's middle out.
+  const lanes: Array<{ x0: number; y0: number; x1: number; y1: number; pad: Pad }> = [];
   for (const q of fp.pads) {
     if (!q.net || q.net === net || q.type !== "smd") continue;
     if (!fp.pads.some((o) => o !== q && Math.hypot(o.at.x - q.at.x, o.at.y - q.at.y) < 1)) continue;
     if (fp.pads.some((o) => o !== q && o.size.x * o.size.y < (q.size.x * q.size.y) / 4)) continue; // an exposed pad
     const c = netClassOf(rules, q.net);
-    const grow = c.clearance + c.trackWidth / 2;
+    const t = c.clearance + c.trackWidth / 2;
     const b = copperBox(q);
-    const dx = q.at.x - fp.at.x, dy = q.at.y - fp.at.y;
+    const u = outward(fp, q);
     const reach = 1.5;
-    if (Math.abs(dx) >= Math.abs(dy)) lanes.push(dx >= 0 ? { x0: q.at.x, y0: b.y0 - grow, x1: b.x1 + reach, y1: b.y1 + grow } : { x0: b.x0 - reach, y0: b.y0 - grow, x1: q.at.x, y1: b.y1 + grow });
-    else lanes.push(dy >= 0 ? { x0: b.x0 - grow, y0: q.at.y, x1: b.x1 + grow, y1: b.y1 + reach } : { x0: b.x0 - grow, y0: b.y0 - reach, x1: b.x1 + grow, y1: q.at.y });
+    if (u.x) lanes.push({ ...(u.x > 0 ? { x0: q.at.x, x1: b.x1 + reach } : { x0: b.x0 - reach, x1: q.at.x }), y0: q.at.y - t, y1: q.at.y + t, pad: q });
+    else lanes.push({ ...(u.y > 0 ? { y0: q.at.y, y1: b.y1 + reach } : { y0: b.y0 - reach, y1: q.at.y }), x0: q.at.x - t, x1: q.at.x + t, pad: q });
   }
   return lanes;
 }
@@ -2041,27 +2057,51 @@ export function fanoutPours(board: Board, rules: DesignRules, net: string, every
       const mates = fp.pads.filter((q) => q !== pad && q.net === net && q.type === "smd" && q.layers.includes(layer ?? "") && !joined.has(q) && Math.hypot(q.at.x - pad.at.x, q.at.y - pad.at.y) < 1).sort((p, q) => Math.hypot(p.at.x - pad.at.x, p.at.y - pad.at.y) - Math.hypot(q.at.x - pad.at.x, q.at.y - pad.at.y));
       // Two pins of the net side by side: their via straight out from between them, where the pins'
       // own lanes are (the other nets' ways out are on either side).
-      let b: { points: Point[]; via: Point; layer: string; d: number } | undefined;
+      let b: { points: Point[]; via: Point; layer: string; d: number; width?: number } | undefined;
       const mate = mates[0];
       if (layer && mate) {
-        const dx = pad.at.x - fp.at.x, dy = pad.at.y - fp.at.y;
-        const u = Math.abs(dx) >= Math.abs(dy) ? { x: Math.sign(dx) || 1, y: 0 } : { x: 0, y: Math.sign(dy) || 1 };
+        const u = outward(fp, pad);
         const box = copperBox(pad);
         const half = u.x ? (box.x1 - box.x0) / 2 : (box.y1 - box.y0) / 2;
         const v = { x: (pad.at.x + mate.at.x) / 2 + u.x * (half + r + 0.05), y: (pad.at.y + mate.at.y) / 2 + u.y * (half + r + 0.05) };
         if (free(v, layer) && !trackConflicts(others, rules, { a: pad.at, b: v, width: cls.trackWidth, layer, net }).length) b = { points: [pad.at, v], via: v, layer, d: 0 };
       }
-      b ??= viaBeside(pad, cls, rules, net, others, free, board.copperLayers, 1.5);
+      b ??= viaBeside(pad, cls, rules, net, others, free, board.copperLayers, 1.5, 48);
+      // Straight out past the end of the lanes, the track running between the other pins' tracks
+      // (two pins of a wide net on either side leave no spot beside the pin).
+      if (!b && layer) {
+        const u = outward(fp, pad);
+        const box = copperBox(pad);
+        const half = u.x ? (box.x1 - box.x0) / 2 : (box.y1 - box.y0) / 2;
+        const w = Math.min(cls.trackWidth, pad.size.x, pad.size.y) / 2;
+        for (let out = half + 1.5 + r + 0.05; out <= half + 2.5; out += 0.1) {
+          const v = { x: pad.at.x + u.x * out, y: pad.at.y + u.y * out };
+          if (!free(v, layer)) continue;
+          const tb = { x0: Math.min(pad.at.x, v.x) - w, y0: Math.min(pad.at.y, v.y) - w, x1: Math.max(pad.at.x, v.x) + w, y1: Math.max(pad.at.y, v.y) + w };
+          if (lanes.some((ln) => tb.x0 < ln.x1 && ln.x0 < tb.x1 && tb.y0 < ln.y1 && ln.y0 < tb.y1)) break;
+          if (trackConflicts(others, rules, { a: pad.at, b: v, width: 2 * w, layer, net }).length) break;
+          b = { points: [pad.at, v], via: v, layer, d: out, width: 2 * w };
+          break;
+        }
+      }
       if (!b) {
         // No such spot: a pin of its net beside it is better than a via in a way out. One with no way
         // of its own yet takes the via for both, so this pin doesn't count as fanned out.
         if (mates.some((q) => join(q.at, fanned.has(q)))) continue;
-        b = viaBeside(pad, cls, rules, net, others, ok, board.copperLayers, 1.5);
+        // Else in the way of one pin only, not of both beside it: the one with the shortest way to
+        // the rest of its net, which has the most ways round.
+        const reach = (q: Pad) => Math.min(...board.footprints.flatMap((o) => (o === fp ? [] : o.pads.filter((p) => p.net === q.net).map((p) => Math.hypot(p.at.x - q.at.x, p.at.y - q.at.y)))));
+        const near = lanes.filter((ln) => Math.hypot(ln.pad.at.x - pad.at.x, ln.pad.at.y - pad.at.y) < 1.5).sort((p, q) => reach(p.pad) - reach(q.pad));
+        for (const give of near) {
+          b = viaBeside(pad, cls, rules, net, others, (v, l) => ok(v, l) && lanes.every((ln) => ln === give || !circleHitsBox(v, r, ln)), board.copperLayers, 1.5, 48);
+          if (b) break;
+        }
+        b ??= viaBeside(pad, cls, rules, net, others, ok, board.copperLayers, 1.5);
       }
       if (!b) continue;
-      out.push({ runs: [{ layer: b.layer, points: b.points }], vias: [b.via] });
+      out.push({ runs: [{ layer: b.layer, points: b.points, ...(b.width ? { width: b.width } : {}) }], vias: [b.via] });
       placed.push({ shapes: [{ kind: "seg", a: b.via, b: b.via, r }], layers: new Set(board.copperLayers), item: { kind: "via", net, description: `Via [${net}]` }, box: { x0: b.via.x - r, y0: b.via.y - r, x1: b.via.x + r, y1: b.via.y + r } });
-      placed.push(itemOf(net, b.layer, b.points, cls.trackWidth));
+      placed.push(itemOf(net, b.layer, b.points, b.width ?? cls.trackWidth));
       fanned.add(pad);
     }
   }
