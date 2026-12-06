@@ -1043,7 +1043,7 @@ export function autoroutePair(board: Board, rules: DesignRules, p: { from: Point
     });
   const beside = (a: { pad: Pad; fp: Board["footprints"][number] }, b: { pad: Pad }) => partnerPads(board, a.pad, b.pad.net).some((o) => o.pad === b.pad) && !between(a.fp, a.pad, b.pad);
   if (!beside(p0, n0) || !beside(p1, n1)) return undefined;
-  const sz = diffPairSizes(rules, p.net);
+  const sz = diffPairSizes(rules, p.net, n.net);
   const viaPitch = sz.via.size + sz.viaGap;
   const clearance = netClassOf(rules, p.net).clearance;
   const midOf = (a: Pad, b: Pad) => ({ x: (a.at.x + b.at.x) / 2, y: (a.at.y + b.at.y) / 2 });
@@ -1142,7 +1142,7 @@ function withoutJogs(points: Point[], min: number, head: number, tail: number): 
 
 /**
  * The connections of differential pairs (nets named …_P and …_N, or …+ and …-, as KiCad's DRC finds
- * them): each P connection with the partner's connection whose ends lie next to its own (within
+ * them, and USB's …DP and …DM): each P connection with the partner's connection whose ends lie next to its own (within
  * 3 mm, the pads side by side), turned to run the same way. Indices into `connections`.
  */
 export function pairConnections(board: Board, connections: Array<{ from: Point; to: Point; net: string }>): Array<{ p: number; n: number; flip: boolean }> {

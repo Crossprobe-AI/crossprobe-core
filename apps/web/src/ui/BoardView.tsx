@@ -1452,8 +1452,8 @@ export function BoardView({
           const partner = pad && diffPartnerOnBoard(board, pad.pad.net);
           const others = pad && partner ? partnerPads(board, pad.pad, partner) : [];
           const other = others[0];
-          if (!pad || !partner || !other) return setPairNote("Click a pad of a differential pair (nets ending in +/- or P/N)");
-          const sz = diffPairSizes(rules, pad.pad.net);
+          if (!pad || !partner || !other) return setPairNote("Click a pad of a differential pair (nets ending in +/- or P/N, or USB DP/DM)");
+          const sz = diffPairSizes(rules, pad.pad.net, partner);
           // Leave straight out from between the pads (Backspace removes that first step).
           const { mid, escape } = pairEscape(pad.pad, other.pad, pad.fp, sz.width, sz.gap, undefined, netClassOf(rules, pad.pad.net).clearance);
           setPairNote(undefined);

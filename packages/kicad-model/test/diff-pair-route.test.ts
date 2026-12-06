@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse, serialize } from "@crossprobe/kicad-sexpr";
-import { addTrack, addVia, autorouteAll, boardRoot, checkClearance, pairConnections, pairCoupling, parseBoard, projectDesignRules, type MultiLayerRoute } from "../src/index.js";
+import { addTrack, addVia, autorouteAll, boardRoot, checkClearance, diffPairBase, diffPairSizes, pairConnections, pairCoupling, parseBoard, projectDesignRules, routedPairBase, usbPairBase, type MultiLayerRoute } from "../src/index.js";
 
 const KICAD_CLI = process.env.KICAD_CLI;
 let kicad = !!KICAD_CLI;
@@ -117,5 +117,33 @@ describe("a differential pair in Route all", () => {
     expect(p && n).toBeTruthy();
     expect(p!.runs.every((r) => r.width === undefined)).toBe(true);
     expect(pairCoupling(check(text, [p, n], ["D_P", "D_N"]), rules)[0]!.coupled).toBeLessThan(0.5);
+  }, 60_000);
+});
+
+describe("a USB pair named DP and DM", () => {
+  const usb = (text: string) => text.replaceAll('"D_P"', '"USB_DP"').replaceAll('"D_N"', '"USB_DM"');
+  const usbConnections = () => connections().map((c) => ({ ...c, net: c.net === "D_P" ? "USB_DP" : "USB_DM" }));
+
+  it("is a pair to route, though not one KiCad's DRC knows", () => {
+    for (const [a, b] of [["USB_DP", "USB_DM"], ["/USB1_DM", "/USB1_DP"], ["USBDP", "USBDM"], ["DP", "DM"], ["/MCU/USB-DP", "/MCU/USB-DM"]]) {
+      expect(routedPairBase(a!, b!), `${a} ${b}`).toBeDefined();
+      expect(diffPairBase(a!, b!), `${a} ${b}`).toBeUndefined();
+    }
+    // A DP or DM that is not USB data: a display port, a "DUMP" and "DUMM", a name of another pair.
+    for (const [a, b] of [["LCD_DP", "LCD_DN"], ["HDP", "HDM"], ["USB_DP", "USB2_DM"], ["USB_DP", "USB_DP"]]) expect(usbPairBase(a!, b!), `${a} ${b}`).toBeUndefined();
+    expect(routedPairBase("D_P", "D_N")).toBe("D_");
+  });
+
+  it("is routed coupled, the class's clearance apart: KiCad's DRC still asks for it between the two", () => {
+    // The class's pair gap (0.15) is less than its clearance (0.2): a KiCad pair may use it, this one not.
+    expect(diffPairSizes(rules, "D_P", "D_N").gap).toBe(0.15);
+    expect(diffPairSizes(rules, "USB_DP", "USB_DM")).toMatchObject({ width: 0.2, gap: 0.2, viaGap: 0.25 });
+    const text = usb(pcb());
+    const b = parseBoard(text);
+    expect(pairConnections(b, usbConnections())).toEqual([{ p: 1, n: 0, flip: false }]);
+    const [p, n] = autorouteAll(b, rules, usbConnections());
+    expect(p!.runs.every((r) => r.width === 0.2) && n!.runs.every((r) => r.width === 0.2)).toBe(true);
+    expect(coupled(p!, n!, 0.4)).toBeGreaterThan(0.9);
+    expect(pairCoupling(check(text, [p, n], ["USB_DP", "USB_DM"]), rules)[0]!.coupled).toBeGreaterThan(0.9);
   }, 60_000);
 });
