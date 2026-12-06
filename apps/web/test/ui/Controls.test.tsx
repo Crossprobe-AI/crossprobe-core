@@ -130,6 +130,9 @@ describe("plain controls", () => {
         </div>
       </div>,
     );
+    // Measured in the app's own face: the fallback font can make a field a pixel taller (#209).
+    await document.fonts.load('13px "Schibsted Grotesk Variable"', "Snap grid");
+    await document.fonts.ready;
     for (const el of document.querySelectorAll<HTMLElement>("[aria-label]")) {
       if (el.tagName === "BUTTON") continue;
       expect(box(el).height, el.getAttribute("aria-label")!).toBeLessThan(30);
