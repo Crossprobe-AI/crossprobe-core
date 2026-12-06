@@ -245,7 +245,10 @@ export function planCleanup(board: Board, o: CleanupOptions = {}): CleanupPlan {
   const touches = (p: Point, r: number, net: string, layer: string, except: Set<string>) => {
     /** Each hit, with its distance from a point (to tell which end of a track it's nearer). */
     const hit: Array<{ kind: "track" | "via" | "pad" | "zone"; id: string; d: (q: Point) => number }> = [];
-    for (const u of near(p, r, net, layer)) if (!except.has(u.uuid) && segDist(p, u.start, u.end) <= r + u.width / 2) hit.push({ kind: "track", id: u.uuid, d: (q) => segDist(q, u.start, u.end) });
+    // A track's distance from a point is to its nearer end, as KiCad measures it to say which end of a
+    // track lying along it (or wholly inside it) it joins: a stub inside a longer track of its net
+    // joins at one end only, and dangles.
+    for (const u of near(p, r, net, layer)) if (!except.has(u.uuid) && segDist(p, u.start, u.end) <= r + u.width / 2) hit.push({ kind: "track", id: u.uuid, d: (q) => Math.min(dist(q, u.start), dist(q, u.end)) });
     for (const v of around(vgrid, net, p, r)) if (!dead.has(v.uuid) && viaOn(v, layer) && dist(p, v.at) <= r + v.size / 2) hit.push({ kind: "via", id: v.uuid, d: (q) => dist(q, v.at) });
     for (const { pad, polys } of around(pgrid, net, p, r)) if (flashed(pad, layer) && polyDist(p, polys) <= r) hit.push({ kind: "pad", id: pad.uuid ?? `${pad.number}@${pad.at.x},${pad.at.y}`, d: (q) => dist(q, pad.at) });
     for (const f of fillsOf.get(net) ?? []) if (f.layer === layer && p.x >= f.box[0] - r && p.y >= f.box[1] - r && p.x <= f.box[2] + r && p.y <= f.box[3] + r && f.index.dist(p, r) <= r) hit.push({ kind: "zone", id: "zone", d: (q) => f.index.dist(q, Infinity) });
