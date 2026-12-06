@@ -115,6 +115,13 @@ export interface DesignBoard {
    * BGA's inner balls: on 4 layers, a whole-layer plane on In2.Cu leaves them the bottom layer only.
    */
   planes?: DesignPlane[];
+  /**
+   * The board's own rules, for every net no class says otherwise for (KiCad's Default net class):
+   * clearance, track width, via diameter and drill, mm, e.g. a board house's finer process for a
+   * 0.4 mm pitch part ({ "clearance": 0.1, "trackWidth": 0.15 }). The board's minimums come down to
+   * them. What it leaves out stays at KiCad's defaults (0.2 mm clearance and tracks, 0.6/0.3 mm vias).
+   */
+  rules?: DesignRulesSpec;
   /** Wider tracks for nets, e.g. [{ "nets": ["+5V", "+3V3"], "width": 0.5 }]. Net names may use * and ?. */
   trackWidths?: Array<{ nets: string[]; width: number }>;
   /**
@@ -197,6 +204,14 @@ export interface DesignLengthMatch {
 }
 
 /** A net class in a design spec (board.netClasses), in mm. */
+/** The board's default rules in a design spec (board.rules), mm. */
+export interface DesignRulesSpec {
+  clearance?: number;
+  trackWidth?: number;
+  viaDiameter?: number;
+  viaDrill?: number;
+}
+
 export interface DesignNetClass {
   /** Its name in KiCad (default "Class_1", "Class_2", … in order). */
   name?: string;
@@ -531,6 +546,16 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
         if (t.side !== undefined && t.side !== "front" && t.side !== "back") problems.push(`${at}: "side" is front or back`);
       });
     for (const t of b.trackWidths ?? []) if (!Array.isArray(t?.nets) || !(t.width > 0)) problems.push(`"board.trackWidths" entries need "nets" and a "width" in mm`);
+    if (b.rules !== undefined) {
+      const r = b.rules;
+      if (!r || typeof r !== "object" || Array.isArray(r)) problems.push(`"board.rules" is an object of clearance, trackWidth, viaDiameter and viaDrill, in mm`);
+      else {
+        const keys = ["clearance", "trackWidth", "viaDiameter", "viaDrill"] as const;
+        for (const k of Object.keys(r)) if (!(keys as readonly string[]).includes(k)) problems.push(`"board.rules" has no "${k}" (it takes ${keys.join(", ")})`);
+        for (const k of keys) if (r[k] !== undefined && (typeof r[k] !== "number" || !(r[k]! > 0) || r[k]! > 5)) problems.push(`"board.rules.${k}" is a size in mm, more than 0`);
+        if (!((r.viaDrill ?? 0.3) < (r.viaDiameter ?? 0.6))) problems.push(`"board.rules": "viaDrill" must be smaller than "viaDiameter"`);
+      }
+    }
     if (b.currents !== undefined) {
       if (!b.currents || typeof b.currents !== "object" || Array.isArray(b.currents)) problems.push(`"board.currents" maps net names to amperes, e.g. {"+24V": 4}`);
       else
