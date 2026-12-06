@@ -1584,7 +1584,14 @@ export function autorouteAll(board: Board, rules: DesignRules, connections: Arra
   stopAt = Math.min(stopAt, deadline);
   pooling = true;
   try {
-    return routeAll(board, rules, connections, deadline);
+    const first = routeAll(board, rules, connections, deadline, true);
+    // Differential pairs go first, each as one, and stay: on a crowded connector that can shut in a
+    // pin the pair's two nets routed apart leave room for (a USB-C CC pin among the D+/D- pads, whose
+    // duplicated pads then need vias to cross). Then the board is routed again with its pairs apart, and
+    // whichever routes more is kept: routing pairs as pairs never routes less than before.
+    if (first.every(Boolean) || Date.now() > deadline || !pairConnections(board, connections).length) return first;
+    const apart = routeAll(board, rules, connections, deadline, false);
+    return apart.filter(Boolean).length > first.filter(Boolean).length ? apart : first;
   } finally {
     stopAt = before.stopAt;
     pooling = before.pooling;
@@ -1592,7 +1599,7 @@ export function autorouteAll(board: Board, rules: DesignRules, connections: Arra
   }
 }
 
-function routeAll(board: Board, rules: DesignRules, connections: Array<{ from: Point; to: Point; net: string }>, deadline: number): Array<MultiLayerRoute | undefined> {
+function routeAll(board: Board, rules: DesignRules, connections: Array<{ from: Point; to: Point; net: string }>, deadline: number, pairs: boolean): Array<MultiLayerRoute | undefined> {
   const late = () => Date.now() > deadline;
   const base = copperItems(board);
   const routes: Array<MultiLayerRoute | undefined> = [];
@@ -1621,7 +1628,7 @@ function routeAll(board: Board, rules: DesignRules, connections: Array<{ from: P
   // Differential pairs first, each as one (autoroutePair). They stay as they are: lifting one to make
   // room would bring it back as two separate routes. What doesn't fit as a pair is routed apart below.
   const fixed = new Set<number>();
-  for (const pr of pairConnections(board, connections)) {
+  for (const pr of pairs ? pairConnections(board, connections) : []) {
     if (late()) break;
     const cn = connections[pr.n]!;
     const r = autoroutePair(board, rules, connections[pr.p]!, pr.flip ? { from: cn.to, to: cn.from, net: cn.net } : cn, all());
