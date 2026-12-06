@@ -32,6 +32,7 @@ import { stackedPinNumbers } from "./connectivity.js";
 import { expandRepeats, type DesignRepeat } from "./design-repeat.js";
 import { PAPER_SIZES } from "./page-settings.js";
 import { rectangleOutline, type RectCutout } from "./zone-fill.js";
+import { isLegacySymbolLibrary, legacySymbolLibrary } from "./legacy-symbols.js";
 
 export interface DesignPart {
   /** Reference designator, e.g. "U1". */
@@ -332,9 +333,9 @@ export function schematicSymbolLibrary(text: string): string {
 /** A symbol carried in a spec, in embeddable form, with `pinTypes` applied; throws with what is wrong with the text. */
 export function specSymbol(text: string, libId: string, pinTypes?: Record<string, string>): List {
   const lib = libId.slice(0, libId.indexOf(":")), name = libId.slice(libId.indexOf(":") + 1);
-  const t = text.trimStart();
-  if (/^EESchema-LIBRARY/.test(t)) throw new Error("this is a KiCad 5 library (.lib); a .kicad_sym file is needed (open it in KiCad 6 or later and save it, or find the newer file, or a KiCad 6+ .kicad_sch that uses the part)");
-  if (!t.startsWith("(kicad_symbol_lib") && !t.startsWith("(symbol") && !t.startsWith("(kicad_sch")) throw new Error("this is not a KiCad symbol: it should start with (kicad_symbol_lib or (symbol, or be a .kicad_sch that uses the part");
+  // A KiCad 5 library (.lib) is read as the .kicad_sym KiCad would save it as.
+  const t = isLegacySymbolLibrary(text) ? legacySymbolLibrary(text) : text.trimStart();
+  if (!t.startsWith("(kicad_symbol_lib") && !t.startsWith("(symbol") && !t.startsWith("(kicad_sch")) throw new Error("this is not a KiCad symbol: it should start with (kicad_symbol_lib or (symbol, or be a .kicad_sch that uses the part, or a KiCad 5 library (EESchema-LIBRARY)");
   const library = t.startsWith("(symbol") ? `(kicad_symbol_lib\n${t}\n)` : t.startsWith("(kicad_sch") ? schematicSymbolLibrary(t) : t;
   let def: List;
   try {
