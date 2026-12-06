@@ -12,7 +12,7 @@
  * Results are checked again with the clearance checker before they are used.
  */
 import type { Board, Pad } from "./board.js";
-import { copperItems, netClassOf, padShapes, shapeBox, shapeDistance, slotted, trackConflicts, type CopperItem, type DesignRules, type Shape } from "./drc.js";
+import { copperItems, holeShape, netClassOf, padShapes, shapeBox, shapeDistance, slotted, trackConflicts, type CopperItem, type DesignRules, type Shape } from "./drc.js";
 import type { Point } from "./geometry.js";
 import { boardArea } from "./zone-fill.js";
 import { findUnconnected, netIslands, type CopperAnchor } from "./copper.js";
@@ -339,11 +339,11 @@ function owners(g: Grid, board: Board, rules: DesignRules, items: CopperItem[], 
   // an unplated hole's own clearance when that is more (holeClearanceOf).
   const hc = rules.holeClearance ?? 0;
   {
-    const holes: Array<{ at: Point; r: number; net: string; clr: number }> = [];
+    const holes: Array<Hole & { net: string; clr: number }> = [];
     for (const fp of board.footprints)
       for (const pad of fp.pads) {
-        const d = pad.drillSize ? Math.max(pad.drillSize.x, pad.drillSize.y) : pad.drill;
-        if (d) holes.push({ at: pad.at, r: d / 2, net: pad.net, clr: holeClearanceOf(rules, pad, fp) });
+        const h = padHole(pad);
+        if (h) holes.push({ ...h, net: pad.net, clr: holeClearanceOf(rules, pad, fp) });
       }
     for (const v of board.vias) holes.push({ at: v.at, r: v.drill / 2, net: v.net, clr: hc });
     // And the vias of routes made but not on the board yet, among the items (viaHoles).
@@ -352,9 +352,11 @@ function owners(g: Grid, board: Board, rules: DesignRules, items: CopperItem[], 
       if (h.clr <= 0) continue;
       const r = h.r + h.clr + half + slack;
       const id = idOf(h.net);
-      for (let j = Math.max(0, Math.floor((h.at.y - r - y0) / pitch)); j <= Math.min(H - 1, Math.ceil((h.at.y + r - y0) / pitch)); j++)
-        for (let i = Math.max(0, Math.floor((h.at.x - r - x0) / pitch)); i <= Math.min(W - 1, Math.ceil((h.at.x + r - x0) / pitch)); i++)
-          if (Math.hypot(cx(i) - h.at.x, cy(j) - h.at.y) < r) mark(j * W + i, id);
+      const to = h.to ?? h.at;
+      // Round, or a slot: within reach of its middle line.
+      for (let j = Math.max(0, Math.floor((Math.min(h.at.y, to.y) - r - y0) / pitch)); j <= Math.min(H - 1, Math.ceil((Math.max(h.at.y, to.y) + r - y0) / pitch)); j++)
+        for (let i = Math.max(0, Math.floor((Math.min(h.at.x, to.x) - r - x0) / pitch)); i <= Math.min(W - 1, Math.ceil((Math.max(h.at.x, to.x) + r - x0) / pitch)); i++)
+          if (holeGap({ x: cx(i), y: cy(j) }, h) < r - h.r) mark(j * W + i, id);
     }
   }
 
@@ -934,16 +936,16 @@ export function routeWithVias(board: Board, rules: DesignRules, req: MultiLayerR
   // nets' holes away; this is for holes of the same net: its through-hole pads, and the vias of
   // routes made before this one (which are in `items`, not on the board yet).
   const madeVias = viaHoles(rules, items);
-  const noViaNear = (hole: { at: Point; r: number }) => {
+  const noViaNear = (hole: Hole) => {
     if (!via) return;
     const reach = hole.r + req.via.drill / 2 + (rules.minHoleToHole ?? 0.25);
+    const to = hole.to ?? hole.at;
+    const cell = (v: number, o: number) => Math.round((v - o) / g.pitch);
     const n = Math.ceil(reach / g.pitch);
-    const cx = Math.round((hole.at.x - g.x0) / g.pitch), cy = Math.round((hole.at.y - g.y0) / g.pitch);
-    for (let y = Math.max(0, cy - n); y <= Math.min(g.H - 1, cy + n); y++)
-      for (let x = Math.max(0, cx - n); x <= Math.min(g.W - 1, cx + n); x++) {
-        const p = at(y * g.W + x);
-        if (Math.hypot(p.x - hole.at.x, p.y - hole.at.y) < reach - 1e-9) via[y * g.W + x] = 0;
-      }
+    const x0 = Math.max(0, cell(Math.min(hole.at.x, to.x), g.x0) - n), x1 = Math.min(g.W - 1, cell(Math.max(hole.at.x, to.x), g.x0) + n);
+    const y0 = Math.max(0, cell(Math.min(hole.at.y, to.y), g.y0) - n), y1 = Math.min(g.H - 1, cell(Math.max(hole.at.y, to.y), g.y0) + n);
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) if (holeGap(at(y * g.W + x), hole) < reach - hole.r - 1e-9) via[y * g.W + x] = 0;
   };
   if (via) for (const h of [...drilledHoles(board), ...madeVias]) noViaNear(h);
   // Nor in a rule area that keeps vias out (a via is on every layer, so any layer of the area counts).
@@ -2707,9 +2709,11 @@ function trackClearsHoles(board: Board, rules: DesignRules, a: Point, b: Point, 
   };
   for (const fp of board.footprints)
     for (const pad of fp.pads) {
-      const d = pad.drillSize ? Math.max(pad.drillSize.x, pad.drillSize.y) : pad.drill;
+      const h = padHole(pad);
       const clr = holeClearanceOf(rules, pad, fp);
-      if (d && clr > 0 && !(pad.net && pad.net === net) && dist(pad.at) - d / 2 - width / 2 < clr - 1e-6) return false;
+      if (!h || clr <= 0 || (pad.net && pad.net === net)) continue;
+      const gap = h.to ? shapeDistance({ kind: "seg", a, b, r: width / 2 }, { kind: "seg", a: h.at, b: h.to, r: h.r }, clr + 1).dist : dist(h.at) - h.r - width / 2;
+      if (gap < clr - 1e-6) return false;
     }
   if (hc > 0) for (const v of board.vias) if (!(v.net && v.net === net) && dist(v.at) - v.drill / 2 - width / 2 < hc - 1e-6) return false;
   if (hc > 0) for (const v of made) if (!(v.net && v.net === net) && dist(v.at) - v.r - width / 2 < hc - 1e-6) return false;
@@ -2727,13 +2731,35 @@ function holeClearanceOf(rules: DesignRules, pad: Pad, fp: Board["footprints"][n
   return pad.type === "np_thru_hole" ? Math.max(hc, pad.clearance ?? fp.clearance ?? 0, slotted(pad) ? (rules.copperEdgeClearance ?? 0) : 0) : hc;
 }
 
+/** A hole: round (radius r at `at`), or a slot whose middle line runs from `at` to `to`. */
+interface Hole {
+  at: Point;
+  r: number;
+  to?: Point;
+}
+
+/** A pad's hole, a slot along its longer side (an oval drill, a connector's shield tab), or none. */
+function padHole(pad: Pad): Hole | undefined {
+  const h = holeShape(pad);
+  if (!h || h.kind !== "seg" || !h.r) return undefined;
+  return { at: h.a, r: h.r, ...(Math.hypot(h.b.x - h.a.x, h.b.y - h.a.y) > 1e-9 ? { to: h.b } : {}) };
+}
+
+/** How far a point is from a hole's edge (negative inside it). */
+function holeGap(p: Point, h: Hole): number {
+  const b = h.to ?? h.at;
+  const dx = b.x - h.at.x, dy = b.y - h.at.y, L = dx * dx + dy * dy;
+  const t = L ? Math.max(0, Math.min(1, ((p.x - h.at.x) * dx + (p.y - h.at.y) * dy) / L)) : 0;
+  return Math.hypot(p.x - h.at.x - t * dx, p.y - h.at.y - t * dy) - h.r;
+}
+
 /** Every drilled pad hole on the board, of any net. */
-function drilledHoles(board: Pick<Board, "footprints" | "vias">): Array<{ at: Point; r: number }> {
-  const out: Array<{ at: Point; r: number }> = [];
+function drilledHoles(board: Pick<Board, "footprints" | "vias">): Hole[] {
+  const out: Hole[] = [];
   for (const fp of board.footprints)
     for (const pad of fp.pads) {
-      const r = pad.drillSize ? Math.max(pad.drillSize.x, pad.drillSize.y) / 2 : (pad.drill ?? 0) / 2;
-      if (r) out.push({ at: pad.at, r });
+      const h = padHole(pad);
+      if (h) out.push(h);
     }
   for (const v of board.vias) out.push({ at: v.at, r: v.drill / 2 });
   return out;
@@ -2769,11 +2795,11 @@ function holesClear(board: Pick<Board, "footprints" | "vias">, rules: DesignRule
   const h2h = rules.minHoleToHole ?? 0.25;
   for (const fp of board.footprints)
     for (const pad of fp.pads) {
-      const r = pad.drillSize ? Math.max(pad.drillSize.x, pad.drillSize.y) / 2 : (pad.drill ?? 0) / 2;
-      if (!r) continue;
-      const d = Math.hypot(pad.at.x - v.x, pad.at.y - v.y);
-      if (d - r - via.drill / 2 < h2h) return false;
-      if (pad.type === "np_thru_hole" && d - r - via.size / 2 < holeClearanceOf(rules, pad, fp)) return false;
+      const h = padHole(pad);
+      if (!h) continue;
+      const gap = holeGap(v, h);
+      if (gap - via.drill / 2 < h2h) return false;
+      if (pad.type === "np_thru_hole" && gap - via.size / 2 < holeClearanceOf(rules, pad, fp)) return false;
     }
   for (const o of [...board.vias.map((x) => ({ at: x.at, r: x.drill / 2 })), ...extra.map((at) => ({ at, r: via.drill / 2 })), ...more])
     if (Math.hypot(o.at.x - v.x, o.at.y - v.y) - o.r - via.drill / 2 < h2h) return false;
