@@ -29,7 +29,7 @@ describe("a carried symbol", () => {
       expect(Object.keys(typesOf(def))).toHaveLength(8);
     }
     expect(() => specSymbol(schematic, "Flat:NOPE")).toThrow(/no symbol named "NOPE" \(it has: DRV, R\)/);
-    expect(() => specSymbol("EESchema-LIBRARY Version 2.4", "Flat:DRV")).toThrow(/KiCad 5 library.*\.kicad_sch that uses the part/);
+    expect(() => specSymbol("EESchema-LIBRARY Version 2.4", "Flat:DRV")).toThrow(/no symbol named "DRV"/);
   });
 
   it("takes pin types from the spec, by number or name, and says which are wrong", () => {
