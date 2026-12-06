@@ -1,7 +1,7 @@
 /**
  * A route through points chosen by hand (routeThrough), as a person routes in KiCad: through each
- * point in turn, on its layer if it has one, the router finding the way between; or which stretch
- * found no way.
+ * point in turn, on its layer if it has one, the router finding the way between, at the net class's
+ * width or one asked for; or which stretch found no way.
  */
 import { describe, expect, it } from "vitest";
 import { routeThrough, parseBoard, projectDesignRules } from "../src/index.js";
@@ -48,6 +48,16 @@ describe("a route through chosen points", () => {
     expect(on(20, 20, "B.Cu") && on(20.3, 20, "F.Cu")).toBe(true);
     // Each via joins tracks on both layers: none is left dangling.
     for (const v of route.vias) for (const layer of ["F.Cu", "B.Cu"]) expect(route.runs.some((run) => run.layer === layer && run.points.some((p) => Math.hypot(p.x - v.x, p.y - v.y) < 1e-6))).toBe(true);
+  });
+
+  it("is the width asked for, in place of the net class's", () => {
+    const r = routeThrough(board, rules, "A", [{ at: a1 }, { at: { x: 25, y: 14 } }, { at: a2 }], undefined, Infinity, 0.6);
+    const route = (r as { route: { runs: Array<{ width?: number }> } }).route;
+    expect(route.runs.length).toBeGreaterThan(0);
+    expect(route.runs.every((run) => run.width === 0.6)).toBe(true);
+    // Without one, the runs carry none: the net class's applies.
+    const plain = (routeThrough(board, rules, "A", [{ at: a1 }, { at: a2 }]) as { route: { runs: Array<{ width?: number }> } }).route;
+    expect(plain.runs.every((run) => run.width === undefined)).toBe(true);
   });
 
   it("says which stretch finds no way", () => {
