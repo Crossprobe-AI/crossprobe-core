@@ -5,7 +5,7 @@
  * every such pin would take its neighbours' way out.
  */
 import { describe, expect, it } from "vitest";
-import { checkClearance, parseBoard, projectDesignRules } from "@crossprobe/kicad-model";
+import { autorouteConnection, checkClearance, copperItems, parseBoard, projectDesignRules } from "@crossprobe/kicad-model";
 import { Editor } from "../src/edit/ops";
 
 const FILE = "board.kicad_pcb";
@@ -49,3 +49,45 @@ describe("fan-out to the pours, on a fine-pitch part", () => {
     expect(checkClearance(board, projectDesignRules(pro))).toEqual([]);
   });
 });
+
+// An HTSSOP's left row (a stepper driver's): 0.45 × 1.5 mm pins at 0.65 mm pitch, the motor supply VM
+// between two motor outputs whose class asks for 0.4 mm tracks. Their ways out leave 0.5 mm between
+// them, too little for a 0.6 mm via and its clearance: the via goes further out, on VM's own line.
+const hNets = ["S1", "OA", "VM", "OB", "S5"];
+const hPins = hNets.map((n, k) => `(pad "${k + 1}" smd roundrect (at -2.85 ${(k - 2) * 0.65}) (size 1.5 0.45) (layers "F.Cu") (roundrect_rratio 0.25) (net "${n}"))`).join(" ");
+const hTargets = hNets.map((n, k) => `(footprint "T:J" (layer "F.Cu") (uuid "${uuid(10 + k)}") (at 22 ${30 + (k - 2) * 2}) ${text(`J${k + 1}`)} (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu") (net "${n}")))`).join(" ");
+const hPcb = `(kicad_pcb (version 20260206) (generator "test") (general (thickness 1.6))
+  (layers (0 "F.Cu" signal) (2 "B.Cu" signal) (25 "Edge.Cuts" user))
+  (footprint "T:HTSSOP" (layer "F.Cu") (uuid "${uuid(1)}") (at 30 30) ${text("U1")} ${hPins} (pad "29" smd rect (at 0 0) (size 2.8 5) (layers "F.Cu") (net "GND")))
+  ${hTargets}
+  ${zone("VM", 2, 0, box(14, 14, 46, 46))}
+  (gr_rect (start 12 12) (end 48 48) (stroke (width 0.1) (type solid)) (fill no) (layer "Edge.Cuts")))`;
+const hPro = JSON.stringify({
+  board: { design_settings: { rules: { min_track_width: 0.15 } } },
+  net_settings: {
+    classes: [
+      { name: "Default", clearance: 0.2, track_width: 0.2, via_diameter: 0.6, via_drill: 0.3 },
+      { name: "Motor", clearance: 0.2, track_width: 0.4, via_diameter: 0.6, via_drill: 0.3 },
+    ],
+    netclass_patterns: [{ netclass: "Motor", pattern: "O*" }],
+  },
+});
+
+describe("fan-out of a supply pin between two wide outputs", () => {
+  const board = parseBoard(new Editor().apply({ [FILE]: hPcb, "board.kicad_pro": hPro }, [{ op: "stitchPours", file: FILE, fanout: true }])[FILE]!);
+  const rules = projectDesignRules(hPro);
+
+  it("puts the via past the outputs' ways out, so each still leaves straight at its width", () => {
+    const vias = board.vias.filter((v) => v.net === "VM");
+    expect(vias).toHaveLength(1);
+    expect(vias[0]!.at.y).toBeCloseTo(30, 6); // on VM's own line
+    expect(vias[0]!.at.x).toBeLessThan(30 - 2.85 - 0.75 - 1.5 + 0.3); // past the 1.5 mm the outputs need straight out
+    for (const net of ["OA", "OB", "S1", "S5"]) {
+      const from = board.footprints[0]!.pads.find((p) => p.net === net)!.at;
+      const to = board.footprints.find((f) => f.reference !== "U1" && f.pads[0]!.net === net)!.pads[0]!.at;
+      expect(autorouteConnection(board, rules, { from, to, net }, copperItems(board)), net).toBeDefined();
+    }
+    expect(checkClearance(board, rules)).toEqual([]);
+  });
+});
+
