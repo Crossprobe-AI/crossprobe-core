@@ -5,8 +5,8 @@
   xmlns:xlink="http://www.w3.org/1999/xlink"
  
   version="1.1"
-  width="27.324mm" height="26.94mm" viewBox="-0.081 0.198 27.324 26.94">
-<rect x="-0.081" y="0.198" width="27.324" height="26.94" fill="#1b1d22" />
+  width="27.324mm" height="26.934mm" viewBox="-0.081 0.198 27.324 26.934">
+<rect x="-0.081" y="0.198" width="27.324" height="26.934" fill="#1b1d22" />
 <title>MAX II EPM570 CPLD, 256-ball BGA, minimal: PCB layout</title>
   <desc>PCB layout of MAX II EPM570 CPLD, 256-ball BGA, minimal</desc>
 <g style="fill:#000000; fill-opacity:1.000;stroke:#000000; stroke-opacity:1.000;
@@ -378,12 +378,12 @@ stroke-linecap:round; stroke-linejoin:round;"
 <circle cx="11.518" cy="14.508" r="0.300" /> 
 <circle cx="12.518" cy="12.508" r="0.300" /> 
 <circle cx="14.518" cy="14.508" r="0.300" /> 
-<circle cx="9.038" cy="2.638" r="0.300" /> 
-<circle cx="13.038" cy="2.638" r="0.300" /> 
-<circle cx="17.038" cy="2.638" r="0.300" /> 
-<circle cx="9.038" cy="25.638" r="0.300" /> 
-<circle cx="13.038" cy="25.638" r="0.300" /> 
-<circle cx="17.038" cy="25.638" r="0.300" /> 
+<circle cx="9.120" cy="2.632" r="0.300" /> 
+<circle cx="13.120" cy="2.632" r="0.300" /> 
+<circle cx="17.120" cy="2.632" r="0.300" /> 
+<circle cx="9.120" cy="25.632" r="0.300" /> 
+<circle cx="13.120" cy="25.632" r="0.300" /> 
+<circle cx="17.120" cy="25.632" r="0.300" /> 
 <circle cx="2.648" cy="11.028" r="0.300" /> 
 <circle cx="2.648" cy="15.028" r="0.300" /> 
 <circle cx="25.648" cy="11.028" r="0.300" /> 
@@ -1848,12 +1848,12 @@ Z" />
 <circle cx="11.518" cy="14.508" r="0.300" /> 
 <circle cx="12.518" cy="12.508" r="0.300" /> 
 <circle cx="14.518" cy="14.508" r="0.300" /> 
-<circle cx="9.038" cy="2.638" r="0.300" /> 
-<circle cx="13.038" cy="2.638" r="0.300" /> 
-<circle cx="17.038" cy="2.638" r="0.300" /> 
-<circle cx="9.038" cy="25.638" r="0.300" /> 
-<circle cx="13.038" cy="25.638" r="0.300" /> 
-<circle cx="17.038" cy="25.638" r="0.300" /> 
+<circle cx="9.120" cy="2.632" r="0.300" /> 
+<circle cx="13.120" cy="2.632" r="0.300" /> 
+<circle cx="17.120" cy="2.632" r="0.300" /> 
+<circle cx="9.120" cy="25.632" r="0.300" /> 
+<circle cx="13.120" cy="25.632" r="0.300" /> 
+<circle cx="17.120" cy="25.632" r="0.300" /> 
 <circle cx="2.648" cy="11.028" r="0.300" /> 
 <circle cx="2.648" cy="15.028" r="0.300" /> 
 <circle cx="25.648" cy="11.028" r="0.300" /> 
@@ -2169,22 +2169,22 @@ L4.018 14.008
 stroke:#4D7FC4; stroke-width:0.250; stroke-opacity:1; 
 stroke-linecap:round; stroke-linejoin:round;">
 <path d="M9.038 2.008
-L9.038 2.638
+L9.120 2.632
 " />
 <path d="M13.038 2.008
-L13.038 2.638
+L13.120 2.632
 " />
 <path d="M17.038 2.008
-L17.038 2.638
+L17.120 2.632
 " />
 <path d="M9.038 25.008
-L9.038 25.638
+L9.120 25.632
 " />
 <path d="M13.038 25.008
-L13.038 25.638
+L13.120 25.632
 " />
 <path d="M17.038 25.008
-L17.038 25.638
+L17.120 25.632
 " />
 <path d="M2.018 11.028
 L2.648 11.028
@@ -2429,12 +2429,12 @@ L23.018 4.008
 <circle cx="11.518" cy="14.508" r="0.150" /> 
 <circle cx="12.518" cy="12.508" r="0.150" /> 
 <circle cx="14.518" cy="14.508" r="0.150" /> 
-<circle cx="9.038" cy="2.638" r="0.150" /> 
-<circle cx="13.038" cy="2.638" r="0.150" /> 
-<circle cx="17.038" cy="2.638" r="0.150" /> 
-<circle cx="9.038" cy="25.638" r="0.150" /> 
-<circle cx="13.038" cy="25.638" r="0.150" /> 
-<circle cx="17.038" cy="25.638" r="0.150" /> 
+<circle cx="9.120" cy="2.632" r="0.150" /> 
+<circle cx="13.120" cy="2.632" r="0.150" /> 
+<circle cx="17.120" cy="2.632" r="0.150" /> 
+<circle cx="9.120" cy="25.632" r="0.150" /> 
+<circle cx="13.120" cy="25.632" r="0.150" /> 
+<circle cx="17.120" cy="25.632" r="0.150" /> 
 <circle cx="2.648" cy="11.028" r="0.150" /> 
 <circle cx="2.648" cy="15.028" r="0.150" /> 
 <circle cx="25.648" cy="11.028" r="0.150" /> 
