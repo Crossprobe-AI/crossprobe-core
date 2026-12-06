@@ -1379,7 +1379,8 @@ export function autorouteConnection(board: Board, rules: DesignRules, c: { from:
  * `failed` to the next).
  *
  * `deadline` (a `Date.now()` time): a search still running then gives up, and the stretch it was on
- * counts as failed, with `late` set.
+ * counts as failed, with `late` set. `width`: the track width, in place of the net class's; each run
+ * carries it (a neck out of a pad too narrow for it keeps its own).
  */
 export function routeThrough(
   board: Board,
@@ -1388,18 +1389,20 @@ export function routeThrough(
   points: Array<{ at: Point; layer?: string }>,
   items: CopperItem[] = copperItems(board),
   deadline = Infinity,
+  width?: number,
 ): { route: MultiLayerRoute } | { failed: number; late?: true } {
   const before = stopAt;
   stopAt = Math.min(stopAt, deadline);
   try {
-    return through(board, rules, net, points, items, deadline);
+    return through(board, rules, net, points, items, deadline, width);
   } finally {
     stopAt = before;
   }
 }
 
-function through(board: Board, rules: DesignRules, net: string, points: Array<{ at: Point; layer?: string }>, items: CopperItem[], deadline: number): { route: MultiLayerRoute } | { failed: number; late?: true } {
+function through(board: Board, rules: DesignRules, net: string, points: Array<{ at: Point; layer?: string }>, items: CopperItem[], deadline: number, width?: number): { route: MultiLayerRoute } | { failed: number; late?: true } {
   const cls = netClassOf(rules, net);
+  const w = width ?? cls.trackWidth;
   const layers = routingLayers(board, net);
   const runs: MultiLayerRoute["runs"] = [];
   const vias: Point[] = [];
@@ -1415,7 +1418,7 @@ function through(board: Board, rules: DesignRules, net: string, points: Array<{ 
     const fromLayers = arrived ? [arrived] : a.layer ? [a.layer] : k > 0 ? layers : undefined;
     const toLayers = b.layer ? [b.layer] : k + 2 < points.length ? layers : undefined;
     const all = plus(items, made);
-    const leg = routeWithVias(board, rules, { from: a.at, to: b.at, net, width: cls.trackWidth, via: { size: cls.viaDiameter, drill: cls.viaDrill }, layers, fromLayers, toLayers }, all) ?? leavingPads(board, rules, net, a.at, b.at, layers, fromLayers, toLayers, all);
+    const leg = routeWithVias(board, rules, { from: a.at, to: b.at, net, width: w, via: { size: cls.viaDiameter, drill: cls.viaDrill }, layers, fromLayers, toLayers }, all) ?? leavingPads(board, rules, net, a.at, b.at, layers, fromLayers, toLayers, all, w);
     if (!leg) return Date.now() > deadline ? { failed: k, late: true } : { failed: k };
     // A stretch that goes on on the layer the last one ended on continues its run.
     for (const run of leg.runs) {
@@ -1426,8 +1429,10 @@ function through(board: Board, rules: DesignRules, net: string, points: Array<{ 
     vias.push(...leg.vias);
     // On the point's own layer when it has one: a via that lands on the point leaves no run there.
     arrived = b.layer ?? leg.runs.at(-1)?.layer ?? arrived;
-    made = [...made, ...leg.runs.map((run) => itemOf(net, run.layer, run.points, run.width ?? cls.trackWidth)), ...leg.vias.map(viaItem)];
+    made = [...made, ...leg.runs.map((run) => itemOf(net, run.layer, run.points, run.width ?? w)), ...leg.vias.map(viaItem)];
   }
+  // A width asked for is written on the runs that have none of their own (a neck keeps its own).
+  if (width !== undefined) for (const run of runs) run.width ??= width;
   return { route: { runs, vias } };
 }
 
@@ -1437,9 +1442,8 @@ function through(board: Board, rules: DesignRules, net: string, points: Array<{ 
  * it, at the net's width, or by a neck where that width can't pass between the pads of its own
  * footprint (a fine-pitch pin of a wide net), and widening once clear.
  */
-function leavingPads(board: Board, rules: DesignRules, net: string, from: Point, to: Point, layers: string[], fromLayers: string[] | undefined, toLayers: string[] | undefined, items: CopperItem[]): MultiLayerRoute | undefined {
+function leavingPads(board: Board, rules: DesignRules, net: string, from: Point, to: Point, layers: string[], fromLayers: string[] | undefined, toLayers: string[] | undefined, items: CopperItem[], width: number): MultiLayerRoute | undefined {
   const cls = netClassOf(rules, net);
-  const width = cls.trackWidth;
   const exits = (at: Point, allowed: string[] | undefined) => {
     const stubs = padStubs(board, rules, items, at, net, width);
     return (stubs.length ? stubs : padNecks(board, rules, items, at, net, width)).filter((st) => !allowed || allowed.includes(st.layer));
@@ -1842,6 +1846,40 @@ function routeAll(board: Board, rules: DesignRules, connections: Array<{ from: P
  * each lifting at most `lift` others.
  */
 const REROUTE = { ratio: 2, excess: 8, gain: 0.7, most: 16, lift: 5 };
+
+/**
+ * Stitching vias for `net`: on a grid `pitch` mm apart (default 2), over `area` (default the net's
+ * pours), wherever the net's filled copper covers the via's whole ring on two copper layers or more,
+ * so each via joins its pours on those layers. Each keeps every clearance a routed via keeps (other
+ * nets' copper, holes, pads, no-via areas). Fill the zones first; refill after adding them.
+ */
+export function stitchVias(board: Board, rules: DesignRules, net: string, opts: { area?: { x0: number; y0: number; x1: number; y1: number }; pitch?: number } = {}): Point[] {
+  const fills = board.zones.filter((z) => !z.keepout && z.net === net).flatMap((z) => z.fills);
+  if (new Set(fills.map((f) => f.layer)).size < 2) return [];
+  const cls = netClassOf(rules, net);
+  const r = cls.viaDiameter / 2;
+  const pitch = Math.max(opts.pitch ?? 2, cls.viaDiameter + (rules.minHoleToHole ?? 0.25));
+  const pts = fills.flatMap((f) => f.points);
+  const box = opts.area ?? { x0: Math.min(...pts.map((q) => q.x)), y0: Math.min(...pts.map((q) => q.y)), x1: Math.max(...pts.map((q) => q.x)), y1: Math.max(...pts.map((q) => q.y)) };
+  const items = copperItems(board).filter((it) => it.item.kind !== "zone");
+  // The ring is covered where its centre and eight points round its edge are in the fill.
+  const ring = (v: Point) => [v, ...Array.from({ length: 8 }, (_, k) => ({ x: v.x + r * Math.cos((k * Math.PI) / 4), y: v.y + r * Math.sin((k * Math.PI) / 4) }))];
+  const covers = (v: Point) => new Set(fills.filter((f) => ring(v).every((q) => insidePolygon(f.points, q))).map((f) => f.layer)).size >= 2;
+  const out: Point[] = [];
+  // The grid is centred in the area, so its margins match.
+  const nx = Math.floor((box.x1 - box.x0) / pitch), ny = Math.floor((box.y1 - box.y0) / pitch);
+  const ox = box.x0 + (box.x1 - box.x0 - nx * pitch) / 2, oy = box.y0 + (box.y1 - box.y0 - ny * pitch) / 2;
+  for (let iy = 0; iy <= ny; iy++)
+    for (let ix = 0; ix <= nx; ix++) {
+      const v = { x: Math.round((ox + ix * pitch) * 1e4) / 1e4, y: Math.round((oy + iy * pitch) * 1e4) / 1e4 };
+      if (!covers(v) || inNoViaArea(board, v, r)) continue;
+      if (!holesClear(board, rules, v, { size: cls.viaDiameter, drill: cls.viaDrill }, out)) continue;
+      if (!holeClearOfCopper(items, rules, v, cls.viaDrill, net) || !viaOffPads(items, v, r)) continue;
+      if (board.copperLayers.some((l) => trackConflicts(items, rules, { a: v, b: v, width: cls.viaDiameter, layer: l, net }).length)) continue;
+      out.push(v);
+    }
+  return out;
+}
 
 /**
  * Pieces of a poured net that the pour doesn't reach (an SMD pad hemmed in by tracks on its own

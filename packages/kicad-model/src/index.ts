@@ -38,6 +38,7 @@ export * from "./odb.js";
 export * from "./drc-checks.js";
 export * from "./design-block-board.js";
 export * from "./design-spec.js";
+export * from "./legacy-symbols.js";
 export * from "./design-repeat.js";
 export * from "./autoroute.js";
 export * from "./diff-pair.js";
