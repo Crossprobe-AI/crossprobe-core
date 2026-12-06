@@ -2109,7 +2109,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 99.06) (xy 175.26 99.06)
+			(xy 86.36 100.33) (xy 86.36 97.79)
 		)
 		(stroke
 			(width 0)
@@ -2119,7 +2119,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 101.6) (xy 175.26 101.6)
+			(xy 86.36 107.95) (xy 86.36 110.49)
 		)
 		(stroke
 			(width 0)
@@ -2129,7 +2129,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 104.14) (xy 175.26 104.14)
+			(xy 177.8 99.06) (xy 175.26 99.06)
 		)
 		(stroke
 			(width 0)
@@ -2139,7 +2139,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 106.68) (xy 175.26 106.68)
+			(xy 177.8 101.6) (xy 175.26 101.6)
 		)
 		(stroke
 			(width 0)
@@ -2149,7 +2149,7 @@
 	)
 	(wire
 		(pts
-			(xy 132.08 68.58) (xy 132.08 73.66)
+			(xy 177.8 104.14) (xy 175.26 104.14)
 		)
 		(stroke
 			(width 0)
@@ -2159,7 +2159,7 @@
 	)
 	(wire
 		(pts
-			(xy 142.24 81.28) (xy 142.24 86.36)
+			(xy 177.8 106.68) (xy 175.26 106.68)
 		)
 		(stroke
 			(width 0)
@@ -2169,7 +2169,7 @@
 	)
 	(wire
 		(pts
-			(xy 111.76 99.06) (xy 111.76 101.6)
+			(xy 132.08 68.58) (xy 132.08 73.66)
 		)
 		(stroke
 			(width 0)
@@ -2179,13 +2179,33 @@
 	)
 	(wire
 		(pts
-			(xy 111.76 101.6) (xy 111.76 104.14)
+			(xy 142.24 81.28) (xy 142.24 86.36)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "519db359-0d85-4850-99da-a6b445c2ddbd")
+	)
+	(wire
+		(pts
+			(xy 111.76 99.06) (xy 111.76 101.6)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "54e11a6c-6763-43d7-9815-82a3eb978b18")
+	)
+	(wire
+		(pts
+			(xy 111.76 101.6) (xy 111.76 104.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cdfc1eaa-ccde-477a-a515-1fd524376605")
 	)
 	(label "OB2"
 		(at 144.78 111.76 0)
@@ -2195,7 +2215,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "54e11a6c-6763-43d7-9815-82a3eb978b18")
+		(uuid "6440b400-b188-4ac3-b4c0-09e8e108872b")
 	)
 	(label "ENN"
 		(at 109.22 109.22 180)
@@ -2205,7 +2225,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "cdfc1eaa-ccde-477a-a515-1fd524376605")
+		(uuid "b0ebb36c-3c1e-47f8-99c0-ee15d5351a81")
 	)
 	(label "CPO"
 		(at 144.78 91.44 0)
@@ -2215,7 +2235,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "6440b400-b188-4ac3-b4c0-09e8e108872b")
+		(uuid "17842c0a-a20c-4f06-b576-888e80fe9b82")
 	)
 	(label "CPI"
 		(at 144.78 96.52 0)
@@ -2225,7 +2245,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "b0ebb36c-3c1e-47f8-99c0-ee15d5351a81")
+		(uuid "5c132ca2-af62-4398-a627-e8031556c739")
 	)
 	(label "5VOUT"
 		(at 144.78 81.28 0)
@@ -2235,7 +2255,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "17842c0a-a20c-4f06-b576-888e80fe9b82")
+		(uuid "1c244124-a537-4eca-a2da-e80a1bc9d7e4")
 	)
 	(label "DIAG"
 		(at 109.22 116.84 180)
@@ -2245,7 +2265,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "5c132ca2-af62-4398-a627-e8031556c739")
+		(uuid "2f3ee1f9-9a85-4178-bcad-8a4009160ac1")
 	)
 	(label "INDEX"
 		(at 109.22 119.38 180)
@@ -2255,7 +2275,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "1c244124-a537-4eca-a2da-e80a1bc9d7e4")
+		(uuid "bd361d1b-7b71-4475-a649-ea98600ef3f6")
 	)
 	(label "PDN_UART"
 		(at 109.22 93.98 180)
@@ -2265,7 +2285,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "2f3ee1f9-9a85-4178-bcad-8a4009160ac1")
+		(uuid "34a4a5ec-ce3d-4a63-a15b-1d761bc232f9")
 	)
 	(label "STEP"
 		(at 109.22 81.28 180)
@@ -2275,7 +2295,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "bd361d1b-7b71-4475-a649-ea98600ef3f6")
+		(uuid "9936c67c-d256-4933-87c1-9de3cca1e2ac")
 	)
 	(label "DIR"
 		(at 109.22 83.82 180)
@@ -2285,7 +2305,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "34a4a5ec-ce3d-4a63-a15b-1d761bc232f9")
+		(uuid "9c461c36-259d-424f-9a3d-5a4e63e6c437")
 	)
 	(label "OA2"
 		(at 144.78 104.14 0)
@@ -2295,7 +2315,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "9936c67c-d256-4933-87c1-9de3cca1e2ac")
+		(uuid "7e5e6390-05d2-4f7a-852f-e7f77ea3db1d")
 	)
 	(label "BRA"
 		(at 144.78 116.84 0)
@@ -2305,7 +2325,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "9c461c36-259d-424f-9a3d-5a4e63e6c437")
+		(uuid "d2432077-0737-47a6-90b4-f589c5c0b258")
 	)
 	(label "OA1"
 		(at 144.78 101.6 0)
@@ -2315,7 +2335,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "7e5e6390-05d2-4f7a-852f-e7f77ea3db1d")
+		(uuid "5cff4900-8036-4700-b4df-3201e816cc01")
 	)
 	(label "OB1"
 		(at 144.78 109.22 0)
@@ -2325,7 +2345,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "d2432077-0737-47a6-90b4-f589c5c0b258")
+		(uuid "87792429-8fa2-4a0c-901a-4eab58c1708e")
 	)
 	(label "BRB"
 		(at 144.78 119.38 0)
@@ -2335,7 +2355,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "5cff4900-8036-4700-b4df-3201e816cc01")
+		(uuid "450e9e40-a95e-42cb-b484-eea8d8d4e223")
 	)
 	(label "CPO"
 		(at 177.8 74.93 90)
@@ -2345,7 +2365,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "87792429-8fa2-4a0c-901a-4eab58c1708e")
+		(uuid "20cd9e82-5aba-4137-ab43-95ea51340a5f")
 	)
 	(label "CPI"
 		(at 177.8 87.63 270)
@@ -2355,7 +2375,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "450e9e40-a95e-42cb-b484-eea8d8d4e223")
+		(uuid "b292537e-80c0-45f6-b0cf-d8b6429d4e3e")
 	)
 	(label "5VOUT"
 		(at 165.1 74.93 90)
@@ -2365,7 +2385,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "20cd9e82-5aba-4137-ab43-95ea51340a5f")
+		(uuid "741fd6fc-022f-4b81-a103-10e517332d98")
 	)
 	(label "BRA"
 		(at 165.1 118.11 90)
@@ -2375,7 +2395,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "b292537e-80c0-45f6-b0cf-d8b6429d4e3e")
+		(uuid "ff0dc75e-774f-4d40-bdc1-00703583aa6e")
 	)
 	(label "BRB"
 		(at 177.8 118.11 90)
@@ -2385,7 +2405,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "741fd6fc-022f-4b81-a103-10e517332d98")
+		(uuid "e6bb9743-3b87-4ea1-ad98-0b3ef0a472dc")
 	)
 	(label "UART_TX"
 		(at 74.93 134.62 180)
@@ -2395,7 +2415,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "ff0dc75e-774f-4d40-bdc1-00703583aa6e")
+		(uuid "1da22ae6-8b2b-4584-8f28-573319a19851")
 	)
 	(label "PDN_UART"
 		(at 87.63 134.62 0)
@@ -2405,7 +2425,17 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "e6bb9743-3b87-4ea1-ad98-0b3ef0a472dc")
+		(uuid "563a434c-22bc-4064-a8fa-9bc11c7cb8e9")
+	)
+	(label "ENN"
+		(at 86.36 110.49 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "47dffe16-193f-4b74-9bfd-dcc6851d09a4")
 	)
 	(label "OA1"
 		(at 175.26 99.06 180)
@@ -2415,7 +2445,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "1da22ae6-8b2b-4584-8f28-573319a19851")
+		(uuid "8f0ffb41-9883-4966-bb49-2e7cecc51c5b")
 	)
 	(label "OA2"
 		(at 175.26 101.6 180)
@@ -2425,7 +2455,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "563a434c-22bc-4064-a8fa-9bc11c7cb8e9")
+		(uuid "6b43e2ad-d653-4a4d-8a61-fa36377192d6")
 	)
 	(label "OB1"
 		(at 175.26 104.14 180)
@@ -2435,7 +2465,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "47dffe16-193f-4b74-9bfd-dcc6851d09a4")
+		(uuid "d79daf38-733e-4f75-b99b-9d33dd388d7e")
 	)
 	(label "OB2"
 		(at 175.26 106.68 180)
@@ -2445,25 +2475,25 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "8f0ffb41-9883-4966-bb49-2e7cecc51c5b")
+		(uuid "c4c44347-01ac-4e38-be26-15bffb4ea8c0")
 	)
 	(junction
 		(at 142.24 81.28)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "6b43e2ad-d653-4a4d-8a61-fa36377192d6")
+		(uuid "235f6cd7-d9f4-4b96-9e13-f1e024b866a1")
 	)
 	(junction
 		(at 111.76 99.06)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "d79daf38-733e-4f75-b99b-9d33dd388d7e")
+		(uuid "1ed4fae8-bc52-4853-bd0a-31b71f8c830c")
 	)
 	(junction
 		(at 111.76 101.6)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "c4c44347-01ac-4e38-be26-15bffb4ea8c0")
+		(uuid "fa00e929-5a6b-46f0-a86a-2ed54801810c")
 	)
 	(symbol
 		(lib_id "Driver_Motor:TMC2209-LA")
@@ -2473,7 +2503,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "235f6cd7-d9f4-4b96-9e13-f1e024b866a1")
+		(uuid "a920e65f-5833-4bc7-9da8-8edeecbbe346")
 		(property "Reference" "U1"
 			(at 115.316 74.676 0)
 			(show_name no)
@@ -2528,91 +2558,91 @@
 			)
 		)
 		(pin "1"
-			(uuid "1ed4fae8-bc52-4853-bd0a-31b71f8c830c")
-		)
-		(pin "2"
-			(uuid "fa00e929-5a6b-46f0-a86a-2ed54801810c")
-		)
-		(pin "3"
-			(uuid "a920e65f-5833-4bc7-9da8-8edeecbbe346")
-		)
-		(pin "4"
 			(uuid "d1b569ee-1274-43af-9dcf-65049e0e7f45")
 		)
-		(pin "5"
+		(pin "2"
 			(uuid "d691dbc0-178c-47a0-afcb-c148eed67d28")
 		)
-		(pin "6"
+		(pin "3"
 			(uuid "ebf1c278-a34b-4e89-a55a-27de6de02b2f")
 		)
-		(pin "7"
+		(pin "4"
 			(uuid "9b07e543-1c2d-46bd-9f64-acd0984e3f2e")
 		)
-		(pin "8"
+		(pin "5"
 			(uuid "d2eb063d-60d7-48fc-9f99-5849eda51688")
 		)
-		(pin "9"
+		(pin "6"
 			(uuid "2722d383-3941-4624-8ce6-a0f0d285d557")
 		)
-		(pin "10"
+		(pin "7"
 			(uuid "4b6244ec-a4f7-49f6-b63f-3596d9aa888c")
 		)
-		(pin "11"
+		(pin "8"
 			(uuid "de6053a8-9092-4875-8a4f-61f004bd4a2d")
 		)
-		(pin "12"
+		(pin "9"
 			(uuid "35286cdd-ebca-4f99-906d-e1450e8fc201")
 		)
-		(pin "13"
+		(pin "10"
 			(uuid "0c2ba262-70e4-45ad-b3c3-158c8f0ca243")
 		)
-		(pin "14"
+		(pin "11"
 			(uuid "25085f84-5474-4da1-b403-9412c57fe637")
 		)
-		(pin "15"
+		(pin "12"
 			(uuid "15739017-693b-4b32-b799-0c7dcbd11758")
 		)
-		(pin "16"
+		(pin "13"
 			(uuid "1c305148-d919-4976-88b8-6a5b8d91c265")
 		)
-		(pin "17"
+		(pin "14"
 			(uuid "c1a3672e-ce35-40ba-b152-82427ec455d6")
 		)
-		(pin "18"
+		(pin "15"
 			(uuid "f0ecb1b9-0d3d-44f1-9989-5b3064587e78")
 		)
-		(pin "19"
+		(pin "16"
 			(uuid "62fc6693-e782-4cb2-b4a1-2a6df1dfd04c")
 		)
-		(pin "20"
+		(pin "17"
 			(uuid "67b3a373-55f3-4c00-a69c-4b5bd4dc9428")
 		)
-		(pin "21"
+		(pin "18"
 			(uuid "0aaf4316-d7a6-40c8-8e8c-472c138534f2")
 		)
-		(pin "22"
+		(pin "19"
 			(uuid "0c55d09e-dca4-404c-8f46-c8991fb7c84b")
 		)
-		(pin "23"
+		(pin "20"
 			(uuid "f0964082-f828-407a-a387-f297ab39a26f")
 		)
-		(pin "24"
+		(pin "21"
 			(uuid "6728a80a-9481-477b-8cc7-d1757f6efe04")
 		)
-		(pin "25"
+		(pin "22"
 			(uuid "a7be127c-6263-40a9-82c6-d981871bab54")
 		)
-		(pin "26"
+		(pin "23"
 			(uuid "c37c5e3e-637b-488d-83c2-b2dba3c51468")
 		)
-		(pin "27"
+		(pin "24"
 			(uuid "4e690211-88a8-4da4-baed-8280bc2c9d35")
 		)
-		(pin "28"
+		(pin "25"
 			(uuid "158e9213-26ef-4370-b052-67d2c33326b1")
 		)
-		(pin "29"
+		(pin "26"
 			(uuid "ff534504-0ee9-4760-80b6-6ab2710ce8d6")
+		)
+		(pin "27"
+			(uuid "721ace23-1ecd-4579-b9ec-2c2cd53b1776")
+		)
+		(pin "28"
+			(uuid "eb147b6d-af50-4b93-9f38-f0715b7c608f")
+		)
+		(pin "29"
+			(uuid "af43fa2e-6c39-4883-ae54-74076d2ed6aa")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -2631,7 +2661,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "721ace23-1ecd-4579-b9ec-2c2cd53b1776")
+		(uuid "fb5af60c-7a7c-4303-9841-beb0d9678bbf")
 		(property "Reference" "#PWR0001"
 			(at 127 135.89 0)
 			(show_name no)
@@ -2687,7 +2717,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "eb147b6d-af50-4b93-9f38-f0715b7c608f")
+			(uuid "fa63f7c4-15ab-4ba3-82e4-6b63ed2c3704")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -2706,7 +2736,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "af43fa2e-6c39-4883-ae54-74076d2ed6aa")
+		(uuid "4e260262-06d6-4404-8de8-9cec05182a8a")
 		(property "Reference" "#PWR0002"
 			(at 109.22 105.41 0)
 			(show_name no)
@@ -2763,7 +2793,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "fb5af60c-7a7c-4303-9841-beb0d9678bbf")
+			(uuid "97133211-79d8-4815-be76-fd3ed0bd573a")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -2782,7 +2812,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "fa63f7c4-15ab-4ba3-82e4-6b63ed2c3704")
+		(uuid "4cb5731d-9a90-4764-a118-0553773d312a")
 		(property "Reference" "#PWR0003"
 			(at 109.22 95.25 0)
 			(show_name no)
@@ -2839,7 +2869,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "4e260262-06d6-4404-8de8-9cec05182a8a")
+			(uuid "cc6c0770-3331-4c64-9d8c-02a162d179b5")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -2858,7 +2888,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "97133211-79d8-4815-be76-fd3ed0bd573a")
+		(uuid "945d2063-e6f3-4461-8f4c-23647de21766")
 		(property "Reference" "#PWR0004"
 			(at 124.46 74.93 0)
 			(show_name no)
@@ -2914,7 +2944,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "4cb5731d-9a90-4764-a118-0553773d312a")
+			(uuid "9e653e8a-745a-4368-8cb9-12e22686cf00")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -2933,7 +2963,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "cc6c0770-3331-4c64-9d8c-02a162d179b5")
+		(uuid "c90a4d06-1bea-4ff2-a9cb-5395bb2b3161")
 		(property "Reference" "#PWR0005"
 			(at 109.22 118.11 0)
 			(show_name no)
@@ -2990,7 +3020,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "945d2063-e6f3-4461-8f4c-23647de21766")
+			(uuid "e55e1831-454d-4ebb-b2ef-e3bb12fc1531")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -3009,7 +3039,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "9e653e8a-745a-4368-8cb9-12e22686cf00")
+		(uuid "ef60a795-9c88-4f3f-991e-6e122af6e6b8")
 		(property "Reference" "#PWR0006"
 			(at 127 74.93 0)
 			(show_name no)
@@ -3066,7 +3096,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "c90a4d06-1bea-4ff2-a9cb-5395bb2b3161")
+			(uuid "d2750f94-54f2-48ba-93a3-aeabd5249985")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -3085,7 +3115,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "e55e1831-454d-4ebb-b2ef-e3bb12fc1531")
+		(uuid "d8610d4f-494f-4f9b-8dcd-517e1ce373aa")
 		(property "Reference" "C1"
 			(at 178.435 78.74 0)
 			(show_name no)
@@ -3142,10 +3172,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "ef60a795-9c88-4f3f-991e-6e122af6e6b8")
+			(uuid "f25fa464-5e29-4258-b1b2-7d241dc4cb18")
 		)
 		(pin "2"
-			(uuid "d2750f94-54f2-48ba-93a3-aeabd5249985")
+			(uuid "4f3f27ce-6be3-443c-ac80-40e7085cb315")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -3164,7 +3194,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d8610d4f-494f-4f9b-8dcd-517e1ce373aa")
+		(uuid "b7364abd-e143-4b64-84e0-af855295be5c")
 		(property "Reference" "C2"
 			(at 131.445 67.31 0)
 			(show_name no)
@@ -3221,10 +3251,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "f25fa464-5e29-4258-b1b2-7d241dc4cb18")
+			(uuid "69edbc94-05fd-434d-812c-851e2d3caac7")
 		)
 		(pin "2"
-			(uuid "4f3f27ce-6be3-443c-ac80-40e7085cb315")
+			(uuid "b9fef841-3449-4d19-a0f1-7b282d46be70")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -3243,7 +3273,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b7364abd-e143-4b64-84e0-af855295be5c")
+		(uuid "cf9dbd5e-b324-4060-adee-e12a91579c14")
 		(property "Reference" "#PWR0007"
 			(at 132.08 62.23 0)
 			(show_name no)
@@ -3299,7 +3329,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "69edbc94-05fd-434d-812c-851e2d3caac7")
+			(uuid "5875504b-6659-4a8d-bdec-1ad0c3c0f016")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -3318,7 +3348,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b9fef841-3449-4d19-a0f1-7b282d46be70")
+		(uuid "ffa10355-5656-469c-afc7-837b8630f6b2")
 		(property "Reference" "C3"
 			(at 165.735 78.74 0)
 			(show_name no)
@@ -3375,10 +3405,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "cf9dbd5e-b324-4060-adee-e12a91579c14")
+			(uuid "ac7d8ccc-7e60-4b90-a460-6d99f67d0ac5")
 		)
 		(pin "2"
-			(uuid "5875504b-6659-4a8d-bdec-1ad0c3c0f016")
+			(uuid "f90be8d7-1ae5-45a4-92e3-4279b10daf0a")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -3397,7 +3427,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "ffa10355-5656-469c-afc7-837b8630f6b2")
+		(uuid "e8526d47-7763-4c09-8d82-b86f52b3f921")
 		(property "Reference" "#PWR0008"
 			(at 165.1 93.98 0)
 			(show_name no)
@@ -3453,7 +3483,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "ac7d8ccc-7e60-4b90-a460-6d99f67d0ac5")
+			(uuid "ea1f7b8e-a6f8-4658-b642-0b057aa5b6d3")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -3472,7 +3502,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "f90be8d7-1ae5-45a4-92e3-4279b10daf0a")
+		(uuid "ae9d23d4-f9ff-430a-86ed-f140118fd19e")
 		(property "Reference" "C4"
 			(at 102.235 43.18 0)
 			(show_name no)
@@ -3529,10 +3559,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "e8526d47-7763-4c09-8d82-b86f52b3f921")
+			(uuid "1b072188-504c-4c97-9aac-b0cf91e7add0")
 		)
 		(pin "2"
-			(uuid "ea1f7b8e-a6f8-4658-b642-0b057aa5b6d3")
+			(uuid "7f151ec6-62dc-4ad5-b133-127a6cfa8669")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -3551,7 +3581,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "ae9d23d4-f9ff-430a-86ed-f140118fd19e")
+		(uuid "4e00d27f-ff5c-411e-ae8a-fbba5fd618db")
 		(property "Reference" "#PWR0009"
 			(at 101.6 43.18 0)
 			(show_name no)
@@ -3607,7 +3637,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "1b072188-504c-4c97-9aac-b0cf91e7add0")
+			(uuid "ffbd2a41-1afa-4097-8f62-1a47ea25c091")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -3626,7 +3656,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "7f151ec6-62dc-4ad5-b133-127a6cfa8669")
+		(uuid "60439c5a-30e1-441a-9ab6-c681ca143ec1")
 		(property "Reference" "#PWR0010"
 			(at 101.6 58.42 0)
 			(show_name no)
@@ -3682,7 +3712,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "4e00d27f-ff5c-411e-ae8a-fbba5fd618db")
+			(uuid "b514f95f-1069-4938-98a4-619bfdd9d1fc")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -3701,7 +3731,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "ffbd2a41-1afa-4097-8f62-1a47ea25c091")
+		(uuid "08c973c7-6a28-4a97-b9c1-4ee81b2037b8")
 		(property "Reference" "C5"
 			(at 122.555 43.18 0)
 			(show_name no)
@@ -3758,10 +3788,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "60439c5a-30e1-441a-9ab6-c681ca143ec1")
+			(uuid "b5530b36-5ac7-4f08-a4e0-b0428b74747c")
 		)
 		(pin "2"
-			(uuid "b514f95f-1069-4938-98a4-619bfdd9d1fc")
+			(uuid "6ba50f32-98a3-45d0-bbb2-bedb48b41439")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -3780,7 +3810,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "08c973c7-6a28-4a97-b9c1-4ee81b2037b8")
+		(uuid "583ee5e6-de9e-4c19-8698-589900385166")
 		(property "Reference" "#PWR0011"
 			(at 121.92 43.18 0)
 			(show_name no)
@@ -3836,7 +3866,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "b5530b36-5ac7-4f08-a4e0-b0428b74747c")
+			(uuid "3fb589df-a4df-4ac3-b382-1997e8e8aa8b")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -3855,7 +3885,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "6ba50f32-98a3-45d0-bbb2-bedb48b41439")
+		(uuid "b51b6161-8053-4dff-8044-2f2cf50c93b2")
 		(property "Reference" "#PWR0012"
 			(at 121.92 58.42 0)
 			(show_name no)
@@ -3911,7 +3941,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "583ee5e6-de9e-4c19-8698-589900385166")
+			(uuid "97752a19-11b3-46d9-9444-053a528249fa")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -3930,7 +3960,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "3fb589df-a4df-4ac3-b382-1997e8e8aa8b")
+		(uuid "11657965-c8ab-48fa-a70d-d090fec3110f")
 		(property "Reference" "C6"
 			(at 140.335 43.18 0)
 			(show_name no)
@@ -3987,10 +4017,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "b51b6161-8053-4dff-8044-2f2cf50c93b2")
+			(uuid "6672d8dc-60e8-4252-9d45-f741dbdf6dcf")
 		)
 		(pin "2"
-			(uuid "97752a19-11b3-46d9-9444-053a528249fa")
+			(uuid "8a237e29-3e38-4432-ab0c-168c5f172c97")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -4009,7 +4039,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "11657965-c8ab-48fa-a70d-d090fec3110f")
+		(uuid "87b6ca1a-64f2-4bb2-b336-f567507284cf")
 		(property "Reference" "#PWR0013"
 			(at 139.7 43.18 0)
 			(show_name no)
@@ -4065,7 +4095,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "6672d8dc-60e8-4252-9d45-f741dbdf6dcf")
+			(uuid "22c3fe39-9b18-47eb-a52c-bb22dcf782f0")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -4084,7 +4114,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "8a237e29-3e38-4432-ab0c-168c5f172c97")
+		(uuid "57625255-f343-44e6-847d-d077205cf6c4")
 		(property "Reference" "#PWR0014"
 			(at 139.7 58.42 0)
 			(show_name no)
@@ -4140,7 +4170,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "87b6ca1a-64f2-4bb2-b336-f567507284cf")
+			(uuid "9a6ffada-9221-4b43-a04e-16b1e800a728")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -4159,7 +4189,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "22c3fe39-9b18-47eb-a52c-bb22dcf782f0")
+		(uuid "e3ddcbb9-ee1e-437a-9cd8-825dd11b7a9e")
 		(property "Reference" "C7"
 			(at 158.115 43.18 0)
 			(show_name no)
@@ -4216,10 +4246,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "57625255-f343-44e6-847d-d077205cf6c4")
+			(uuid "98d1e117-ed0c-4703-a3c5-34ab161812bf")
 		)
 		(pin "2"
-			(uuid "9a6ffada-9221-4b43-a04e-16b1e800a728")
+			(uuid "cfd7dcf5-f19b-4532-8f91-9ff371dde634")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -4238,7 +4268,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "e3ddcbb9-ee1e-437a-9cd8-825dd11b7a9e")
+		(uuid "c155877a-7e8e-47da-9cab-f7c963705769")
 		(property "Reference" "#PWR0015"
 			(at 157.48 43.18 0)
 			(show_name no)
@@ -4294,7 +4324,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "98d1e117-ed0c-4703-a3c5-34ab161812bf")
+			(uuid "dda21402-05ce-404a-8101-d1aa996df5e2")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -4313,7 +4343,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "cfd7dcf5-f19b-4532-8f91-9ff371dde634")
+		(uuid "e49d72c6-3f0a-454a-bd79-e1cd26ee6641")
 		(property "Reference" "#PWR0016"
 			(at 157.48 58.42 0)
 			(show_name no)
@@ -4369,7 +4399,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "c155877a-7e8e-47da-9cab-f7c963705769")
+			(uuid "5e948908-58d5-4729-afea-e728a9abc909")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -4388,7 +4418,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "dda21402-05ce-404a-8101-d1aa996df5e2")
+		(uuid "347a435b-866f-47a9-ab2d-d0ab19386459")
 		(property "Reference" "R1"
 			(at 167.132 124.46 90)
 			(show_name no)
@@ -4443,10 +4473,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "e49d72c6-3f0a-454a-bd79-e1cd26ee6641")
+			(uuid "d4b82fea-f2ae-4a51-a74f-c4144159f1af")
 		)
 		(pin "2"
-			(uuid "5e948908-58d5-4729-afea-e728a9abc909")
+			(uuid "684af9ac-1611-4ff9-b8d5-ecbac68e5aef")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -4465,7 +4495,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "347a435b-866f-47a9-ab2d-d0ab19386459")
+		(uuid "2d6bb774-2c69-4e6b-895e-e444085ccd5b")
 		(property "Reference" "#PWR0017"
 			(at 165.1 137.16 0)
 			(show_name no)
@@ -4521,7 +4551,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "d4b82fea-f2ae-4a51-a74f-c4144159f1af")
+			(uuid "e82faa55-a1b2-42c4-8024-23d749b99b46")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -4540,7 +4570,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "684af9ac-1611-4ff9-b8d5-ecbac68e5aef")
+		(uuid "5954d897-73b2-493e-9653-c781fcb5a628")
 		(property "Reference" "R2"
 			(at 179.832 124.46 90)
 			(show_name no)
@@ -4595,10 +4625,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "2d6bb774-2c69-4e6b-895e-e444085ccd5b")
+			(uuid "b1463358-d323-4db5-9562-38c63707f62b")
 		)
 		(pin "2"
-			(uuid "e82faa55-a1b2-42c4-8024-23d749b99b46")
+			(uuid "c7541a8e-49da-4eaa-b053-d0283edd340c")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -4617,7 +4647,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "5954d897-73b2-493e-9653-c781fcb5a628")
+		(uuid "dad2670a-15f9-4f0c-9512-5ebada3966bc")
 		(property "Reference" "#PWR0018"
 			(at 177.8 137.16 0)
 			(show_name no)
@@ -4673,7 +4703,7 @@
 			)
 		)
 		(pin "1"
-			(uuid "b1463358-d323-4db5-9562-38c63707f62b")
+			(uuid "67bd96e8-12e5-48b4-a1af-9093d4f7decf")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -4692,7 +4722,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "c7541a8e-49da-4eaa-b053-d0283edd340c")
+		(uuid "d9ca5f70-e972-47a7-92c3-9fbd227b376a")
 		(property "Reference" "R3"
 			(at 81.28 130.7465 90)
 			(show_name no)
@@ -4747,15 +4777,167 @@
 			)
 		)
 		(pin "1"
-			(uuid "dad2670a-15f9-4f0c-9512-5ebada3966bc")
+			(uuid "2cdc265b-9f66-4a18-b7e8-865a04528a19")
 		)
 		(pin "2"
-			(uuid "67bd96e8-12e5-48b4-a1af-9093d4f7decf")
+			(uuid "4c1c7e7d-dde5-4d04-89d5-5dcc182cbeb5")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
 				(path "/77a1eba7-3b72-442a-85a6-2c064975938b"
 					(reference "R3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 86.36 104.14 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f807a712-8902-44c0-a3f1-c97b12f4eaa9")
+		(property "Reference" "R4"
+			(at 88.392 104.14 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 86.36 104.14 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 84.582 104.14 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 86.36 104.14 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 86.36 104.14 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b737e43b-66b1-468c-87e8-0851566e3ae6")
+		)
+		(pin "2"
+			(uuid "36b321c2-b3c6-44bd-8fda-fe238aafab5c")
+		)
+		(instances
+			(project "tmc2209-stepper-driver"
+				(path "/77a1eba7-3b72-442a-85a6-2c064975938b"
+					(reference "R4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 86.36 97.79 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "caf072b6-6adc-45d9-8d15-06662d39e109")
+		(property "Reference" "#PWR0019"
+			(at 86.36 101.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 86.36 94.234 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 86.36 97.79 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 86.36 97.79 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 86.36 97.79 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "fa217f6f-fa34-4098-bc43-3ce87c56731f")
+		)
+		(instances
+			(project "tmc2209-stepper-driver"
+				(path "/77a1eba7-3b72-442a-85a6-2c064975938b"
+					(reference "#PWR0019")
 					(unit 1)
 				)
 			)
@@ -4769,7 +4951,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d9ca5f70-e972-47a7-92c3-9fbd227b376a")
+		(uuid "9880f782-afb1-4c7c-8c5c-251abb6d9ee4")
 		(property "Reference" "J1"
 			(at 182.88 96.52 0)
 			(show_name no)
@@ -4824,16 +5006,16 @@
 			)
 		)
 		(pin "1"
-			(uuid "2cdc265b-9f66-4a18-b7e8-865a04528a19")
+			(uuid "685892d4-cad4-41e2-84b5-699666391aa0")
 		)
 		(pin "2"
-			(uuid "4c1c7e7d-dde5-4d04-89d5-5dcc182cbeb5")
+			(uuid "c3dd1cf7-8444-4ab7-8b2e-4e440cb70804")
 		)
 		(pin "3"
-			(uuid "f807a712-8902-44c0-a3f1-c97b12f4eaa9")
+			(uuid "372e4bbc-05d5-4291-9c8e-006a2e75e947")
 		)
 		(pin "4"
-			(uuid "b737e43b-66b1-468c-87e8-0851566e3ae6")
+			(uuid "70397367-db6c-4615-bf72-4269d427571b")
 		)
 		(instances
 			(project "tmc2209-stepper-driver"
@@ -4853,7 +5035,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "36b321c2-b3c6-44bd-8fda-fe238aafab5c")
+		(uuid "717b914e-4d92-4cc0-8f2d-ba2ef3c4b7a0")
 	)
 	(text "Standard application circuit (datasheet p. 11), StealthChop, internal clock, UART address 0 (p. 14)"
 		(exclude_from_sim no)
@@ -4864,7 +5046,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "caf072b6-6adc-45d9-8d15-06662d39e109")
+		(uuid "376da1f1-7638-411a-95f1-1348d4a4b3a3")
 	)
 	(text "Sense resistors 150 mOhm: 1.35 A RMS per coil (p. 52). VS 4.75 to 29 V; logic 3.3 V on VCC_IO."
 		(exclude_from_sim no)
@@ -4875,9 +5057,9 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "fa217f6f-fa34-4098-bc43-3ce87c56731f")
+		(uuid "b838c39d-077c-4374-bf00-e628404476c1")
 	)
-	(text "MCU TX to UART_TX, MCU RX to PDN_UART (single wire, p. 20). ENN low enables the outputs (p. 9)."
+	(text "MCU TX to UART_TX, MCU RX to PDN_UART (single wire, p. 20). ENN low enables the outputs (p. 9); R4 keeps them off until then."
 		(exclude_from_sim no)
 		(at 63.5 26.67 0)
 		(effects
@@ -4886,6 +5068,6 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "9880f782-afb1-4c7c-8c5c-251abb6d9ee4")
+		(uuid "7f6ef938-abbc-4e0e-a5a1-855671732260")
 	)
 )

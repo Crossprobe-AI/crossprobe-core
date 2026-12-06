@@ -33,7 +33,7 @@
     }
   ],
   "layout": {
-    "footprints": 12,
+    "footprints": 13,
     "tracks": 0,
     "vias": 0,
     "routed": false,
@@ -241,6 +241,18 @@
       "net": "PDN_UART"
     },
     {
+      "ref": "R4",
+      "number": "1",
+      "name": "",
+      "net": "+3V3"
+    },
+    {
+      "ref": "R4",
+      "number": "2",
+      "name": "",
+      "net": "ENN"
+    },
+    {
       "ref": "U1",
       "number": "1",
       "name": "OB2",
@@ -425,6 +437,7 @@
       "name": "+3V3",
       "pins": [
         "C4.1",
+        "R4.1",
         "U1.15"
       ]
     },
@@ -499,6 +512,7 @@
     {
       "name": "ENN",
       "pins": [
+        "R4.2",
         "U1.2"
       ]
     },
@@ -703,6 +717,14 @@
       "note": "Connect the microcontroller's TX to UART_TX and its RX straight to PDN_UART (p. 20, Figure 4.1)."
     },
     {
+      "ref": "R4",
+      "symbol": "Device:R",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "basis": "convention",
+      "note": "Pull-up on ENN: the outputs stay off until the microcontroller pulls ENN low, so the motor does not get the full default current (IRUN = 31) at power-up before the firmware sets it (p. 52, Attention). ENN high disables the power stage (p. 9)."
+    },
+    {
       "ref": "J1",
       "symbol": "Connector_Generic:Conn_01x04",
       "value": "Motor",
@@ -744,7 +766,7 @@
     },
     {
       "severity": "required",
-      "text": "ENN high switches the power stage off (outputs floating); low enables it. The datasheet lists no internal pull-down for it (it does for DIR, SPREAD, MS1, MS2 and STDBY), so drive it from the microcontroller, or pull it up so the motor stays off until the firmware is ready. A high on ENN also resets a driver error shown on DIAG.",
+      "text": "ENN high switches the power stage off (outputs floating); low enables it. The datasheet lists no internal pull resistor for it (it does for DIR, SPREAD, MS1, MS2 and STDBY); R4 pulls it up, so the motor stays off until the microcontroller drives ENN low. A high on ENN also resets a driver error shown on DIAG.",
       "basis": "datasheet",
       "source": {
         "doc": "ds",

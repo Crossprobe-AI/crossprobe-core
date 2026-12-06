@@ -294,6 +294,22 @@
       "note": "Connect the microcontroller's TX to UART_TX and its RX straight to PDN_UART (p. 20, Figure 4.1)."
     },
     {
+      "ref": "R4",
+      "symbol": "Device:R",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "at": [
+        86.36,
+        104.14
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "ENN"
+      },
+      "basis": "convention",
+      "note": "Pull-up on ENN: the outputs stay off until the microcontroller pulls ENN low, so the motor does not get the full default current (IRUN = 31) at power-up before the firmware sets it (p. 52, Attention). ENN high disables the power stage (p. 9)."
+    },
+    {
       "ref": "J1",
       "symbol": "Connector_Generic:Conn_01x04",
       "value": "Motor",
@@ -355,7 +371,7 @@
         63.5,
         26.67
       ],
-      "text": "MCU TX to UART_TX, MCU RX to PDN_UART (single wire, p. 20). ENN low enables the outputs (p. 9)."
+      "text": "MCU TX to UART_TX, MCU RX to PDN_UART (single wire, p. 20). ENN low enables the outputs (p. 9); R4 keeps them off until then."
     }
   ],
   "checklist": [
@@ -391,7 +407,7 @@
     },
     {
       "severity": "required",
-      "text": "ENN high switches the power stage off (outputs floating); low enables it. The datasheet lists no internal pull-down for it (it does for DIR, SPREAD, MS1, MS2 and STDBY), so drive it from the microcontroller, or pull it up so the motor stays off until the firmware is ready. A high on ENN also resets a driver error shown on DIAG.",
+      "text": "ENN high switches the power stage off (outputs floating); low enables it. The datasheet lists no internal pull resistor for it (it does for DIR, SPREAD, MS1, MS2 and STDBY); R4 pulls it up, so the motor stays off until the microcontroller drives ENN low. A high on ENN also resets a driver error shown on DIAG.",
       "basis": "datasheet",
       "source": {
         "doc": "ds",
@@ -453,11 +469,11 @@
   "ercExpected": [
     {
       "type": "isolated_pin_label",
-      "why": "STEP, DIR, ENN, DIAG, INDEX and UART_TX each carry a label on one pin: the microcontroller on the board the block goes into connects them."
+      "why": "STEP, DIR, DIAG, INDEX and UART_TX each carry a label on one pin: the microcontroller on the board the block goes into connects them."
     },
     {
       "type": "pin_not_driven",
-      "why": "STEP, DIR and ENN are inputs the microcontroller drives; in the block alone nothing does."
+      "why": "STEP and DIR are inputs the microcontroller drives; in the block alone nothing does."
     }
   ],
   "layout": {
@@ -537,6 +553,13 @@
           20,
           5.5
         ]
+      },
+      "R4": {
+        "at": [
+          12.9,
+          20.25
+        ],
+        "rotate": 90
       },
       "J1": {
         "at": [
