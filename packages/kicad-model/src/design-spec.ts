@@ -118,6 +118,13 @@ export interface DesignBoard {
   /** Wider tracks for nets, e.g. [{ "nets": ["+5V", "+3V3"], "width": 0.5 }]. Net names may use * and ?. */
   trackWidths?: Array<{ nets: string[]; width: number }>;
   /**
+   * The current each net carries, amperes, e.g. { "+24V": 4, "MOTOR_A": 2 }: its tracks are made as
+   * wide as IPC-2221 asks for that current on an outer layer of 1 oz copper with a 10 °C rise
+   * (currentTrackWidth), or as wide as "trackWidths" gives, whichever is wider. They neck down only
+   * for the stretch out of a fine-pitch pad.
+   */
+  currents?: Record<string, number>;
+  /**
    * Net classes, for nets that need other rules than the board's: finer tracks, clearance and vias
    * to reach a fine-pitch BGA's inner balls, or a differential pair's width and gap. Each becomes a
    * KiCad net class; what it leaves out comes from the default class. Net names may use * and ?.
@@ -418,6 +425,36 @@ export function designPowerNets(spec: DesignSpec, libs: Pick<DesignLibraries, "s
   return out;
 }
 
+/** The most current a net may be given in "board.currents", amperes (beyond it a track is no way to carry it). */
+export const MAX_CURRENT = 50;
+
+/**
+ * The width a track needs for a current, mm: IPC-2221's chart for an outer layer of 1 oz (35 µm)
+ * copper and a 10 °C rise (I = 0.048 · ΔT^0.44 · A^0.725, A in square mils), rounded up to 0.05 mm.
+ * 1 A takes 0.35 mm, 2 A 0.8 mm, 4 A 2.05 mm.
+ */
+export function currentTrackWidth(amps: number): number {
+  const area = (amps / (0.048 * Math.pow(10, 0.44))) ** (1 / 0.725);
+  const mm = (area / 1.378) * 0.0254;
+  return Math.max(1, Math.ceil(mm / 0.05 - 1e-9)) * 5 / 100;
+}
+
+/**
+ * The spec's track widths with its currents in them: a width for each net with a current, as wide as
+ * the current asks or as the widest "trackWidths" entry naming the net, first, so that its class takes
+ * priority (KiCad ranks classes by their order); then "trackWidths" as given. A current that the
+ * board's default width `least` already carries adds nothing (a class would only make it thinner).
+ */
+export function specTrackWidths(b: Pick<DesignBoard, "trackWidths" | "currents">, least = 0): Array<{ nets: string[]; width: number }> {
+  const given = b.trackWidths ?? [];
+  const wild = (p: string) => new RegExp(`^${p.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".")}$`);
+  const derived = Object.entries(b.currents ?? {})
+    .filter(([, amps]) => typeof amps === "number" && amps > 0)
+    .map(([net, amps]) => ({ nets: [net], width: Math.max(currentTrackWidth(amps), ...given.filter((t) => t.nets.some((p) => wild(p).test(net) || wild(p).test(net.replace(/^\//, "")))).map((t) => t.width)) }))
+    .filter((t) => t.width > least + 1e-9);
+  return [...derived, ...given];
+}
+
 /**
  * What stops a spec from being built, in words the author can act on. An
  * empty list means it can be built; whether it is a good design is for ERC,
@@ -494,6 +531,12 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
         if (t.side !== undefined && t.side !== "front" && t.side !== "back") problems.push(`${at}: "side" is front or back`);
       });
     for (const t of b.trackWidths ?? []) if (!Array.isArray(t?.nets) || !(t.width > 0)) problems.push(`"board.trackWidths" entries need "nets" and a "width" in mm`);
+    if (b.currents !== undefined) {
+      if (!b.currents || typeof b.currents !== "object" || Array.isArray(b.currents)) problems.push(`"board.currents" maps net names to amperes, e.g. {"+24V": 4}`);
+      else
+        for (const [net, amps] of Object.entries(b.currents))
+          if (typeof amps !== "number" || !(amps > 0) || amps > MAX_CURRENT) problems.push(`"board.currents": ${JSON.stringify(net)} needs a current in amperes, more than 0 and at most ${MAX_CURRENT}`);
+    }
     const fields = ["trackWidth", "clearance", "viaDiameter", "viaDrill", "diffPairWidth", "diffPairGap"] as const;
     (b.netClasses ?? []).forEach((c, i) => {
       const at = `"board.netClasses[${i}]"`;
