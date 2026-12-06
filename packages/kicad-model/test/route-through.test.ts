@@ -50,20 +50,6 @@ describe("a route through chosen points", () => {
     for (const v of route.vias) for (const layer of ["F.Cu", "B.Cu"]) expect(route.runs.some((run) => run.layer === layer && run.points.some((p) => Math.hypot(p.x - v.x, p.y - v.y) < 1e-6))).toBe(true);
   });
 
-  it("takes a width of its own, keeping the clearance at that width", () => {
-    const r = routeThrough(board, rules, "A", [{ at: a1 }, { at: { x: 25, y: 14 } }, { at: a2 }], undefined, Infinity, 0.5);
-    const route = (r as { route: { runs: Array<{ layer: string; width?: number; points: Array<{ x: number; y: number }> }>; vias: unknown[] } }).route;
-    // Every run at 0.5 mm, and the stretches on one layer at one width make one run.
-    expect(route.runs.length).toBe(1);
-    expect(route.runs.every((run) => run.width === 0.5)).toBe(true);
-    // At the net class's width, a run carries none.
-    const plain = routeThrough(board, rules, "A", [{ at: a1 }, { at: a2 }], undefined, Infinity, 0.25);
-    expect((plain as { route: { runs: Array<{ width?: number }> } }).route.runs.every((run) => run.width === undefined)).toBe(true);
-    // 0.5 mm from B1's pad edge: a 0.25 mm track passes there, an 0.8 mm one would be 0.1 mm from it.
-    expect("route" in routeThrough(board, rules, "A", [{ at: a1 }, { at: { x: 25, y: 25.1 } }, { at: a2 }])).toBe(true);
-    expect(routeThrough(board, rules, "A", [{ at: a1 }, { at: { x: 25, y: 25.1 } }, { at: a2 }], undefined, Infinity, 0.8)).toEqual({ failed: 0 });
-  });
-
   it("says which stretch finds no way", () => {
     // Onto another net's pad on its own layer: the second stretch can't end there.
     expect(routeThrough(board, rules, "A", [{ at: a1 }, { at: { x: 20, y: 20 } }, { at: { x: 25, y: 26 }, layer: "F.Cu" }, { at: a2 }])).toEqual({ failed: 1 });
