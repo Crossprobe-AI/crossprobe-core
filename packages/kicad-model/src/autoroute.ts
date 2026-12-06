@@ -1380,6 +1380,9 @@ export function autorouteConnection(board: Board, rules: DesignRules, c: { from:
  *
  * `deadline` (a `Date.now()` time): a search still running then gives up, and the stretch it was on
  * counts as failed, with `late` set.
+ *
+ * `width`: the route's track width, where it asks for one other than the net class's (a power run
+ * wider, a signal narrower); its runs carry it, and a neck out of a fine-pitch pad stays narrower.
  */
 export function routeThrough(
   board: Board,
@@ -1388,18 +1391,22 @@ export function routeThrough(
   points: Array<{ at: Point; layer?: string }>,
   items: CopperItem[] = copperItems(board),
   deadline = Infinity,
+  width?: number,
 ): { route: MultiLayerRoute } | { failed: number; late?: true } {
   const before = stopAt;
   stopAt = Math.min(stopAt, deadline);
   try {
-    return through(board, rules, net, points, items, deadline);
+    return through(board, rules, net, points, items, deadline, width);
   } finally {
     stopAt = before;
   }
 }
 
-function through(board: Board, rules: DesignRules, net: string, points: Array<{ at: Point; layer?: string }>, items: CopperItem[], deadline: number): { route: MultiLayerRoute } | { failed: number; late?: true } {
+function through(board: Board, rules: DesignRules, net: string, points: Array<{ at: Point; layer?: string }>, items: CopperItem[], deadline: number, own?: number): { route: MultiLayerRoute } | { failed: number; late?: true } {
   const cls = netClassOf(rules, net);
+  // A width of its own, where the route asks for one: its runs carry it (a neck out of a pad stays narrower).
+  const width = own ?? cls.trackWidth;
+  const runWidth = own !== undefined && Math.abs(own - cls.trackWidth) > 1e-9 ? own : undefined;
   const layers = routingLayers(board, net);
   const runs: MultiLayerRoute["runs"] = [];
   const vias: Point[] = [];
@@ -1415,12 +1422,13 @@ function through(board: Board, rules: DesignRules, net: string, points: Array<{ 
     const fromLayers = arrived ? [arrived] : a.layer ? [a.layer] : k > 0 ? layers : undefined;
     const toLayers = b.layer ? [b.layer] : k + 2 < points.length ? layers : undefined;
     const all = plus(items, made);
-    const leg = routeWithVias(board, rules, { from: a.at, to: b.at, net, width: cls.trackWidth, via: { size: cls.viaDiameter, drill: cls.viaDrill }, layers, fromLayers, toLayers }, all) ?? leavingPads(board, rules, net, a.at, b.at, layers, fromLayers, toLayers, all);
+    const leg = routeWithVias(board, rules, { from: a.at, to: b.at, net, width, via: { size: cls.viaDiameter, drill: cls.viaDrill }, layers, fromLayers, toLayers }, all) ?? leavingPads(board, rules, net, a.at, b.at, layers, fromLayers, toLayers, all, width);
     if (!leg) return Date.now() > deadline ? { failed: k, late: true } : { failed: k };
-    // A stretch that goes on on the layer the last one ended on continues its run.
+    if (runWidth !== undefined) for (const run of leg.runs) run.width ??= runWidth;
+    // A stretch that goes on on the layer the last one ended on, at the same width, continues its run.
     for (const run of leg.runs) {
       const last = runs.at(-1);
-      if (last && last.layer === run.layer && !last.width && !run.width) last.points.push(...run.points.slice(1));
+      if (last && last.layer === run.layer && last.width === run.width) last.points.push(...run.points.slice(1));
       else runs.push({ ...run, points: [...run.points] });
     }
     vias.push(...leg.vias);
@@ -1437,9 +1445,8 @@ function through(board: Board, rules: DesignRules, net: string, points: Array<{ 
  * it, at the net's width, or by a neck where that width can't pass between the pads of its own
  * footprint (a fine-pitch pin of a wide net), and widening once clear.
  */
-function leavingPads(board: Board, rules: DesignRules, net: string, from: Point, to: Point, layers: string[], fromLayers: string[] | undefined, toLayers: string[] | undefined, items: CopperItem[]): MultiLayerRoute | undefined {
+function leavingPads(board: Board, rules: DesignRules, net: string, from: Point, to: Point, layers: string[], fromLayers: string[] | undefined, toLayers: string[] | undefined, items: CopperItem[], width: number): MultiLayerRoute | undefined {
   const cls = netClassOf(rules, net);
-  const width = cls.trackWidth;
   const exits = (at: Point, allowed: string[] | undefined) => {
     const stubs = padStubs(board, rules, items, at, net, width);
     return (stubs.length ? stubs : padNecks(board, rules, items, at, net, width)).filter((st) => !allowed || allowed.includes(st.layer));

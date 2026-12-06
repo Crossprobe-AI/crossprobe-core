@@ -349,9 +349,10 @@ export type EditOp =
   | { op: "fanoutBga"; file: string; references?: string[]; unused?: boolean }
   /**
    * One route of a net through points chosen by hand, each optionally on a layer (routeThrough);
-   * fails if a stretch finds no way, or none by `deadline` (a `Date.now()` time).
+   * fails if a stretch finds no way, or none by `deadline` (a `Date.now()` time). `width`: its tracks'
+   * width, else the net class's (a neck out of a fine-pitch pad stays narrower).
    */
-  | { op: "routeThrough"; file: string; net: string; points: Array<{ at: Point; layer?: string }>; deadline?: number }
+  | { op: "routeThrough"; file: string; net: string; points: Array<{ at: Point; layer?: string }>; deadline?: number; width?: number }
   /** A footprint's pad on the board: size, shape, drill, net (KiCad's pad properties). */
   | { op: "setPadProps"; file: string; footprint: string; pad: string; size?: { x: number; y: number }; shape?: string; drill?: number; net?: string }
   /** Lock or unlock footprints, tracks and vias (KiCad's (locked yes)). */
@@ -1157,7 +1158,7 @@ function applyBoardOp(root: List, op: EditOp, doc: Document, read: (file: string
       const rules = projectDesignRules(read(op.file.replace(/\.kicad_pcb$/, ".kicad_pro")));
       const board = parseBoard(serialize(doc));
       const span: [string, string] = [board.copperLayers[0]!, board.copperLayers[board.copperLayers.length - 1]!];
-      const r = routeThrough(board, rules, op.net, op.points, undefined, op.deadline);
+      const r = routeThrough(board, rules, op.net, op.points, undefined, op.deadline, op.width);
       if ("failed" in r && r.late) throw new Error(`Out of time routing ${op.net} from point ${r.failed + 1} to point ${r.failed + 2}`);
       if ("failed" in r) throw new Error(`No way for ${op.net} from point ${r.failed + 1} to point ${r.failed + 2} with the board's rules`);
       const cls = netClassOf(rules, op.net);
