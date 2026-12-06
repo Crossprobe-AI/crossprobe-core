@@ -175,12 +175,22 @@
   "checklist": [
     {
       "severity": "required",
-      "text": "Input voltage 2.5 to 6.0 V. The absolute maximum is 6.5 V, so a 5 V rail fits but a 6 V one leaves little margin for spikes.",
+      "text": "Supply voltage 2.5 to 6.0 V for the AP2112 family. The absolute maximum is 6.5 V, so a 5 V rail fits but a 6 V one leaves little margin for spikes.",
       "basis": "datasheet",
       "source": {
         "doc": "ds",
         "page": 3,
         "where": "Recommended Operating Conditions; Absolute Maximum Ratings"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "For a regulated 3.3 V the input must stay above 3.3 V plus the dropout: 200 mV at most at 300 mA and 400 mV at most at 600 mA, so 3.5 V or more at 300 mA and 3.7 V or more at 600 mA. The 3.3 V version's figures are specified from 4.3 V to 6 V. A 5 V rail fits; a single Li-ion cell (down to about 3.0 V) does not hold 3.3 V near its end.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 8,
+        "where": "AP2112-3.3 Electrical Characteristics: Dropout Voltage; line regulation 4.3 V to 6 V"
       }
     },
     {
@@ -235,12 +245,12 @@
     },
     {
       "severity": "info",
-      "text": "Guaranteed output current is 600 mA minimum, with 250 mV typical dropout at 600 mA.",
+      "text": "Guaranteed output current is 600 mA minimum (at 4.3 V in), with 250 mV typical and 400 mV maximum dropout at 600 mA.",
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 1,
-        "where": "Features"
+        "page": 8,
+        "where": "AP2112-3.3 Electrical Characteristics: Maximum Output Current, Dropout Voltage"
       }
     }
   ]
