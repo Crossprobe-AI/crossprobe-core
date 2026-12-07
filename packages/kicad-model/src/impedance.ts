@@ -5,6 +5,7 @@
  * sets the final numbers for impedance-controlled boards.
  */
 import type { Board } from "./board.js";
+import { STACKUPS } from "./board-edit.js";
 
 /** One trace: width w over a dielectric h thick with permittivity er, copper t thick (all mm). */
 export function microstripZ0(w: number, h: number, er: number, t = 0.035): number {
@@ -44,4 +45,34 @@ export function outerMicrostrip(board: Board): { h: number; er: number; t: numbe
   const d = i >= 0 ? st![i + 1] : undefined;
   if (!d || d.type === "copper" || !d.thickness) return undefined;
   return { h: d.thickness, er: d.epsilonR ?? 4.5, t: st![i]!.thickness || 0.035 };
+}
+
+/** The trace width giving `target` Ω on its own (bisection); undefined if out of reach (0.02 to 10 mm). */
+export function traceWidthFor(target: number, h: number, er: number, t = 0.035): number | undefined {
+  let lo = 0.02;
+  let hi = 10;
+  if (microstripZ0(lo, h, er, t) < target || microstripZ0(hi, h, er, t) > target) return undefined;
+  for (let k = 0; k < 60; k++) {
+    const mid = (lo + hi) / 2;
+    if (microstripZ0(mid, h, er, t) > target) lo = mid;
+    else hi = mid;
+  }
+  return Math.round(((lo + hi) / 2) * 1000) / 1000;
+}
+
+/** The dielectric under F.Cu and the copper's thickness, from a stackup to be written. */
+export function stackupMicrostrip(spec: { copper: number[]; dielectrics: Array<{ thickness: number; epsilonR: number }> }): { h: number; er: number; t: number } | undefined {
+  const d = spec.dielectrics[0];
+  return d ? { h: d.thickness, er: d.epsilonR, t: spec.copper[0] ?? 0.035 } : undefined;
+}
+
+/** The fab build-up (a STACKUPS name) the board's stackup is, by its copper and dielectric thicknesses; undefined for any other. */
+export function knownStackup(board: Pick<Board, "stackup">): string | undefined {
+  const st = (board.stackup ?? []).filter((l) => l.type === "copper" || l.type === "core" || l.type === "prepreg");
+  if (!st.length) return undefined;
+  const near = (a: number, b: number) => Math.abs(a - b) < 1e-3;
+  return Object.entries(STACKUPS).find(([, spec]) => {
+    const want = spec.copper.flatMap((c, k) => [{ type: "copper", thickness: c }, ...(spec.dielectrics[k] ? [spec.dielectrics[k]!] : [])]);
+    return want.length === st.length && want.every((w, k) => (w.type === "copper") === (st[k]!.type === "copper") && near(w.thickness, st[k]!.thickness));
+  })?.[0];
 }
