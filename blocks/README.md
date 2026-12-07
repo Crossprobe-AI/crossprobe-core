@@ -88,6 +88,7 @@ then numbers them. Items that touch existing wires join their nets, so
 | `stm32h723-tfbga100-minimal`: STM32H723 (TFBGA-100, 0.8 mm) on one 3.3 V supply, LDO mode, no crystal: decoupling, VDDA filter, VCAP, NRST and BOOT0; every I/O ball labelled | draft | ST DS13313 Rev 5; AN5419 Rev 3 |
 | `epm570-bga256-minimal`: MAX II EPM570 CPLD (FineLine BGA-256, 1.0 mm) on one 3.3 V supply: decoupling, JTAG pull-up and pull-down; every I/O ball labelled | draft | Altera MAX II Device Handbook, Section I; AN 428 |
 | `tmc2209-stepper-driver`: TMC2209 two-phase stepper driver, UART-controlled, StealthChop: charge pump, 5VOUT and VS capacitors, 150 mΩ sense resistors (1.35 A RMS), 1k single-wire UART resistor, ENN pull-up, motor connector | draft | Analog Devices TMC2209 datasheet Rev. 1.09 |
+| `tmc2226-stepper-driver`: the same circuit for the TMC2226, in its thermally enhanced HTSSOP-28 (1.6 A RMS per coil as a design guideline) | draft | Analog Devices TMC2226 datasheet Rev. 1.10 |
 | `ecp5-85f-cabga381-minimal`: Lattice ECP5 LFE5U-85F (caBGA-381, 0.8 mm) on 1.1, 2.5 (filtered VCCAUX) and 3.3 V: per-ball decoupling, JTAG and configuration pulls, master SPI boot straps, nets for a configuration flash; every I/O ball labelled | draft | Lattice FPGA-TN-02038 v2.1; FPGA-DS-02012 v3.4; ECP5U-85 pinout |
 
 Blocks combine: take 3.3 V for the RP2040 or ESP32 block from the LDO block.
@@ -110,6 +111,7 @@ notes that come from KiCad's own footprint.
 | `ecp5-85f-cabga381-minimal` | the same on 6 layers: GND plane, two escape layers, and a split power plane (+3V3 with a +1V1 island) |
 | `rp2040-minimal` | placement only: decoupling at the supply pins, crystal at XIN/XOUT, flash near the QSPI pins; nothing routed (0.4 mm pitch fan-out depends on your rules) |
 | `tmc2209-stepper-driver` | placement only: sense resistors at BRA and BRB, 5VOUT, charge-pump and VS capacitors at their pins, the bulk capacitor and motor connector beside it; nothing routed |
+| `tmc2226-stepper-driver` | placement only: sense resistors at BRA and BRB (pins 27 and 2, either side of the package), the VS capacitors at pins 3 and 26, the charge-pump and 5VOUT capacitors along the left row, the bulk capacitor above and the motor connector beside it; nothing routed |
 
 `fabReferences` puts reference designators on the fab layer in dense placements.
 
