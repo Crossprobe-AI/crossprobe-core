@@ -34,6 +34,7 @@ import { expandRepeats, type DesignRepeat } from "./design-repeat.js";
 import { expandKelvin } from "./design-kelvin.js";
 import { PAPER_SIZES } from "./page-settings.js";
 import { rectangleOutline, type RectCutout } from "./zone-fill.js";
+import type { DesignIsolate } from "./design-isolate.js";
 import { isLegacySymbolLibrary, legacySymbolLibrary } from "./legacy-symbols.js";
 
 export interface DesignPart {
@@ -273,6 +274,8 @@ export interface DesignLengthMatch {
 export interface DesignGroup {
   awayFrom?: string[];
   distance?: number;
+  /** On a tongue of board in a corner of this edge, cut free by a slot with one bridge (isolateGroups). */
+  isolate?: DesignIsolate;
 }
 
 /** The default distance between groups kept apart (spec.groups[].awayFrom), mm. */
@@ -1093,6 +1096,7 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
   if (spec.groups !== undefined) {
     const used = new Set(spec.parts.map((p) => p?.group).filter((g): g is string => typeof g === "string"));
     const known = [...used].map((g) => JSON.stringify(g)).join(", ") || "none";
+    const corners = new Map<string, string>();
     if (!spec.groups || typeof spec.groups !== "object" || Array.isArray(spec.groups)) problems.push(`"groups" maps group names to what they ask, e.g. {"Power": {"awayFrom": ["RF"]}}`);
     else
       for (const [g, w] of Object.entries(spec.groups)) {
@@ -1105,6 +1109,25 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
         if (w.awayFrom !== undefined && (!Array.isArray(w.awayFrom) || w.awayFrom.some((h) => typeof h !== "string"))) problems.push(`${at}: "awayFrom" is a list of group names`);
         else for (const h of w.awayFrom ?? []) if (!used.has(h) || h === g) problems.push(`${at}: "awayFrom" names ${JSON.stringify(h)}, ${h === g ? "its own group" : `which no part is in (the parts' groups: ${known})`}`);
         if (w.distance !== undefined && (typeof w.distance !== "number" || !(w.distance > 0 && w.distance <= 100))) problems.push(`${at}: "distance" is in mm, more than 0 and at most 100`);
+        const iso = w.isolate;
+        if (iso !== undefined) {
+          const ia = `${at}.isolate`;
+          if (!iso || typeof iso !== "object") problems.push(`${ia} is an object, e.g. {"edge": "bottom"}`);
+          else {
+            if (!["left", "right", "top", "bottom"].includes(iso.edge)) problems.push(`${ia}: "edge" is the board edge the group's tongue is on: left, right, top or bottom`);
+            if (iso.align !== undefined && iso.align !== "start" && iso.align !== "end") problems.push(`${ia}: "align" is start (the left or top end of the edge) or end`);
+            if (iso.bridge !== undefined && !(typeof iso.bridge === "number" && iso.bridge >= 1 && iso.bridge <= 30)) problems.push(`${ia}: "bridge" is its width in mm, 1 to 30`);
+            if (iso.slot !== undefined && !(typeof iso.slot === "number" && iso.slot >= 0.5 && iso.slot <= 5)) problems.push(`${ia}: "slot" is its width in mm, 0.5 to 5`);
+            const corner = `${iso.edge}/${iso.align ?? "start"}`;
+            if (corners.has(corner)) problems.push(`${ia}: group ${JSON.stringify(corners.get(corner))} is isolated in the same corner (the ${iso.align ?? "start"} of the ${iso.edge} edge); give one "align": "end" or another edge`);
+            corners.set(corner, g);
+            for (const p of spec.parts) {
+              if (p?.group !== g || !p.place) continue;
+              const fixed = ["x", "y", "edge", "near", "side"].filter((k) => (p.place as Record<string, unknown>)[k] !== undefined);
+              if (fixed.length) problems.push(`${ia}: ${p.ref} has "place.${fixed[0]}", but an isolated group's parts are placed on its tongue; leave that out`);
+            }
+          }
+        }
       }
   }
   if (spec.chains !== undefined) {
