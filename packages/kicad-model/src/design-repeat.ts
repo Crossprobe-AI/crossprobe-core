@@ -75,9 +75,11 @@ export function expandRepeats(spec: DesignSpec): { spec: DesignSpec; problems: s
   const copied: Record<string, RepeatCopy> = {};
   const used = new Set(spec.parts.map((p) => p?.ref));
   const nextRef = (ref: string) => {
-    const m = /^(.*?)(\d+)$/.exec(ref);
-    const prefix = m ? m[1]! : ref;
-    let n = m ? Number(m[2]) : 1;
+    // The number at the end, found by a scan (a regular expression backtracks on long runs of digits).
+    let i = ref.length;
+    while (i > 0 && ref.charCodeAt(i - 1) >= 48 && ref.charCodeAt(i - 1) <= 57) i--;
+    const prefix = ref.slice(0, i);
+    let n = i < ref.length ? Number(ref.slice(i)) : 1;
     while (used.has(`${prefix}${n}`)) n++;
     used.add(`${prefix}${n}`);
     return `${prefix}${n}`;

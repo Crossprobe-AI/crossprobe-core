@@ -32,6 +32,16 @@ describe("expandRepeats: what each copy copies", () => {
   it("names none without a pitch", () => {
     expect(expandRepeats(spec()).copies).toBeUndefined();
   });
+  it("numbers copies of a reference with a long run of digits at once", () => {
+    // A reference like this made the old pattern for its number backtrack for minutes.
+    const long = "Q" + "0".repeat(200_000) + "x";
+    const s = spec({ x: 18 });
+    s.parts[0] = { ...s.parts[0]!, ref: long };
+    const t = Date.now();
+    const out = expandRepeats(s);
+    expect(Date.now() - t).toBeLessThan(2000);
+    expect(out.copies?.[`${long}1`]).toEqual({ from: long, dx: 18, dy: 0 });
+  });
 });
 
 // A FET (two pads: in, out) and the driver it connects to; three channels 15 mm apart.
