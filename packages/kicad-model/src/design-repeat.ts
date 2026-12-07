@@ -155,6 +155,13 @@ export function expandRepeats(spec: DesignSpec): { spec: DesignSpec; problems: s
           ...spec.board.lengthMatch!.filter((g) => g.nets.some((n) => ren(n, k))).map((g) => ({ ...g, nets: g.nets.map((n) => netOf(n, k)), ...(g.name ? { name: `${g.name} ${k + 2}` } : {}) })),
         ];
       if (out.powerFlags) out = { ...out, powerFlags: more(out.powerFlags) };
+      // A copy keeps away from what its group does, and what keeps away from its group keeps away from it.
+      if (out.groups) {
+        const groups = { ...out.groups };
+        if (groups[r.group]) groups[name] = { ...groups[r.group] };
+        for (const [g, w] of Object.entries(groups)) if (w?.awayFrom?.includes(r.group) && !w.awayFrom.includes(name)) groups[g] = { ...w, awayFrom: [...w.awayFrom, name] };
+        out = { ...out, groups };
+      }
     }
   });
   return problems.length ? { spec, problems } : { spec: out, problems: [] };
