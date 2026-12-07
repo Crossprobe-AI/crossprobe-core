@@ -1190,6 +1190,15 @@ export const STACKUPS: Record<string, StackupSpec> = {
       { type: "prepreg", thickness: 0.2104, material: "7628", epsilonR: 4.4 },
     ],
   },
+  // The same with thin 3313 prepreg under the outer layers: narrower tracks for the same impedance.
+  "JLC04161H-3313": {
+    copper: [0.035, 0.0152, 0.0152, 0.035],
+    dielectrics: [
+      { type: "prepreg", thickness: 0.0994, material: "3313", epsilonR: 4.1 },
+      { type: "core", thickness: 1.265, material: "FR4", epsilonR: 4.6 },
+      { type: "prepreg", thickness: 0.0994, material: "3313", epsilonR: 4.1 },
+    ],
+  },
 };
 
 /**

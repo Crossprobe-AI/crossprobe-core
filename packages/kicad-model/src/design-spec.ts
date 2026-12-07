@@ -25,7 +25,8 @@ import { libPins, padsOfPin, pinsFor, type LibPinGeom } from "./design-block.js"
 import { PIN_TYPES, symbolUnits } from "./symbol-edit.js";
 import type { Point } from "./geometry.js";
 import type { Footprint, Zone } from "./board.js";
-import type { StackupSpec } from "./board-edit.js";
+import { STACKUPS, type StackupSpec } from "./board-edit.js";
+import { pairWidthFor, stackupMicrostrip, traceWidthFor } from "./impedance.js";
 import { chainOutlines } from "./outline-chain.js";
 import { resolveLibrarySymbol } from "./library.js";
 import { stackedPinNumbers } from "./connectivity.js";
@@ -161,6 +162,13 @@ export interface DesignBoard {
    */
   copper?: { outer?: number; inner?: number };
   /**
+   * The fab's build-up, by the name its impedance calculator gives it (see STACKUPS: "JLC04161H-7628",
+   * JLCPCB's default 4-layer 1.6 mm build, or "JLC04161H-3313", with thin prepreg under the outer
+   * layers): written into the board's stackup, and what a net class's "impedance" is worked out on.
+   * It sets the copper weights too. Order the board with the same build-up.
+   */
+  stackup?: string;
+  /**
    * The working voltage of nets that carry more than logic levels, volts (DC or AC peak), e.g.
    * { "VBUS": 48, "PH_*": 48 }; names may use * and ?. Each such net keeps from every other net the
    * spacing IPC-2221 asks for bare copper on an outer layer at that voltage (voltageClearance: 0.6 mm
@@ -281,6 +289,18 @@ export interface DesignNetClass {
   /** A differential pair's track width and the gap between its two tracks (nets named …_P and …_N, or …+ and …-; USB's …DP and …DM route as a pair too, at least the clearance apart). */
   diffPairWidth?: number;
   diffPairGap?: number;
+  /**
+   * The impedance the class's tracks should have on their own, ohms (50 for an RF line): its track
+   * width is worked out for an outer layer over the plane below it, on "board.stackup" (else
+   * JLC04161H-7628 on 4 layers, 1.6 mm FR4 on 2). Instead of "trackWidth".
+   */
+  impedance?: number;
+  /**
+   * A differential pair's impedance, ohms (90 for USB, 100 for Ethernet or LVDS): the pair's width
+   * for its "diffPairGap" (else the class's clearance, else the board's), as "impedance" is. Instead
+   * of "diffPairWidth".
+   */
+  diffImpedance?: number;
 }
 
 export interface DesignKeepout {
@@ -639,6 +659,61 @@ export function specVoltageClasses(b: Pick<DesignBoard, "voltages" | "trackWidth
   }
   return [...out.values()];
 }
+/**
+ * The stackup a net class's impedance is worked out on: the spec's (specStackup), else JLCPCB's
+ * default 4-layer build on 4 layers, or 1.6 mm of FR4 on 2; and its name, for the report.
+ */
+export function impedanceStackup(b: Pick<DesignBoard, "copper" | "layers" | "stackup">): { name: string; stackup: StackupSpec } {
+  const given = specStackup(b);
+  if (given) return { name: b.stackup && STACKUPS[b.stackup] ? b.stackup : "1.6 mm FR4 with the spec's copper weights", stackup: given };
+  if ((b.layers ?? 2) === 4) return { name: "JLC04161H-7628", stackup: STACKUPS["JLC04161H-7628"]! };
+  return { name: "1.6 mm FR4", stackup: { copper: [OZ_MM, OZ_MM], dielectrics: [{ type: "core", thickness: 1.53, material: "FR4", epsilonR: 4.5 }] } };
+}
+
+/** A net class's impedance as built: the target, the width (and a pair's gap) that give it. */
+export interface ImpedanceResult {
+  nets: string[];
+  impedance?: number;
+  trackWidth?: number;
+  diffImpedance?: number;
+  diffPairWidth?: number;
+  diffPairGap?: number;
+}
+
+/**
+ * The spec's net classes with the widths their "impedance" and "diffImpedance" ask for on the board's
+ * stackup (impedanceStackup) written in, what each came to, and the targets out of reach (widths
+ * from 0.02 to 10 mm). Outer-layer microstrip over a plane: tracks of these nets on inner layers
+ * have other impedances.
+ */
+export function specImpedanceClasses(b: Pick<DesignBoard, "copper" | "layers" | "stackup" | "netClasses" | "rules">): { classes: DesignNetClass[]; results: ImpedanceResult[]; stackup: string; problems: string[] } {
+  const { name, stackup } = impedanceStackup(b);
+  const m = stackupMicrostrip(stackup)!;
+  const results: ImpedanceResult[] = [];
+  const problems: string[] = [];
+  const classes = (b.netClasses ?? []).map((c, i) => {
+    if (c.impedance === undefined && c.diffImpedance === undefined) return c;
+    const out: DesignNetClass = { ...c };
+    const r: ImpedanceResult = { nets: c.nets };
+    if (c.impedance !== undefined) {
+      const w = traceWidthFor(c.impedance, m.h, m.er, m.t);
+      if (w === undefined) problems.push(`"board.netClasses[${i}]": ${c.impedance} ohm is out of reach on ${name} (a track from 0.02 to 10 mm wide)`);
+      else (out.trackWidth = w), Object.assign(r, { impedance: c.impedance, trackWidth: w });
+    }
+    if (c.diffImpedance !== undefined) {
+      const gap = c.diffPairGap ?? c.clearance ?? b.rules?.clearance ?? 0.2;
+      const w = pairWidthFor(c.diffImpedance, gap, m.h, m.er, m.t);
+      if (w === undefined) problems.push(`"board.netClasses[${i}]": a ${c.diffImpedance} ohm pair ${gap} mm apart is out of reach on ${name}; give "diffPairGap" (a wider gap raises it)`);
+      else (out.diffPairWidth = w), (out.diffPairGap = gap), Object.assign(r, { diffImpedance: c.diffImpedance, diffPairWidth: w, diffPairGap: gap });
+    }
+    delete out.impedance;
+    delete out.diffImpedance;
+    results.push(r);
+    return out;
+  });
+  return { classes, results, stackup: name, problems };
+}
+
 /** One ounce of copper per square foot, mm thick. */
 export const OZ_MM = 0.035;
 
@@ -646,7 +721,8 @@ export const OZ_MM = 0.035;
  * The stackup a spec's copper weights ask for, or undefined when it gives none: 1.6 mm of FR4, the
  * dielectrics of a common 4-layer build (7628 prepreg either side of the core) on 4 layers.
  */
-export function specStackup(b: Pick<DesignBoard, "copper" | "layers">): StackupSpec | undefined {
+export function specStackup(b: Pick<DesignBoard, "copper" | "layers" | "stackup">): StackupSpec | undefined {
+  if (b.stackup && STACKUPS[b.stackup]) return STACKUPS[b.stackup];
   if (!b.copper) return undefined;
   const outer = (b.copper.outer ?? 1) * OZ_MM;
   if ((b.layers ?? 2) === 2) return { copper: [outer, outer], dielectrics: [{ type: "core", thickness: Math.round((1.6 - 2 * outer) * 1e4) / 1e4, material: "FR4", epsilonR: 4.5 }] };
@@ -808,16 +884,28 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
         for (const [net, volts] of Object.entries(b.voltages))
           if (typeof volts !== "number" || !(volts > 0) || volts > MAX_VOLTAGE) problems.push(`"board.voltages": ${JSON.stringify(net)} needs a working voltage in volts, more than 0 and at most ${MAX_VOLTAGE}`);
     }
+    if (b.stackup !== undefined) {
+      const st = typeof b.stackup === "string" ? STACKUPS[b.stackup] : undefined;
+      if (!st) problems.push(`"board.stackup" is one of ${Object.keys(STACKUPS).map((k) => JSON.stringify(k)).join(", ")}`);
+      else if (st.copper.length !== (b.layers ?? 2)) problems.push(`"board.stackup": ${b.stackup} has ${st.copper.length} copper layers; the board has ${b.layers ?? 2} ("board.layers")`);
+      if (b.copper !== undefined) problems.push(`"board.stackup" sets the copper weights: leave out "board.copper"`);
+    }
     const fields = ["trackWidth", "clearance", "viaDiameter", "viaDrill", "diffPairWidth", "diffPairGap"] as const;
     (b.netClasses ?? []).forEach((c, i) => {
       const at = `"board.netClasses[${i}]"`;
       if (!c || !Array.isArray(c.nets) || !c.nets.length || c.nets.some((n) => typeof n !== "string" || !n)) return void problems.push(`${at} needs "nets", a list of net names`);
       const given = fields.filter((f) => c[f] !== undefined);
-      if (!given.length) problems.push(`${at} sets none of ${fields.join(", ")}`);
+      if (!given.length && c.impedance === undefined && c.diffImpedance === undefined) problems.push(`${at} sets none of ${fields.join(", ")}, impedance, diffImpedance`);
       for (const f of given) if (typeof c[f] !== "number" || !(c[f]! > 0)) problems.push(`${at}: "${f}" is a size in mm, more than 0`);
+      if (c.impedance !== undefined && (typeof c.impedance !== "number" || !(c.impedance >= 20 && c.impedance <= 150))) problems.push(`${at}: "impedance" is in ohms, 20 to 150`);
+      if (c.diffImpedance !== undefined && (typeof c.diffImpedance !== "number" || !(c.diffImpedance >= 40 && c.diffImpedance <= 200))) problems.push(`${at}: "diffImpedance" is in ohms, 40 to 200`);
+      if (c.impedance !== undefined && c.trackWidth !== undefined) problems.push(`${at}: "impedance" sets the track width; leave out "trackWidth"`);
+      if (c.diffImpedance !== undefined && c.diffPairWidth !== undefined) problems.push(`${at}: "diffImpedance" sets the pair's width; leave out "diffPairWidth"`);
       if (c.viaDrill !== undefined && c.viaDiameter !== undefined && !(c.viaDrill < c.viaDiameter)) problems.push(`${at}: "viaDrill" must be smaller than "viaDiameter"`);
       if (c.name !== undefined && (typeof c.name !== "string" || !c.name.trim() || c.name === "Default")) problems.push(`${at}: "name" is a class name other than Default`);
     });
+    // Targets the stackup can't reach, once the classes and the stackup are well formed.
+    if (!problems.length && (b.netClasses ?? []).some((c) => c.impedance !== undefined || c.diffImpedance !== undefined)) problems.push(...specImpedanceClasses(b).problems);
     (b.lengthMatch ?? []).forEach((g, i) => {
       const at = `"board.lengthMatch[${i}]"`;
       // The names go into a rule's condition, between quotes.
