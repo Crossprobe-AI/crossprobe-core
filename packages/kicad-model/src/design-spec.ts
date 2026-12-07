@@ -396,7 +396,8 @@ export interface DesignSpec {
   libraries?: DesignSpecLibraries;
   /**
    * Groups copied as many times as the board has identical channels (expandRepeats): each copy with
-   * the next free references, its nets renamed by the channel, its fixed positions moved by a pitch.
+   * the next free references, its nets renamed by the channel, its fixed positions moved by a pitch,
+   * and its other parts placed where the group's went, moved by the pitch, where there is room.
    */
   repeat?: DesignRepeat[];
 }
@@ -1481,6 +1482,12 @@ export interface PlaceItem {
   along?: number;
   /** The reference of a part to sit beside, or "U1:1" for one of its pads. */
   near?: string;
+  /**
+   * A copy of another part in a repeated channel (spec.repeat with a pitch): once that part is placed,
+   * this one goes where it went moved by (dx, dy), turned the same way, when that spot is free; else
+   * it is placed like any other part.
+   */
+  follow?: { ref: string; dx: number; dy: number };
   /** How far the part's body (`hang`, else its box) may reach over its edge, mm. */
   overhang?: number;
   /**
@@ -1648,6 +1655,9 @@ export function placeParts(
   /** Cost per mm off a signal chain's line (spec.chains): it turns a part, after `near` has put it beside the part before. */
   const LINE = 4;
   const byRef = new Map(items.map((it) => [it.reference, it]));
+  /** Each part's copies in repeated channels (PlaceItem.follow). */
+  const followers = new Map<string, PlaceItem[]>();
+  for (const it of items) if (it.follow) (followers.get(it.follow.ref) ?? followers.set(it.follow.ref, []).get(it.follow.ref)!).push(it);
   const inner: Box = { x0: area.x + margin, y0: area.y + margin, x1: area.x + area.w - margin, y1: area.y + area.h - margin };
   const centre = { x: area.x + area.w / 2, y: area.y + area.h / 2 };
   // About 3000 candidate spots, on a grid no finer than 0.25 mm.
@@ -1838,7 +1848,28 @@ export function placeParts(
       return c;
     };
 
+    /** A part's box at a spot lies inside the area. */
+    const inside = (it: PlaceItem, at: Point, deg: number) => {
+      const b = boxOf(it, at, deg);
+      return b.x0 >= inner.x0 - 1e-6 && b.y0 >= inner.y0 - 1e-6 && b.x1 <= inner.x1 + 1e-6 && b.y1 <= inner.y1 + 1e-6;
+    };
     const search = (it: PlaceItem): boolean => {
+      // A channel's copy: where the part it copies went, moved by the pitch, if that spot is free.
+      const model = it.follow && !it.edge ? placed[it.follow.ref] : undefined;
+      if (model) {
+        const at = { x: model.at.x + it.follow!.dx, y: model.at.y + it.follow!.dy };
+        if (inside(it, at, model.rotate) && clear(shapes(it, at, model.rotate), gap)) {
+          commit(it, at, model.rotate);
+          return true;
+        }
+      }
+      // A part that repeated channels copy: a spot that leaves its copies' spots free too, where there is one.
+      const copies = (followers.get(it.reference) ?? []).filter((f) => !f.edge && !f.at && !placed[f.reference]);
+      const room = (at: Point, deg: number) =>
+        copies.every((f) => {
+          const to = { x: at.x + f.follow!.dx, y: at.y + f.follow!.dy };
+          return inside(f, to, deg) && clear(shapes(f, to, deg), gap);
+        });
       let rotations = it.rotate !== undefined ? [((it.rotate % 360) + 360) % 360] : [0, 90, 180, 270];
       if (it.edge && it.rotate === undefined && it.pads.length) {
         // A row of pins lies along the edge, not across the board.
@@ -1865,44 +1896,49 @@ export function placeParts(
         if (most > 0.3) rotations = rotations.filter((_, i) => lean[i]! > most - 0.05);
       }
       let best: { at: Point; deg: number; c: number } | undefined;
-      for (const deg of rotations) {
-        const b0 = boxOf(it, { x: 0, y: 0 }, deg); // the box around an anchor at the origin
-        // Anchor ranges that keep the box inside the area.
-        // An edge part only moves along its edge, so every 0.25 mm is tried there: on the coarser grid
-        // it can miss the one gap beside the part it connects to.
-        const along = it.edge ? 0.25 : step;
-        let xs = range(inner.x0 - b0.x0, inner.x1 - b0.x1, along);
-        let ys = range(inner.y0 - b0.y0, inner.y1 - b0.y1, along);
-        // Over the edge by its overhang: the body (or the box) starts that far outside the margin. But no
-        // further than keeps its pads the edge clearance inside the board (then on a 0.01 mm step, inwards).
-        const over = it.edge && it.overhang ? it.overhang + margin : 0;
-        if (over) {
-          const h0 = it.hang ? turned(it.hang, { x: 0, y: 0 }, deg) : b0;
-          const pb = it.padExtent ? turned(it.padExtent, { x: 0, y: 0 }, deg) : undefined;
-          const ec = o.edgeClearance ?? 0;
-          // The anchor asked for, the one that keeps the pads in, and the one with the body just inside.
-          // On a left or top edge a larger anchor is further in (sign 1); on a right or bottom edge, a smaller one.
-          const within = (asked: number, keep: number | undefined, none: number, sign: 1 | -1) => {
-            if (keep === undefined || sign * (keep - asked) <= 0) return round(asked);
-            const snapped = sign > 0 ? Math.ceil(round(keep) * 100) / 100 : Math.floor(round(keep) * 100) / 100;
-            return sign > 0 ? Math.min(none, snapped) : Math.max(none, snapped);
-          };
-          if (it.edge === "left") xs = [within(inner.x0 - h0.x0 - over, pb && area.x + ec - pb.x0, inner.x0 - h0.x0, 1)];
-          if (it.edge === "right") xs = [within(inner.x1 - h0.x1 + over, pb && area.x + area.w - ec - pb.x1, inner.x1 - h0.x1, -1)];
-          if (it.edge === "top") ys = [within(inner.y0 - h0.y0 - over, pb && area.y + ec - pb.y0, inner.y0 - h0.y0, 1)];
-          if (it.edge === "bottom") ys = [within(inner.y1 - h0.y1 + over, pb && area.y + area.h - ec - pb.y1, inner.y1 - h0.y1, -1)];
-        }
-        if (it.edge === "left") xs = xs.slice(0, 1);
-        if (it.edge === "right") xs = xs.slice(-1);
-        if (it.edge === "top") ys = ys.slice(0, 1);
-        if (it.edge === "bottom") ys = ys.slice(-1);
-        for (const x of xs)
-          for (const y of ys) {
-            const at = { x, y };
-            if (!clear(shapes(it, at, deg), it.edge ? tight : gap)) continue;
-            const c = cost(it, at, deg);
-            if (!best || c < best.c - 1e-9) best = { at, deg, c };
+      for (const strict of copies.length ? [true, false] : [false]) {
+        if (best) break;
+        for (const deg of rotations) {
+          const b0 = boxOf(it, { x: 0, y: 0 }, deg); // the box around an anchor at the origin
+          // Anchor ranges that keep the box inside the area.
+          // An edge part only moves along its edge, so every 0.25 mm is tried there: on the coarser grid
+          // it can miss the one gap beside the part it connects to.
+          const along = it.edge ? 0.25 : step;
+          let xs = range(inner.x0 - b0.x0, inner.x1 - b0.x1, along);
+          let ys = range(inner.y0 - b0.y0, inner.y1 - b0.y1, along);
+          // Over the edge by its overhang: the body (or the box) starts that far outside the margin. But no
+          // further than keeps its pads the edge clearance inside the board (then on a 0.01 mm step, inwards).
+          const over = it.edge && it.overhang ? it.overhang + margin : 0;
+          if (over) {
+            const h0 = it.hang ? turned(it.hang, { x: 0, y: 0 }, deg) : b0;
+            const pb = it.padExtent ? turned(it.padExtent, { x: 0, y: 0 }, deg) : undefined;
+            const ec = o.edgeClearance ?? 0;
+            // The anchor asked for, the one that keeps the pads in, and the one with the body just inside.
+            // On a left or top edge a larger anchor is further in (sign 1); on a right or bottom edge, a smaller one.
+            const within = (asked: number, keep: number | undefined, none: number, sign: 1 | -1) => {
+              if (keep === undefined || sign * (keep - asked) <= 0) return round(asked);
+              const snapped = sign > 0 ? Math.ceil(round(keep) * 100) / 100 : Math.floor(round(keep) * 100) / 100;
+              return sign > 0 ? Math.min(none, snapped) : Math.max(none, snapped);
+            };
+            if (it.edge === "left") xs = [within(inner.x0 - h0.x0 - over, pb && area.x + ec - pb.x0, inner.x0 - h0.x0, 1)];
+            if (it.edge === "right") xs = [within(inner.x1 - h0.x1 + over, pb && area.x + area.w - ec - pb.x1, inner.x1 - h0.x1, -1)];
+            if (it.edge === "top") ys = [within(inner.y0 - h0.y0 - over, pb && area.y + ec - pb.y0, inner.y0 - h0.y0, 1)];
+            if (it.edge === "bottom") ys = [within(inner.y1 - h0.y1 + over, pb && area.y + area.h - ec - pb.y1, inner.y1 - h0.y1, -1)];
           }
+          if (it.edge === "left") xs = xs.slice(0, 1);
+          if (it.edge === "right") xs = xs.slice(-1);
+          if (it.edge === "top") ys = ys.slice(0, 1);
+          if (it.edge === "bottom") ys = ys.slice(-1);
+          for (const x of xs)
+            for (const y of ys) {
+              const at = { x, y };
+              if (!clear(shapes(it, at, deg), it.edge ? tight : gap)) continue;
+              const c = cost(it, at, deg);
+              if (best && c >= best.c - 1e-9) continue;
+              if (strict && !room(at, deg)) continue;
+              best = { at, deg, c };
+            }
+        }
       }
       if (!best) return false;
       commit(it, best.at, best.deg);
@@ -1940,8 +1976,9 @@ export function placeParts(
     while (todo.size) {
       let next: PlaceItem | undefined;
       let score = -1;
-      // A part that is to sit beside another waits for it.
-      const waiting = (it: PlaceItem) => !!it.near && !placed[nearRef(it)!] && [...todo].some((t) => t.reference === nearRef(it));
+      // A part that is to sit beside another, or to copy where another went, waits for it.
+      const waitsFor = (ref: string | undefined) => !!ref && !placed[ref] && [...todo].some((t) => t.reference === ref);
+      const waiting = (it: PlaceItem) => waitsFor(nearRef(it)) || waitsFor(it.follow?.ref);
       const ready = [...todo].filter((it) => !waiting(it));
       for (const it of ready.length ? ready : todo) {
         // How strongly it is tied to what is placed; before anything is placed, its pad count.
@@ -1950,6 +1987,8 @@ export function placeParts(
         s = s * 1000 + it.pads.length + area2(it) * 1e-3;
         // A part asked to sit beside one that is down goes next, while there is still room there.
         if (it.near && placed[nearRef(it)!]) s += 1e9;
+        // A copy whose model is down goes first, while its spot is still free.
+        if (it.follow && placed[it.follow.ref]) s += 2e9;
         if (s > score) {
           score = s;
           next = it;

@@ -13,7 +13,11 @@ export interface DesignRepeat {
   group: string;
   /** How many channels there are, the group included: 3 for a three-phase bridge. */
   count: number;
-  /** How far each copy is moved from the one before, mm: its fixed positions and edge "along". */
+  /**
+   * How far each copy is moved from the one before, mm: its fixed positions and edge "along". The
+   * placer puts a copy's other parts where it put the group's, moved by the pitch, where there is room,
+   * so every channel is laid out alike.
+   */
   pitch?: { x?: number; y?: number };
   /**
    * Names in the group's nets (a whole net name, or a part of one between _ - . / or + signs) → the
@@ -23,6 +27,13 @@ export interface DesignRepeat {
   rename: Record<string, string[]>;
   /** Nets only the group uses that every copy is to join as well (a supply or ground is taken as shared without it). */
   shared?: string[];
+}
+
+/** A copied part of a repeat with a pitch: the part it copies, and how far its channel is from that one, mm. */
+export interface RepeatCopy {
+  from: string;
+  dx: number;
+  dy: number;
 }
 
 /** A net named as a supply or ground, which channels share. */
@@ -53,7 +64,7 @@ function renamed(name: string, rename: Record<string, string[]>, k: number): str
  * The spec with its repeats written out (and "repeat" taken off), or the problems that stop that. A
  * spec without "repeat" comes back as it is.
  */
-export function expandRepeats(spec: DesignSpec): { spec: DesignSpec; problems: string[] } {
+export function expandRepeats(spec: DesignSpec): { spec: DesignSpec; problems: string[]; copies?: Record<string, RepeatCopy> } {
   const repeats = (spec as { repeat?: unknown }).repeat;
   if (repeats === undefined) return { spec, problems: [] };
   const problems: string[] = [];
@@ -61,11 +72,14 @@ export function expandRepeats(spec: DesignSpec): { spec: DesignSpec; problems: s
   if (!Array.isArray(spec.parts)) return { spec, problems: [] };
   const { repeat: _, ...rest } = spec as DesignSpec & { repeat?: unknown };
   let out: DesignSpec = { ...rest, parts: [...spec.parts], board: spec.board && { ...spec.board } };
+  const copied: Record<string, RepeatCopy> = {};
   const used = new Set(spec.parts.map((p) => p?.ref));
   const nextRef = (ref: string) => {
-    const m = /^(.*?)(\d+)$/.exec(ref);
-    const prefix = m ? m[1]! : ref;
-    let n = m ? Number(m[2]) : 1;
+    // The number at the end, found by a scan (a regular expression backtracks on long runs of digits).
+    let i = ref.length;
+    while (i > 0 && ref.charCodeAt(i - 1) >= 48 && ref.charCodeAt(i - 1) <= 57) i--;
+    const prefix = ref.slice(0, i);
+    let n = i < ref.length ? Number(ref.slice(i)) : 1;
     while (used.has(`${prefix}${n}`)) n++;
     used.add(`${prefix}${n}`);
     return `${prefix}${n}`;
@@ -119,6 +133,7 @@ export function expandRepeats(spec: DesignSpec): { spec: DesignSpec; problems: s
         }
         const copy: DesignPart = { ...p, ref: refs.get(p.ref)!, group: name, pins: Object.fromEntries(Object.entries(p.pins ?? {}).map(([pin, net]) => [pin, netOf(net, k)])), ...(place ? { place } : {}) };
         out.parts.push(copy);
+        if (dx || dy) copied[copy.ref] = { from: p.ref, dx, dy };
       }
       // The board's entries for the group's renamed nets.
       const b = out.board;
@@ -169,5 +184,6 @@ export function expandRepeats(spec: DesignSpec): { spec: DesignSpec; problems: s
       }
     }
   });
-  return problems.length ? { spec, problems } : { spec: out, problems: [] };
+  if (problems.length) return { spec, problems };
+  return Object.keys(copied).length ? { spec: out, problems: [], copies: copied } : { spec: out, problems: [] };
 }
