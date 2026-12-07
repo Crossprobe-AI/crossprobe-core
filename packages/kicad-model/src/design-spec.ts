@@ -376,6 +376,14 @@ export interface DesignSpec {
    * (a switching regulator and its inductor from an RF front end or a GNSS receiver). Either way round.
    */
   groups?: Record<string, DesignGroup>;
+  /**
+   * Signal chains, each a list of references in signal order (an RF line: connector, matching parts,
+   * switch, filter, transceiver). Each part is placed beside the one before it, turned so the pads
+   * of the net they share face each other, in a line from the first part (from its edge inwards, when
+   * it is on one); a shunt part (a capacitor to ground) with its signal pad on the line. If only the
+   * last part is fixed or on an edge, the chain runs from it instead.
+   */
+  chains?: string[][];
   /** Requirements to check the result against (the project's requirements file; see docs/requirements.md). */
   requirements?: unknown[];
   /**
@@ -1099,6 +1107,32 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
         if (w.distance !== undefined && (typeof w.distance !== "number" || !(w.distance > 0 && w.distance <= 100))) problems.push(`${at}: "distance" is in mm, more than 0 and at most 100`);
       }
   }
+  if (spec.chains !== undefined) {
+    const byRef = new Map(spec.parts.map((p) => [p?.ref, p]));
+    const seen = new Map<string, number>();
+    if (!Array.isArray(spec.chains)) problems.push(`"chains" is a list of chains, each a list of references in signal order, e.g. [["J2", "C18", "U6", "U5"]]`);
+    else
+      spec.chains.forEach((chain, i) => {
+        const at = `"chains[${i}]"`;
+        if (!Array.isArray(chain) || chain.length < 2 || chain.some((r) => typeof r !== "string")) {
+          problems.push(`${at} is a list of two references or more, in signal order`);
+          return;
+        }
+        chain.forEach((ref, k) => {
+          const part = byRef.get(ref);
+          if (!part) return void problems.push(`${at}: no part is ${JSON.stringify(ref)}`);
+          if (seen.has(ref)) problems.push(`${at}: ${ref} is ${seen.get(ref) === i ? "in this chain twice" : `in chains[${seen.get(ref)}] too`}`);
+          seen.set(ref, i);
+          const pl = part.place;
+          if (k > 0 && pl?.near !== undefined && (pl.x === undefined || pl.y === undefined)) problems.push(`${at}: ${ref} has "place.near", but a chain puts it beside ${chain[k - 1]}; leave one out`);
+          const prev = k > 0 ? byRef.get(chain[k - 1]!) : undefined;
+          if (prev) {
+            const mine = new Set(Object.values(part.pins ?? {}));
+            if (!Object.values(prev.pins ?? {}).some((n) => mine.has(n))) problems.push(`${at}: ${chain[k - 1]} and ${ref} share no net, so ${ref} has nothing to sit beside`);
+          }
+        });
+      });
+  }
   // KiCad holds a net to the last skew rule it matches only: a net in two groups would be held to one.
   const groups = (b?.lengthMatch ?? []).filter((g) => Array.isArray(g?.nets));
   if (groups.length > 1) {
@@ -1459,6 +1493,11 @@ export interface PlaceItem {
   /** Groups whose parts this part keeps away from, body edge to body edge, mm (groupSeparations). */
   awayFrom?: Array<{ group: string; distance: number }>;
   /**
+   * Its place in a signal chain (spec.chains; see chainItems): the chain's first and last parts, the
+   * part before it, and the nets it shares with the parts before and after it.
+   */
+  chain?: { start: string; end: string; after?: string; in?: string; out?: string };
+  /**
    * The footprint's own rule areas that keep other footprints out (a module's antenna keep-out), as
    * boxes, footprint-local and unrotated: other parts' bodies stay out of them, as KiCad's DRC holds
    * their courtyards out.
@@ -1583,6 +1622,9 @@ export function placeParts(
   const keepouts: Box[] = (o.keepouts ?? []).map((k) => ({ x0: k.x, y0: k.y, x1: k.x + k.w, y1: k.y + k.h }));
   /** Cost per mm away from where the spec's `near` or `align` asks for: more than any part's nets pull. */
   const ASKED = 20;
+  /** Cost per mm off a signal chain's line (spec.chains): it turns a part, after `near` has put it beside the part before. */
+  const LINE = 4;
+  const byRef = new Map(items.map((it) => [it.reference, it]));
   const inner: Box = { x0: area.x + margin, y0: area.y + margin, x1: area.x + area.w - margin, y1: area.y + area.h - margin };
   const centre = { x: area.x + area.w / 2, y: area.y + area.h / 2 };
   // About 3000 candidate spots, on a grid no finer than 0.25 mm.
@@ -1667,6 +1709,22 @@ export function placeParts(
       padAt.delete(it.reference);
     };
 
+    /**
+     * A signal chain's line, once its first part is placed: from that part's pad on the way on, inwards
+     * from its edge, else towards the last part where that is fixed, else towards the middle.
+     */
+    const lineOf = (start: string): { o: Point; d: Point } | undefined => {
+      const s = byRef.get(start), p = placed[start];
+      if (!s || !p) return undefined;
+      const pads = s.pads.filter((q) => q.net === s.chain?.out).map((q) => footprintPoint(q, p.at, p.rotate));
+      const o = pads.length ? { x: pads.reduce((a, q) => a + q.x, 0) / pads.length, y: pads.reduce((a, q) => a + q.y, 0) / pads.length } : p.at;
+      const end = s.chain ? byRef.get(s.chain.end) : undefined;
+      const to = end?.at ?? centre;
+      let d = s.edge ? { left: { x: 1, y: 0 }, right: { x: -1, y: 0 }, top: { x: 0, y: 1 }, bottom: { x: 0, y: -1 } }[s.edge] : { x: to.x - o.x, y: to.y - o.y };
+      const n = Math.hypot(d.x, d.y);
+      d = n > 1e-6 ? { x: d.x / n, y: d.y / n } : { x: 1, y: 0 };
+      return { o, d };
+    };
     const cost = (it: PlaceItem, at: Point, deg: number): number => {
       let c = 0, pulled = false;
       for (const p of it.pads) {
@@ -1732,6 +1790,25 @@ export function placeParts(
             for (const o of bodyOf(p)) for (const m of mine) d = Math.min(d, Math.hypot(Math.max(0, o.x0 - m.x1, m.x0 - o.x1), Math.max(0, o.y0 - m.y1, m.y0 - o.y1)));
             if (d < w.distance) c += ASKED * (w.distance - d);
           }
+      }
+      // In a signal chain: its signal pads on the chain's line, the way on ahead of the way in, a shunt part
+      // across the line, and not back past the part before it.
+      const line = it.chain && it.chain.start !== it.reference ? lineOf(it.chain.start) : undefined;
+      if (line) {
+        const { in: inNet, out: outNet, after } = it.chain!;
+        const along = (q: Point) => (q.x - line.o.x) * line.d.x + (q.y - line.o.y) * line.d.y;
+        const across = (q: Point) => Math.abs((q.x - line.o.x) * line.d.y - (q.y - line.o.y) * line.d.x);
+        const mean = (qs: Point[]) => qs.reduce((s, q) => s + along(q), 0) / qs.length;
+        const ins = it.pads.filter((p) => p.net === inNet).map((p) => footprintPoint(p, at, deg));
+        const outs = it.pads.filter((p) => p.net === outNet && p.net !== inNet).map((p) => footprintPoint(p, at, deg));
+        for (const q of [...ins, ...outs]) c += LINE * across(q);
+        if (ins.length && outs.length) c += LINE * Math.max(0, mean(ins) - mean(outs));
+        if (ins.length && outNet === inNet) {
+          const a = mean(ins);
+          for (const p of it.pads) if (p.net !== inNet) c += LINE * Math.abs(along(footprintPoint(p, at, deg)) - a);
+        }
+        const before = after ? [...(padAt.get(after)?.values() ?? [])].filter((q) => q.net === inNet) : [];
+        if (before.length && ins.length) c += LINE * Math.max(0, Math.max(...before.map(along)) - Math.min(...ins.map(along)));
       }
       // Nothing to be near yet: towards the middle. Always a small pull there, to break ties compactly.
       c += (pulled || mates?.length || beside || it.align || it.along !== undefined ? 0.01 : 1) * (Math.abs(centre.x - at.x) + Math.abs(centre.y - at.y));
@@ -1872,6 +1949,47 @@ export function placeParts(
     }
   }
   return best;
+}
+
+/**
+ * Parts in signal chains (spec.chains), ready for placeParts: each part after the first sits beside
+ * the pad of the part before it that is on the net they share (their signal net: of the nets they
+ * share, the one fewest pads are on, a weak net last), and keeps its signal pads on the chain's line.
+ * A chain whose last part is fixed or on an edge and whose first part is neither runs from the last.
+ */
+export function chainItems(items: PlaceItem[], chains: string[][], weakNets: string[] = []): PlaceItem[] {
+  const weak = new Set(weakNets);
+  const byRef = new Map(items.map((it) => [it.reference, it]));
+  const size = new Map<string, number>();
+  for (const it of items) for (const p of it.pads) if (p.net) size.set(p.net, (size.get(p.net) ?? 0) + 1);
+  const shared = (a: PlaceItem, b: PlaceItem) => {
+    const theirs = new Set(b.pads.map((p) => p.net));
+    const nets = [...new Set(a.pads.map((p) => p.net))].filter((n) => n && theirs.has(n));
+    nets.sort((x, y) => Number(weak.has(x)) - Number(weak.has(y)) || size.get(x)! - size.get(y)! || x.localeCompare(y));
+    return nets[0];
+  };
+  const out = new Map<string, PlaceItem>();
+  for (const chain of chains) {
+    // Parts already on the board are not placed: the chain joins up across them.
+    let refs = chain.filter((r) => byRef.has(r));
+    if (refs.length < 2) continue;
+    const anchored = (r: string) => !!(byRef.get(r)!.at || byRef.get(r)!.edge);
+    if (!anchored(refs[0]!) && anchored(refs[refs.length - 1]!)) refs = [...refs].reverse();
+    refs.forEach((ref, k) => {
+      const it = byRef.get(ref)!;
+      const prev = k > 0 ? byRef.get(refs[k - 1]!)! : undefined;
+      const next = k < refs.length - 1 ? byRef.get(refs[k + 1]!)! : undefined;
+      const inNet = prev && shared(prev, it);
+      const outNet = next && shared(it, next);
+      const item: PlaceItem = { ...it, chain: { start: refs[0]!, end: refs[refs.length - 1]!, after: prev?.reference, in: inNet, out: outNet } };
+      if (prev && !it.at && it.near === undefined) {
+        const pad = inNet ? prev.pads.find((p) => p.net === inNet && p.number !== undefined) : undefined;
+        item.near = pad ? `${prev.reference}:${pad.number}` : prev.reference;
+      }
+      out.set(ref, item);
+    });
+  }
+  return items.map((it) => out.get(it.reference) ?? it);
 }
 
 function permutations<T>(a: T[]): T[][] {

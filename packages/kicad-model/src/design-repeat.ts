@@ -162,6 +162,11 @@ export function expandRepeats(spec: DesignSpec): { spec: DesignSpec; problems: s
         for (const [g, w] of Object.entries(groups)) if (w?.awayFrom?.includes(r.group) && !w.awayFrom.includes(name)) groups[g] = { ...w, awayFrom: [...w.awayFrom, name] };
         out = { ...out, groups };
       }
+      // A signal chain wholly in the group: each copy has its own.
+      if (out.chains) {
+        const own = (spec.chains ?? []).filter((c) => Array.isArray(c) && c.length && c.every((ref) => refs.has(ref)));
+        if (own.length) out = { ...out, chains: [...out.chains, ...own.map((c) => c.map((ref) => refs.get(ref)!))] };
+      }
     }
   });
   return problems.length ? { spec, problems } : { spec: out, problems: [] };
