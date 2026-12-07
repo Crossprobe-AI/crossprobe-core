@@ -360,3 +360,22 @@ export function customConstraint(rules: DruRule[], type: string, a: RuleItem, la
   }
   return undefined;
 }
+
+/**
+ * The custom rules that set a clearance between two items that both reach one rule area, written as
+ * "A.intersectsArea('name') && B.intersectsArea('name')", with that area's extent on the board: the
+ * form the router keeps (DesignRules.areas). Other rules are for the checker only.
+ */
+export function areaClearances(rules: DruRule[] | undefined, zones: ReadonlyArray<{ name: string; keepout: boolean; outline: Array<{ x: number; y: number }> }>): Array<{ name: string; box: { x0: number; y0: number; x1: number; y1: number }; clearance: number }> {
+  const out: Array<{ name: string; box: { x0: number; y0: number; x1: number; y1: number }; clearance: number }> = [];
+  for (const r of rules ?? []) {
+    const m = /^\s*A\.intersectsArea\(\s*'([^']+)'\s*\)\s*&&\s*B\.intersectsArea\(\s*'([^']+)'\s*\)\s*$/.exec(r.conditionText ?? "");
+    const c = r.constraints.find((x) => x.type === "clearance");
+    if (!m || m[1] !== m[2] || c?.min === undefined) continue;
+    const z = zones.find((q) => q.keepout && q.name === m[1] && q.outline.length);
+    if (!z) continue;
+    const xs = z.outline.map((q) => q.x), ys = z.outline.map((q) => q.y);
+    out.push({ name: m[1]!, box: { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) }, clearance: c.min });
+  }
+  return out;
+}

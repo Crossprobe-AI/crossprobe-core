@@ -48,6 +48,11 @@ export interface DesignRules {
   holeClearance?: number;
   /** Custom rules from the project's .kicad_dru. */
   custom?: DruRule[];
+  /**
+   * The custom rules the router keeps (areaClearances): a clearance between items that both reach a
+   * rule area, such as a part's own spacing over a part whose pins are closer than its nets' classes ask.
+   */
+  areas?: ClearanceArea[];
   /** Per-check severity from Board Setup ("error", "warning", "ignore"). */
   severities?: Record<string, string>;
   /** Violations the designer excluded: "type|x|y|uuid|uuid" (positions in nm). */
@@ -68,6 +73,16 @@ export interface DesignRules {
   minSilkClearance?: number;
   minTextThickness?: number;
 }
+
+/** A rule area and the clearance a custom rule sets between items that both reach it (see areaClearances). */
+export interface ClearanceArea {
+  name: string;
+  box: { x0: number; y0: number; x1: number; y1: number };
+  clearance: number;
+}
+
+/** Whether two boxes touch or overlap. */
+export const boxesMeet = (a: { x0: number; y0: number; x1: number; y1: number }, b: { x0: number; y0: number; x1: number; y1: number }) => a.x0 <= b.x1 && b.x0 <= a.x1 && a.y0 <= b.y1 && b.y0 <= a.y1;
 
 const DEFAULT_CLASS: NetClass = { name: "Default", clearance: 0.2, trackWidth: 0.25, viaDiameter: 0.8, viaDrill: 0.4 };
 
@@ -989,6 +1004,9 @@ export function trackConflicts(
       const gap = netClassOf(rules, seg.net).diffPairGap;
       if (gap !== undefined) required = Math.max(rules.minClearance, Math.min(required, gap));
     }
+    // A rule area that both reach sets the clearance, as its custom rule does (after the classes).
+    const area = rules.areas?.find((r) => boxesMeet(box, r.box) && boxesMeet(B.box, r.box));
+    if (area) required = Math.max(rules.minClearance, area.clearance);
     if (box.x0 > B.box.x1 + required || B.box.x0 > box.x1 + required || box.y0 > B.box.y1 + required || B.box.y0 > box.y1 + required) continue;
     for (const sb of B.shapes) {
       const d = shapeDistance(shape, sb, required);

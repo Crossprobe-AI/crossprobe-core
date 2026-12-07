@@ -12,7 +12,7 @@
  * Results are checked again with the clearance checker before they are used.
  */
 import type { Board, Pad } from "./board.js";
-import { copperItems, holeShape, netClassOf, padShapes, shapeBox, shapeDistance, slotted, trackConflicts, type CopperItem, type DesignRules, type Shape } from "./drc.js";
+import { boxesMeet, copperItems, holeShape, netClassOf, padShapes, shapeBox, shapeDistance, slotted, trackConflicts, type CopperItem, type DesignRules, type Shape } from "./drc.js";
 import type { Point } from "./geometry.js";
 import { boardArea } from "./zone-fill.js";
 import { findUnconnected, netIslands, type CopperAnchor } from "./copper.js";
@@ -198,6 +198,28 @@ const slackOf = (g: Grid) => g.pitch * 0.75;
 const gap = (rules: DesignRules, it: CopperItem, mine: number, half: number, slack: number) => Math.max(it.override ?? 0, mine, netClassOf(rules, it.item.net).clearance, rules.minClearance) + half + slack;
 
 /**
+ * The cells an item keeps a disc out of at distance `clr` (its gap), except inside a rule area that
+ * it reaches and whose custom rule sets a clearance between the items there (DesignRules.areas):
+ * there, that clearance. A disc centred in the area reaches it too, so the rule holds for the pair.
+ */
+function rasterizeKept(g: Grid, rules: DesignRules, it: CopperItem, clr: number, half: number, slack: number, visit: (k: number) => void): void {
+  const areas = rules.areas?.filter((a) => boxesMeet(it.box, a.box));
+  if (!areas?.length) return rasterize(g, it, clr, visit);
+  const inArea = (a: (typeof areas)[number], k: number) => {
+    const i = k % g.W;
+    const x = g.x0 + i * g.pitch, y = g.y0 + ((k - i) / g.W) * g.pitch;
+    return x >= a.box.x0 && x <= a.box.x1 && y >= a.box.y0 && y <= a.box.y1;
+  };
+  rasterize(g, it, clr, (k) => {
+    if (!areas.some((a) => inArea(a, k))) visit(k);
+  });
+  for (const a of areas)
+    rasterize(g, it, Math.min(clr, Math.max(a.clearance, rules.minClearance) + half + slack), (k) => {
+      if (inArea(a, k)) visit(k);
+    });
+}
+
+/**
  * Copper items made of a base set (the board's) and the routes made on it so far (see `plus`): the
  * obstacles of the base are worked out once, and only the routes are drawn again for each connection.
  */
@@ -232,7 +254,9 @@ function obstacles(g: Grid, board: Board, rules: DesignRules, items: CopperItem[
       // A via made in this run keeps the hole clearance from its hole too (the board's vias do, in the owner map).
       const sh = it.shapes[0];
       const hole = it.item.kind === "via" && sh?.kind === "seg" ? netClassOf(rules, it.item.net).viaDrill / 2 + (rules.holeClearance ?? 0) - sh.r + half + slack : 0;
-      for (const k of cellsOf(g, it, Math.max(gap(rules, it, mine, half, slack), hole))) blocked[k] = 1;
+      const clr = Math.max(gap(rules, it, mine, half, slack), hole);
+      if (rules.areas?.some((a) => boxesMeet(it.box, a.box))) rasterizeKept(g, rules, it, clr, half, slack, (k) => (blocked[k] = 1));
+      else for (const k of cellsOf(g, it, clr)) blocked[k] = 1;
     }
   }
   return { blocked, hard };
@@ -327,7 +351,7 @@ function owners(g: Grid, board: Board, rules: DesignRules, items: CopperItem[], 
   for (const it of items) {
     if (!it.layers.has(layer) || it.item.kind === "zone") continue;
     const id = idOf(it.item.net);
-    rasterize(g, it, gap(rules, it, mine, half, slack), (k) => {
+    rasterizeKept(g, rules, it, gap(rules, it, mine, half, slack), half, slack, (k) => {
       if (!hard[k] && owner[k] !== ANY) mark(k, id);
     });
   }
@@ -2153,8 +2177,10 @@ export function fanoutPours(board: Board, rules: DesignRules, net: string, every
       // A short straight track on the pin's layer, no wider than the pin, where it clears everything.
       const layer = pad.layers.find((l) => board.copperLayers.includes(l));
       const width = Math.min(cls.trackWidth, pad.size.x, pad.size.y);
+      // Every track here keeps the hole clearance from other nets' holes too (a BGA's vias beside the row).
+      const holesOk = (a: Point, z: Point, w = cls.trackWidth) => trackClearsHoles(board, rules, a, z, w, net);
       const join = (to: Point, done = true) => {
-        if (!layer || trackConflicts(others, rules, { a: pad.at, b: to, width, layer, net }).length) return false;
+        if (!layer || !holesOk(pad.at, to, width) || trackConflicts(others, rules, { a: pad.at, b: to, width, layer, net }).length) return false;
         out.push({ runs: [{ layer, points: [pad.at, to], width }], vias: [] });
         placed.push(itemOf(net, layer, [pad.at, to], width));
         (done ? fanned : joined).add(pad);
@@ -2203,21 +2229,22 @@ export function fanoutPours(board: Board, rules: DesignRules, net: string, every
         const box = copperBox(pad);
         const half = u.x ? (box.x1 - box.x0) / 2 : (box.y1 - box.y0) / 2;
         const v = { x: (pad.at.x + mate.at.x) / 2 + u.x * (half + r + 0.05), y: (pad.at.y + mate.at.y) / 2 + u.y * (half + r + 0.05) };
-        if (free(v, layer) && !trackConflicts(others, rules, { a: pad.at, b: v, width: cls.trackWidth, layer, net }).length) b = { points: [pad.at, v], via: v, layer, d: 0 };
+        if (free(v, layer) && holesOk(pad.at, v) && !trackConflicts(others, rules, { a: pad.at, b: v, width: cls.trackWidth, layer, net }).length) b = { points: [pad.at, v], via: v, layer, d: 0 };
       }
-      b ??= viaBeside(pad, cls, rules, net, others, free, board.copperLayers, 1.5, 48);
+      b ??= viaBeside(pad, cls, rules, net, others, free, board.copperLayers, 1.5, 48, holesOk);
       // Else, where the net's via doesn't fit between the others' ways out, the smallest the board's
       // rules allow, beside the pin all the same: as fine-pitch parts are fanned out (a 0.5 mm via
       // straight out from a pin at 0.65 mm pitch leaves 0.4 mm outputs on either side their way).
       let size: { size: number; drill: number } | undefined;
       const small = smallVia(rules, cls);
       if (!b && small) {
-        b = viaBeside(pad, cls, rules, net, others, freeFor(small), board.copperLayers, 1.5, 48);
+        b = viaBeside(pad, cls, rules, net, others, freeFor(small), board.copperLayers, 1.5, 48, holesOk);
         if (b) size = small;
       }
       // Else further out, past the other pins' ways out (a supply pin between two wide outputs leaves
       // no room for a via between them), with the track to it kept out of them too.
       const clearOfLanes = (a: Point, z: Point) => {
+        if (!holesOk(a, z)) return false;
         const half = cls.trackWidth / 2, n = Math.max(2, Math.ceil(Math.hypot(z.x - a.x, z.y - a.y) / 0.05));
         const copper = copperBox(pad);
         for (let k = 0; k <= n; k++) {
@@ -2262,10 +2289,10 @@ export function fanoutPours(board: Board, rules: DesignRules, net: string, every
         const reach = (q: Pad) => Math.min(...board.footprints.flatMap((o) => (o === fp ? [] : o.pads.filter((p) => p.net === q.net).map((p) => Math.hypot(p.at.x - q.at.x, p.at.y - q.at.y)))));
         const near = lanes.filter((ln) => Math.hypot(ln.pad.at.x - pad.at.x, ln.pad.at.y - pad.at.y) < 1.5).sort((p, q) => reach(p.pad) - reach(q.pad));
         for (const give of near) {
-          b = viaBeside(pad, cls, rules, net, others, (v, l) => ok(v, l) && lanes.every((ln) => ln === give || !circleHitsBox(v, r, ln)), board.copperLayers, 1.5, 48);
+          b = viaBeside(pad, cls, rules, net, others, (v, l) => ok(v, l) && lanes.every((ln) => ln === give || !circleHitsBox(v, r, ln)), board.copperLayers, 1.5, 48, holesOk);
           if (b) break;
         }
-        b ??= viaBeside(pad, cls, rules, net, others, ok, board.copperLayers, 1.5);
+        b ??= viaBeside(pad, cls, rules, net, others, ok, board.copperLayers, 1.5, 16, holesOk);
       }
       if (!b) continue;
       out.push({ runs: [{ layer: b.layer, points: b.points }], vias: [b.via], ...(size ? { via: size } : {}) });
