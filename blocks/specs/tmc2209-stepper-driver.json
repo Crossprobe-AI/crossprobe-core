@@ -1,7 +1,7 @@
 {
   "id": "tmc2209-stepper-driver",
   "title": "Stepper motor driver (TMC2209, UART)",
-  "description": "TMC2209 two-phase stepper driver with the charge pump, 5VOUT and supply capacitors and the two sense resistors of the datasheet's standard application circuit, set up for StealthChop with the internal clock and controlled over its single-wire UART (address 0). 150 mΩ sense resistors give up to 1.35 A RMS per coil from a 4.75 to 29 V motor supply.",
+  "description": "TMC2209 two-phase stepper driver with the charge pump, 5VOUT and supply capacitors and the two sense resistors of the datasheet's standard application circuit, set up for StealthChop with the internal clock and controlled over its single-wire UART (address 0). 150 mΩ sense resistors give up to 1.35 A RMS per coil from a 5.5 to 29 V motor supply.",
   "keywords": [
     "TMC2209",
     "TMC2209-LA",
@@ -249,7 +249,7 @@
         "page": 52,
         "where": "Choice of RSENSE: 150 mΩ for 1.35 A RMS"
       },
-      "note": "Low-inductance type, 0.5 W (p. 11, p. 52). Choose the value for the motor from the table on p. 52."
+      "note": "Low-inductance type (p. 11, p. 52). 0.5 W is enough up to 1.2 A RMS (p. 52): for the full 1.35 A of 150 mOhm, use a 1 W part, or lower the run current (IRUN) over UART. Choose the value for the motor from the table on p. 52."
     },
     {
       "ref": "R2",
@@ -364,7 +364,7 @@
         63.5,
         22.86
       ],
-      "text": "Sense resistors 150 mOhm: 1.35 A RMS per coil (p. 52). VS 4.75 to 29 V; logic 3.3 V on VCC_IO."
+      "text": "Sense resistors 150 mOhm: 1.35 A RMS per coil (p. 52). VS 5.5 to 29 V (p. 75); logic 3.3 V on VCC_IO."
     },
     {
       "at": [
@@ -377,7 +377,7 @@
   "checklist": [
     {
       "severity": "required",
-      "text": "Choose the sense resistors for the motor: 150 mOhm gives 1.35 A RMS at full scale, 100 mOhm 1.92 A, 220 mOhm 0.96 A (table on p. 52; IRMS = 325 mV / (RSENSE + 20 mOhm) / sqrt(2)). Use low-inductance resistors; 0.5 W is enough up to 1.2 A RMS. Until the firmware lowers IRUN over UART, the full current flows at power-up when ENN is enabled.",
+      "text": "Choose the sense resistors for the motor: 150 mOhm gives 1.35 A RMS at full scale, 100 mOhm 1.92 A, 220 mOhm 0.96 A (table on p. 52; IRMS = 325 mV / (RSENSE + 20 mOhm) / sqrt(2)). Use low-inductance resistors; 0.5 W is enough up to 1.2 A RMS, so 150 mOhm at its full 1.35 A needs 1 W parts (or a lower IRUN). Until the firmware lowers IRUN over UART, the full current flows at power-up when ENN is enabled.",
       "basis": "datasheet",
       "source": {
         "doc": "ds",
@@ -397,12 +397,12 @@
     },
     {
       "severity": "required",
-      "text": "VS is 4.75 to 29 V. Rate the VS capacitors for the supply with margin (50 V ceramics and a 35 V electrolytic for 24 V).",
+      "text": "VS is 5.5 to 29 V with the internal 5 V regulator, as here (32 V absolute maximum, including the ringing of the supply when the bridges switch). The 4.75 V of the feature list needs the 5 V-only circuit, with 5VOUT bridged to a 5 V supply on VS (p. 13). Rate the VS capacitors for the supply with margin (50 V ceramics and a 35 V electrolytic for 24 V).",
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 1,
-        "where": "Features: 4.75 to 29 V supply (the ratings are a convention)"
+        "page": 75,
+        "where": "20.1 Operational Range; p. 75 Absolute Maximum Ratings; p. 13, 5V Only Supply (the capacitor ratings are a convention)"
       }
     },
     {

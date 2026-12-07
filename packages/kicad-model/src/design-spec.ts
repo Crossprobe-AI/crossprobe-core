@@ -269,6 +269,34 @@ export interface DesignLengthMatch {
   pairs?: boolean;
 }
 
+/** A group's placement wishes (spec.groups). */
+export interface DesignGroup {
+  awayFrom?: string[];
+  distance?: number;
+}
+
+/** The default distance between groups kept apart (spec.groups[].awayFrom), mm. */
+export const GROUP_DISTANCE = 10;
+
+/**
+ * The groups each group keeps away from (spec.groups[].awayFrom), both ways round, with the distance:
+ * the larger where both ask.
+ */
+export function groupSeparations(spec: Pick<DesignSpec, "groups">): Map<string, Array<{ group: string; distance: number }>> {
+  const out = new Map<string, Map<string, number>>();
+  const add = (a: string, b: string, d: number) => {
+    const m = out.get(a) ?? out.set(a, new Map()).get(a)!;
+    m.set(b, Math.max(m.get(b) ?? 0, d));
+  };
+  for (const [g, w] of Object.entries(spec.groups ?? {}))
+    for (const h of w?.awayFrom ?? []) {
+      if (h === g) continue;
+      add(g, h, w.distance ?? GROUP_DISTANCE);
+      add(h, g, w.distance ?? GROUP_DISTANCE);
+    }
+  return new Map([...out].map(([g, m]) => [g, [...m].map(([group, distance]) => ({ group, distance }))]));
+}
+
 /** A net class in a design spec (board.netClasses), in mm. */
 /** The board's default rules in a design spec (board.rules), mm. */
 export interface DesignRulesSpec {
@@ -327,6 +355,12 @@ export interface DesignSpec {
    * each gets a PWR_FLAG, which tells ERC the rail has a source. A rail driven by a regulator's output needs none.
    */
   powerFlags?: string[];
+  /**
+   * What the parts' groups ("group" on a part) ask of the placement, by group name: "awayFrom" keeps its
+   * parts at least "distance" mm (default 10) from the named groups' parts, edge to edge of their bodies
+   * (a switching regulator and its inductor from an RF front end or a GNSS receiver). Either way round.
+   */
+  groups?: Record<string, DesignGroup>;
   /** Requirements to check the result against (the project's requirements file; see docs/requirements.md). */
   requirements?: unknown[];
   /**
@@ -1024,6 +1058,23 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
     if (part.fanout !== undefined && typeof part.fanout !== "boolean") problems.push(`${ref}: "fanout" is true or false`);
   }
   for (const [net, pins] of netPins) if (pins.length < 2 && !uncounted.has(net)) problems.push(`Net ${net} has only one pin (${pins[0]}): connect it, or leave the pin out`);
+  if (spec.groups !== undefined) {
+    const used = new Set(spec.parts.map((p) => p?.group).filter((g): g is string => typeof g === "string"));
+    const known = [...used].map((g) => JSON.stringify(g)).join(", ") || "none";
+    if (!spec.groups || typeof spec.groups !== "object" || Array.isArray(spec.groups)) problems.push(`"groups" maps group names to what they ask, e.g. {"Power": {"awayFrom": ["RF"]}}`);
+    else
+      for (const [g, w] of Object.entries(spec.groups)) {
+        const at = `"groups.${g}"`;
+        if (!used.has(g)) problems.push(`${at}: no part is in group ${JSON.stringify(g)} (the parts' groups: ${known})`);
+        if (!w || typeof w !== "object") {
+          problems.push(`${at} is an object, e.g. {"awayFrom": ["RF"]}`);
+          continue;
+        }
+        if (w.awayFrom !== undefined && (!Array.isArray(w.awayFrom) || w.awayFrom.some((h) => typeof h !== "string"))) problems.push(`${at}: "awayFrom" is a list of group names`);
+        else for (const h of w.awayFrom ?? []) if (!used.has(h) || h === g) problems.push(`${at}: "awayFrom" names ${JSON.stringify(h)}, ${h === g ? "its own group" : `which no part is in (the parts' groups: ${known})`}`);
+        if (w.distance !== undefined && (typeof w.distance !== "number" || !(w.distance > 0 && w.distance <= 100))) problems.push(`${at}: "distance" is in mm, more than 0 and at most 100`);
+      }
+  }
   // KiCad holds a net to the last skew rule it matches only: a net in two groups would be held to one.
   const groups = (b?.lengthMatch ?? []).filter((g) => Array.isArray(g?.nets));
   if (groups.length > 1) {
@@ -1374,6 +1425,8 @@ export interface PlaceItem {
   outside?: Array<{ x: number; y: number; w: number; h: number }>;
   /** The side a connector opens to (where the wire or the plug goes in), as a direction in the footprint's own axes, when known. */
   opening?: Point;
+  /** Groups whose parts this part keeps away from, body edge to body edge, mm (groupSeparations). */
+  awayFrom?: Array<{ group: string; distance: number }>;
   /**
    * The footprint's own rule areas that keep other footprints out (a module's antenna keep-out), as
    * boxes, footprint-local and unrotated: other parts' bodies stay out of them, as KiCad's DRC holds
@@ -1513,6 +1566,7 @@ export function placeParts(
   };
 
   const area2 = (it: PlaceItem) => it.extent.w * it.extent.h;
+  const groupOf = new Map(items.map((it) => [it.reference, it.group]));
   /** The part a `near` names, and the pad when it names one ("U1:1"). */
   const nearRef = (it: PlaceItem) => it.near?.split(":")[0];
   const nearPad = (it: PlaceItem) => (it.near?.includes(":") ? it.near.slice(it.near.indexOf(":") + 1) : undefined);
@@ -1636,6 +1690,17 @@ export function placeParts(
         const body = it.body ? boxOf({ ...it, extent: it.body }, at, deg) : b;
         const [lo, hi] = it.edge === "top" || it.edge === "bottom" ? [body.x0, body.x1] : [body.y0, body.y1];
         c += ASKED * Math.abs((lo + hi) / 2 - it.along);
+      }
+      // Away from the groups it keeps away from: as asked, more than the nets pull it in.
+      if (it.awayFrom?.length) {
+        const mine = it.courtyard?.length ? it.courtyard.map((k) => turned(k, at, deg)) : [it.body ? turned(it.body, at, deg) : b];
+        for (const w of it.awayFrom)
+          for (const p of boxes) {
+            if (groupOf.get(p.ref) !== w.group) continue;
+            let d = Infinity;
+            for (const o of bodyOf(p)) for (const m of mine) d = Math.min(d, Math.hypot(Math.max(0, o.x0 - m.x1, m.x0 - o.x1), Math.max(0, o.y0 - m.y1, m.y0 - o.y1)));
+            if (d < w.distance) c += ASKED * (w.distance - d);
+          }
       }
       // Nothing to be near yet: towards the middle. Always a small pull there, to break ties compactly.
       c += (pulled || mates?.length || beside || it.align || it.along !== undefined ? 0.01 : 1) * (Math.abs(centre.x - at.x) + Math.abs(centre.y - at.y));
