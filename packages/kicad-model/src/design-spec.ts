@@ -30,6 +30,7 @@ import { chainOutlines } from "./outline-chain.js";
 import { resolveLibrarySymbol } from "./library.js";
 import { stackedPinNumbers } from "./connectivity.js";
 import { expandRepeats, type DesignRepeat } from "./design-repeat.js";
+import { expandKelvin } from "./design-kelvin.js";
 import { PAPER_SIZES } from "./page-settings.js";
 import { rectangleOutline, type RectCutout } from "./zone-fill.js";
 import { isLegacySymbolLibrary, legacySymbolLibrary } from "./legacy-symbols.js";
@@ -92,6 +93,13 @@ export interface DesignPart {
    * wants a net class with a 0.45/0.2 mm via and a clearance under 0.15 mm for all the BGA's nets.
    */
   fanout?: boolean;
+  /**
+   * Kelvin connections (a current shunt's sense lines): pin → the net of the line that measures at
+   * its pad, e.g. {"1": "ISENSE_A_P", "2": "ISENSE_A_N"} on a shunt between PH_A and GND. Each pin gets a
+   * net tie beside its pad (Device:NetTie_2), the only place where its net and the sense net meet; the
+   * amplifier's inputs go on the sense nets. Written out by expandKelvin before the spec is checked.
+   */
+  kelvin?: Record<string, string>;
 }
 
 export interface DesignBoard {
@@ -615,6 +623,10 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
   const problems: string[] = [];
   if (!spec || typeof spec !== "object") return ["The spec must be an object"];
   // Repeated channels are checked as written out.
+  // Kelvin ties first, so that a repeated group copies them with its shunts.
+  const kelvin = expandKelvin(spec);
+  if (kelvin.problems.length) return kelvin.problems;
+  spec = kelvin.spec;
   const repeated = expandRepeats(spec);
   if (repeated.problems.length) return repeated.problems;
   spec = repeated.spec;
