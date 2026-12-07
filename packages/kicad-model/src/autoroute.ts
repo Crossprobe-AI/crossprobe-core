@@ -1953,14 +1953,10 @@ export function stitchVias(board: Board, rules: DesignRules, net: string, opts: 
   const fills = board.zones.filter((z) => !z.keepout && z.net === net).flatMap((z) => z.fills);
   if (new Set(fills.map((f) => f.layer)).size < 2) return [];
   const cls = netClassOf(rules, net);
-  const r = cls.viaDiameter / 2;
   const pitch = Math.max(opts.pitch ?? 2, cls.viaDiameter + (rules.minHoleToHole ?? 0.25));
   const pts = fills.flatMap((f) => f.points);
   const box = opts.area ?? { x0: Math.min(...pts.map((q) => q.x)), y0: Math.min(...pts.map((q) => q.y)), x1: Math.max(...pts.map((q) => q.x)), y1: Math.max(...pts.map((q) => q.y)) };
-  const items = copperItems(board).filter((it) => it.item.kind !== "zone");
-  // The ring is covered where its centre and eight points round its edge are in the fill.
-  const ring = (v: Point) => [v, ...Array.from({ length: 8 }, (_, k) => ({ x: v.x + r * Math.cos((k * Math.PI) / 4), y: v.y + r * Math.sin((k * Math.PI) / 4) }))];
-  const covers = (v: Point) => new Set(fills.filter((f) => ring(v).every((q) => insidePolygon(f.points, q))).map((f) => f.layer)).size >= 2;
+  const fits = viaInFill(board, rules, net, fills);
   const out: Point[] = [];
   // The grid is centred in the area, so its margins match.
   const nx = Math.floor((box.x1 - box.x0) / pitch), ny = Math.floor((box.y1 - box.y0) / pitch);
@@ -1968,12 +1964,67 @@ export function stitchVias(board: Board, rules: DesignRules, net: string, opts: 
   for (let iy = 0; iy <= ny; iy++)
     for (let ix = 0; ix <= nx; ix++) {
       const v = { x: Math.round((ox + ix * pitch) * 1e4) / 1e4, y: Math.round((oy + iy * pitch) * 1e4) / 1e4 };
-      if (!covers(v) || inNoViaArea(board, v, r)) continue;
-      if (!holesClear(board, rules, v, { size: cls.viaDiameter, drill: cls.viaDrill }, out)) continue;
-      if (!holeClearOfCopper(items, rules, v, cls.viaDrill, net) || !viaOffPads(items, v, r)) continue;
-      if (board.copperLayers.some((l) => trackConflicts(items, rules, { a: v, b: v, width: cls.viaDiameter, layer: l, net }).length)) continue;
-      out.push(v);
+      if (fits(v, out)) out.push(v);
     }
+  return out;
+}
+
+/**
+ * Whether a via of `net` fits at a point: its whole ring in the net's filled copper (`fills`) on two
+ * copper layers or more, so it joins them, and every clearance a routed via keeps (other nets' copper,
+ * holes, pads, no-via areas), from the board's items and from the vias `placed` so far.
+ */
+function viaInFill(board: Board, rules: DesignRules, net: string, fills: Array<{ layer: string; points: Point[] }>) {
+  const cls = netClassOf(rules, net);
+  const r = cls.viaDiameter / 2;
+  const items = copperItems(board).filter((it) => it.item.kind !== "zone");
+  // The ring is covered where its centre and eight points round its edge are in the fill.
+  const ring = (v: Point) => [v, ...Array.from({ length: 8 }, (_, k) => ({ x: v.x + r * Math.cos((k * Math.PI) / 4), y: v.y + r * Math.sin((k * Math.PI) / 4) }))];
+  const covers = (v: Point) => new Set(fills.filter((f) => ring(v).every((q) => insidePolygon(f.points, q))).map((f) => f.layer)).size >= 2;
+  return (v: Point, placed: Point[]) =>
+    covers(v) &&
+    !inNoViaArea(board, v, r) &&
+    holesClear(board, rules, v, { size: cls.viaDiameter, drill: cls.viaDrill }, placed) &&
+    holeClearOfCopper(items, rules, v, cls.viaDrill, net) &&
+    viaOffPads(items, v, r) &&
+    !board.copperLayers.some((l) => trackConflicts(items, rules, { a: v, b: v, width: cls.viaDiameter, layer: l, net }).length);
+}
+
+/**
+ * A via fence along `net`: vias of `fenceNet` (the ground) on both sides of each of the net's tracks,
+ * `offset` mm from its centre line and about `pitch` mm apart along it, wherever `fenceNet`'s filled
+ * copper covers the via on two copper layers or more, so each joins the ground on both. The default
+ * offset puts the via's ring just past the gap the ground's pour leaves round the track on its layer
+ * (the larger of the clearances); the default pitch is 1.5 mm (under a tenth of a wavelength to about
+ * 10 GHz on FR4). Each keeps the clearances a routed via keeps, so the
+ * fence breaks where something else is in the way. Fill the zones first; refill after adding them.
+ */
+export function fenceVias(board: Board, rules: DesignRules, net: string, fenceNet: string, opts: { pitch?: number; offset?: number } = {}): Point[] {
+  const fills = board.zones.filter((z) => !z.keepout && z.net === fenceNet).flatMap((z) => z.fills);
+  if (new Set(fills.map((f) => f.layer)).size < 2) return [];
+  const track = netClassOf(rules, net), via = netClassOf(rules, fenceNet);
+  const pitch = Math.max(opts.pitch ?? 1.5, via.viaDiameter + (rules.minHoleToHole ?? 0.25));
+  const fits = viaInFill(board, rules, fenceNet, fills);
+  const out: Point[] = [];
+  for (const t of board.tracks.filter((x) => x.net === net)) {
+    const dx = t.end.x - t.start.x, dy = t.end.y - t.start.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 1e-6) continue;
+    // The ground's pour on the track's layer stands its own clearance off the track (often more than
+    // the class's): the via's ring goes past that, into the fill, with a little over for the fill's
+    // polygon edge. Rounded up to 0.05 mm.
+    const gap = Math.max(track.clearance, via.clearance, ...board.zones.filter((z) => !z.keepout && z.net === fenceNet && z.layers.includes(t.layer)).map((z) => z.clearance));
+    const offset = opts.offset ?? Math.ceil(Math.round((t.width / 2 + gap + via.viaDiameter / 2 + 0.02) * 1e6) / 1e6 * 20) / 20;
+    const nx = -dy / len, ny = dx / len;
+    const n = Math.max(1, Math.round(len / pitch));
+    for (let k = 0; k <= n; k++)
+      for (const side of [1, -1]) {
+        const v = { x: Math.round((t.start.x + (dx * k) / n + side * offset * nx) * 1e4) / 1e4, y: Math.round((t.start.y + (dy * k) / n + side * offset * ny) * 1e4) / 1e4 };
+        // Where two tracks meet, their fences meet too: one via where both would put one.
+        if (out.some((o) => Math.hypot(o.x - v.x, o.y - v.y) < pitch * 0.6)) continue;
+        if (fits(v, out)) out.push(v);
+      }
+  }
   return out;
 }
 

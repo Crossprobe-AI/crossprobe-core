@@ -53,6 +53,19 @@ describe("board.stackup and netClasses[].impedance", () => {
     expect(says({ netClasses: [{ nets: ["RF"], impedance: 20 }] })).toMatch(/20 ohm is out of reach on 1.6 mm FR4/);
   });
 
+  it("what the spec check says about a via fence", () => {
+    const libs: DesignLibraries = { symbol: () => undefined, footprint: () => undefined };
+    const spec = (board: Record<string, unknown>) => ({ name: "z", board: { width: 20, height: 20, ...board }, parts: [{ ref: "R1", symbol: "Device:R", value: "1k", pins: { "1": "RF", "2": "GND" } }] }) as unknown as DesignSpec;
+    const says = (board: Record<string, unknown>) => checkDesignSpec(spec(board), libs).join("\n");
+    // A class with only a fence sets enough.
+    expect(says({ netClasses: [{ nets: ["RF"], viaFence: {} }] })).not.toMatch(/sets none of|viaFence/);
+    expect(says({ netClasses: [{ nets: ["RF"], viaFence: { pitch: 0.1 } }] })).toMatch(/"viaFence.pitch" is the distance between the vias, mm, 0.5 to 10/);
+    expect(says({ netClasses: [{ nets: ["RF"], viaFence: { offset: 0 } }] })).toMatch(/"viaFence.offset" is the distance from the track's centre line/);
+    expect(says({ netClasses: [{ nets: ["RF"], viaFence: true }] })).toMatch(/"viaFence" is an object/);
+    expect(says({ netClasses: [{ nets: ["RF"], viaFence: { net: "AGND" } }] })).toMatch(/"viaFence" names AGND, which no pin is on/);
+    expect(says({ pour: null, netClasses: [{ nets: ["RF"], viaFence: {} }] })).toMatch(/"board.pour" is null: name the fence's net/);
+  });
+
   it("names the build-up a board's stackup is", () => {
     const { files } = newProject("s");
     const doc = parse(files["s.kicad_pcb"]!);

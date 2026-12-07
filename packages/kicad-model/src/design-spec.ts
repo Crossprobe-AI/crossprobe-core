@@ -329,6 +329,21 @@ export interface DesignNetClass {
    * of "diffPairWidth".
    */
   diffImpedance?: number;
+  /**
+   * A via fence along the class's tracks (an RF line): vias of `net` (default the ground pour's) on
+   * both sides of each track, `offset` mm from its centre line (default: the via's ring just past the
+   * gap the pour leaves round the track) and about `pitch` mm apart (default 1.5), placed after routing wherever
+   * that net is poured on two copper layers or more there (the ground pour and a plane over the line,
+   * "board.planes"), so each via joins them.
+   */
+  viaFence?: DesignViaFence;
+}
+
+/** A via fence along a net class's tracks (board.netClasses[].viaFence). */
+export interface DesignViaFence {
+  net?: string;
+  pitch?: number;
+  offset?: number;
 }
 
 export interface DesignKeepout {
@@ -929,7 +944,16 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
       const at = `"board.netClasses[${i}]"`;
       if (!c || !Array.isArray(c.nets) || !c.nets.length || c.nets.some((n) => typeof n !== "string" || !n)) return void problems.push(`${at} needs "nets", a list of net names`);
       const given = fields.filter((f) => c[f] !== undefined);
-      if (!given.length && c.impedance === undefined && c.diffImpedance === undefined) problems.push(`${at} sets none of ${fields.join(", ")}, impedance, diffImpedance`);
+      if (!given.length && c.impedance === undefined && c.diffImpedance === undefined && c.viaFence === undefined) problems.push(`${at} sets none of ${fields.join(", ")}, impedance, diffImpedance, viaFence`);
+      const f = c.viaFence;
+      if (f !== undefined) {
+        if (!f || typeof f !== "object" || Array.isArray(f)) problems.push(`${at}: "viaFence" is an object: { "net"?, "pitch"?, "offset"? }`);
+        else {
+          if (f.pitch !== undefined && (typeof f.pitch !== "number" || !(f.pitch >= 0.5 && f.pitch <= 10))) problems.push(`${at}: "viaFence.pitch" is the distance between the vias, mm, 0.5 to 10`);
+          if (f.offset !== undefined && (typeof f.offset !== "number" || !(f.offset > 0 && f.offset <= 5))) problems.push(`${at}: "viaFence.offset" is the distance from the track's centre line to the vias' centres, mm, more than 0 and at most 5`);
+          if (f.net !== undefined && (typeof f.net !== "string" || !f.net)) problems.push(`${at}: "viaFence.net" is a net name (default the ground pour's)`);
+        }
+      }
       for (const f of given) if (typeof c[f] !== "number" || !(c[f]! > 0)) problems.push(`${at}: "${f}" is a size in mm, more than 0`);
       if (c.impedance !== undefined && (typeof c.impedance !== "number" || !(c.impedance >= 20 && c.impedance <= 150))) problems.push(`${at}: "impedance" is in ohms, 20 to 150`);
       if (c.diffImpedance !== undefined && (typeof c.diffImpedance !== "number" || !(c.diffImpedance >= 40 && c.diffImpedance <= 200))) problems.push(`${at}: "diffImpedance" is in ohms, 40 to 200`);
@@ -1090,6 +1114,13 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
   if (b && typeof b.pour === "string" && !netPins.has(b.pour) && !uncounted.has(b.pour)) problems.push(`"board.pour" names ${b.pour}, which no pin is on`);
   for (const pl of b?.planes ?? []) if (typeof pl?.net === "string" && !netPins.has(pl.net) && !uncounted.has(pl.net)) problems.push(`"board.planes" names ${pl.net}, which no pin is on`);
   for (const st of b?.stitch ?? []) if (typeof st?.net === "string" && !netPins.has(st.net) && !uncounted.has(st.net)) problems.push(`"board.stitch" names ${st.net}, which no pin is on`);
+  for (const c of b?.netClasses ?? []) {
+    const fence = c?.viaFence;
+    if (!fence || typeof fence !== "object") continue;
+    if (typeof fence.net === "string" && fence.net && !netPins.has(fence.net) && !uncounted.has(fence.net)) problems.push(`"viaFence" names ${fence.net}, which no pin is on`);
+    // Without a net of its own, the fence is the ground pour's: a board with none has nothing to fence with.
+    if (fence.net === undefined && b?.pour === null) problems.push(`"viaFence" without a "net" is the ground pour's, and "board.pour" is null: name the fence's net`);
+  }
   return problems;
 }
 
