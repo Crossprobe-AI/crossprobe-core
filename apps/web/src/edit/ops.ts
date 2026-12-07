@@ -101,6 +101,7 @@ import {
   autorouteAll,
   stitchToPours,
   stitchVias,
+  fenceVias,
   newBoardUuid,
   addSymPin,
   setSymPin,
@@ -442,6 +443,12 @@ export type EditOp =
    * refillZones. Fill the zones first.
    */
   | { op: "stitchVias"; file: string; net: string; area?: { x0: number; y0: number; x1: number; y1: number }; pitch?: number }
+  /**
+   * A via fence along `net`: vias of `fenceNet` on both sides of its tracks, `offset` mm from their
+   * centre lines and `pitch` mm apart, where `fenceNet`'s pours on two layers or more overlap
+   * (fenceVias); follow with refillZones.
+   */
+  | { op: "fenceVias"; file: string; net: string; fenceNet: string; pitch?: number; offset?: number }
   | { op: "placeFootprint"; file: string; text: string; libId: string; at: Point; reference: string; value: string; layer?: "F.Cu" | "B.Cu" }
   /**
    * Update PCB from Schematic: apply `plan` (from the analysis), placing
@@ -621,6 +628,7 @@ export function describeOp(op: EditOp): string {
     case "setStackup": return `Stackup ${op.name}`;
     case "stitchPours": return "Stitch to pours";
     case "stitchVias": return `Stitching vias for ${op.net}`;
+    case "fenceVias": return `Via fence along ${op.net}`;
     case "updateBoard": return "Update PCB from schematic";
   }
 }
@@ -1312,6 +1320,14 @@ function applyBoardOp(root: List, op: EditOp, doc: Document, read: (file: string
       const span: [string, string] = [board.copperLayers[0]!, board.copperLayers[board.copperLayers.length - 1]!];
       const cls = netClassOf(rules, op.net);
       for (const v of stitchVias(board, rules, op.net, { area: op.area, pitch: op.pitch })) addVia(root, { at: v, size: cls.viaDiameter, drill: cls.viaDrill, layers: span, net: op.net });
+      break;
+    }
+    case "fenceVias": {
+      const board = parseBoard(serialize(doc));
+      const rules = projectDesignRules(read(op.file.replace(/\.kicad_pcb$/, ".kicad_pro")));
+      const span: [string, string] = [board.copperLayers[0]!, board.copperLayers[board.copperLayers.length - 1]!];
+      const cls = netClassOf(rules, op.fenceNet);
+      for (const v of fenceVias(board, rules, op.net, op.fenceNet, { pitch: op.pitch, offset: op.offset })) addVia(root, { at: v, size: cls.viaDiameter, drill: cls.viaDrill, layers: span, net: op.fenceNet });
       break;
     }
     case "refillZones": {
