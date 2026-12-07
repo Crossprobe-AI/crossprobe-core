@@ -185,6 +185,11 @@ import {
   fracture,
   parseBoard,
   projectDesignRules,
+  parseDru,
+  areaClearances,
+  type DruRule,
+  type DesignRules,
+  type Board,
   type Point,
 } from "@crossprobe/kicad-model";
 
@@ -1053,6 +1058,24 @@ export class Editor {
 }
 
 /** Apply one board operation to a parsed .kicad_pcb root. */
+/**
+ * The rules the router keeps on a board: the project's, with the custom rules (.kicad_dru) that set a
+ * clearance between the items over a rule area (areaClearances).
+ */
+function routingRules(read: (file: string) => string | undefined, boardFile: string, board: Board): DesignRules {
+  const rules = projectDesignRules(read(boardFile.replace(/\.kicad_pcb$/, ".kicad_pro")));
+  const dru = read(boardFile.replace(/\.kicad_pcb$/, ".kicad_dru"));
+  if (!dru) return rules;
+  let custom: DruRule[];
+  try {
+    custom = parseDru(dru);
+  } catch {
+    return rules;
+  }
+  const areas = areaClearances(custom, board.zones);
+  return areas.length ? { ...rules, areas } : rules;
+}
+
 function applyBoardOp(root: List, op: EditOp, doc: Document, read: (file: string) => string | undefined): void {
   const items = (uuids: string[]) => uuids.map((u) => findBoardItem(root, u)).filter((n): n is List => !!n);
   switch (op.op) {
@@ -1125,8 +1148,8 @@ function applyBoardOp(root: List, op: EditOp, doc: Document, read: (file: string
       for (const n of items(op.uuids)) if (headOf(n) === "gr_text" || headOf(n) === "gr_text_box") setBoardText(n, op);
       break;
     case "autoroute": {
-      const rules = projectDesignRules(read(op.file.replace(/\.kicad_pcb$/, ".kicad_pro")));
       const board = parseBoard(serialize(doc));
+      const rules = routingRules(read, op.file, board);
       const span: [string, string] = [board.copperLayers[0]!, board.copperLayers[board.copperLayers.length - 1]!];
       const poured = new Set(board.zones.filter((z) => !z.keepout && z.net).map((z) => z.net));
       const connections = op.connections ?? findUnconnected(board).filter((u) => !poured.has(u.net)).map((u) => ({ from: u.a.at, to: u.b.at, net: u.net }));
@@ -1145,8 +1168,8 @@ function applyBoardOp(root: List, op: EditOp, doc: Document, read: (file: string
       break;
     }
     case "fanoutBga": {
-      const rules = projectDesignRules(read(op.file.replace(/\.kicad_pcb$/, ".kicad_pro")));
       const board = parseBoard(serialize(doc));
+      const rules = routingRules(read, op.file, board);
       if (op.unused) {
         const gone = unusedFanout(board, op.references);
         for (const u of gone) deleteBoardItem(root, u);
@@ -1162,8 +1185,8 @@ function applyBoardOp(root: List, op: EditOp, doc: Document, read: (file: string
       break;
     }
     case "routeThrough": {
-      const rules = projectDesignRules(read(op.file.replace(/\.kicad_pcb$/, ".kicad_pro")));
       const board = parseBoard(serialize(doc));
+      const rules = routingRules(read, op.file, board);
       const span: [string, string] = [board.copperLayers[0]!, board.copperLayers[board.copperLayers.length - 1]!];
       const r = routeThrough(board, rules, op.net, op.points, undefined, op.deadline, op.width);
       if ("failed" in r && r.late) throw new Error(`Out of time routing ${op.net} from point ${r.failed + 1} to point ${r.failed + 2}`);

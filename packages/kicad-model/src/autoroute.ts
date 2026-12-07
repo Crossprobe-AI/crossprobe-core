@@ -12,7 +12,7 @@
  * Results are checked again with the clearance checker before they are used.
  */
 import type { Board, Pad } from "./board.js";
-import { copperItems, holeShape, netClassOf, padShapes, shapeBox, shapeDistance, slotted, trackConflicts, type CopperItem, type DesignRules, type Shape } from "./drc.js";
+import { boxesMeet, copperItems, holeShape, netClassOf, padShapes, shapeBox, shapeDistance, slotted, trackConflicts, type CopperItem, type DesignRules, type Shape } from "./drc.js";
 import type { Point } from "./geometry.js";
 import { boardArea } from "./zone-fill.js";
 import { findUnconnected, netIslands, type CopperAnchor } from "./copper.js";
@@ -198,6 +198,28 @@ const slackOf = (g: Grid) => g.pitch * 0.75;
 const gap = (rules: DesignRules, it: CopperItem, mine: number, half: number, slack: number) => Math.max(it.override ?? 0, mine, netClassOf(rules, it.item.net).clearance, rules.minClearance) + half + slack;
 
 /**
+ * The cells an item keeps a disc out of at distance `clr` (its gap), except inside a rule area that
+ * it reaches and whose custom rule sets a clearance between the items there (DesignRules.areas):
+ * there, that clearance. A disc centred in the area reaches it too, so the rule holds for the pair.
+ */
+function rasterizeKept(g: Grid, rules: DesignRules, it: CopperItem, clr: number, half: number, slack: number, visit: (k: number) => void): void {
+  const areas = rules.areas?.filter((a) => boxesMeet(it.box, a.box));
+  if (!areas?.length) return rasterize(g, it, clr, visit);
+  const inArea = (a: (typeof areas)[number], k: number) => {
+    const i = k % g.W;
+    const x = g.x0 + i * g.pitch, y = g.y0 + ((k - i) / g.W) * g.pitch;
+    return x >= a.box.x0 && x <= a.box.x1 && y >= a.box.y0 && y <= a.box.y1;
+  };
+  rasterize(g, it, clr, (k) => {
+    if (!areas.some((a) => inArea(a, k))) visit(k);
+  });
+  for (const a of areas)
+    rasterize(g, it, Math.min(clr, Math.max(a.clearance, rules.minClearance) + half + slack), (k) => {
+      if (inArea(a, k)) visit(k);
+    });
+}
+
+/**
  * Copper items made of a base set (the board's) and the routes made on it so far (see `plus`): the
  * obstacles of the base are worked out once, and only the routes are drawn again for each connection.
  */
@@ -232,7 +254,9 @@ function obstacles(g: Grid, board: Board, rules: DesignRules, items: CopperItem[
       // A via made in this run keeps the hole clearance from its hole too (the board's vias do, in the owner map).
       const sh = it.shapes[0];
       const hole = it.item.kind === "via" && sh?.kind === "seg" ? netClassOf(rules, it.item.net).viaDrill / 2 + (rules.holeClearance ?? 0) - sh.r + half + slack : 0;
-      for (const k of cellsOf(g, it, Math.max(gap(rules, it, mine, half, slack), hole))) blocked[k] = 1;
+      const clr = Math.max(gap(rules, it, mine, half, slack), hole);
+      if (rules.areas?.some((a) => boxesMeet(it.box, a.box))) rasterizeKept(g, rules, it, clr, half, slack, (k) => (blocked[k] = 1));
+      else for (const k of cellsOf(g, it, clr)) blocked[k] = 1;
     }
   }
   return { blocked, hard };
@@ -327,7 +351,7 @@ function owners(g: Grid, board: Board, rules: DesignRules, items: CopperItem[], 
   for (const it of items) {
     if (!it.layers.has(layer) || it.item.kind === "zone") continue;
     const id = idOf(it.item.net);
-    rasterize(g, it, gap(rules, it, mine, half, slack), (k) => {
+    rasterizeKept(g, rules, it, gap(rules, it, mine, half, slack), half, slack, (k) => {
       if (!hard[k] && owner[k] !== ANY) mark(k, id);
     });
   }

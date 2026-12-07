@@ -161,6 +161,15 @@ export interface DesignBoard {
    */
   copper?: { outer?: number; inner?: number };
   /**
+   * The working voltage of nets that carry more than logic levels, volts (DC or AC peak), e.g.
+   * { "VBUS": 48, "PH_*": 48 }; names may use * and ?. Each such net keeps from every other net the
+   * spacing IPC-2221 asks for bare copper on an outer layer at that voltage (voltageClearance: 0.6 mm
+   * from 31 V to 150 V), through a net class of its own (which keeps its width and its class's other
+   * rules). A part whose own pads are closer than that (a gate driver's QFN, with 48 V and logic pins
+   * side by side) keeps its own spacing between the items over it: a rule area over it and a custom rule.
+   */
+  voltages?: Record<string, number>;
+  /**
    * Net classes, for nets that need other rules than the board's: finer tracks, clearance and vias
    * to reach a fine-pitch BGA's inner balls, or a differential pair's width and gap. Each becomes a
    * KiCad net class; what it leaves out comes from the default class. Net names may use * and ?.
@@ -575,6 +584,61 @@ export function currentTrackWidth(amps: number, oz = 1): number {
 
 /** The copper weights a spec may ask for, oz. */
 export const COPPER_WEIGHTS = { least: 0.5, most: 4 };
+
+/** The highest working voltage "board.voltages" takes (IPC-2221's table goes to 500 V, then by the volt). */
+export const MAX_VOLTAGE = 500;
+
+/**
+ * IPC-2221B table 6-1, minimum spacing between conductors, mm, by the voltage between them (up to the
+ * row's volts): B1 internal layers, B2 external layers, uncoated, sea level to 3050 m.
+ */
+export const IPC2221_SPACING: ReadonlyArray<{ volts: number; inner: number; outer: number }> = [
+  { volts: 15, inner: 0.05, outer: 0.1 },
+  { volts: 30, inner: 0.05, outer: 0.1 },
+  { volts: 50, inner: 0.1, outer: 0.6 },
+  { volts: 100, inner: 0.1, outer: 0.6 },
+  { volts: 150, inner: 0.2, outer: 0.6 },
+  { volts: 170, inner: 0.2, outer: 1.25 },
+  { volts: 250, inner: 0.2, outer: 1.25 },
+  { volts: 300, inner: 0.2, outer: 1.25 },
+  { volts: 500, inner: 0.25, outer: 2.5 },
+];
+
+/** The spacing IPC-2221 asks for between conductors `volts` apart, mm (bare outer copper unless `layer` is "inner"). */
+export function voltageClearance(volts: number, layer: "outer" | "inner" = "outer"): number {
+  const row = IPC2221_SPACING.find((r) => volts <= r.volts);
+  if (row) return row[layer];
+  // Above 500 V the table adds a fixed spacing per volt: 0.005 mm/V for B2, 0.0025 mm/V for B1.
+  const top = IPC2221_SPACING[IPC2221_SPACING.length - 1]!;
+  return Math.round((top[layer] + (volts - 500) * (layer === "outer" ? 0.005 : 0.0025)) * 1000) / 1000;
+}
+
+/**
+ * The net classes "board.voltages" makes: for each net of `nets` (the spec's) with a voltage, its
+ * width (from its current or "trackWidths", as specTrackWidths) and its first "netClasses" entry's
+ * rules, with the clearance raised to voltageClearance; nets with the same rules share a class. They
+ * come before the spec's other classes, as KiCad takes a net's first matching class.
+ */
+export function specVoltageClasses(b: Pick<DesignBoard, "voltages" | "trackWidths" | "currents" | "copper" | "netClasses">, nets: string[], least = 0): Array<DesignNetClass & { volts: number; clearance: number }> {
+  if (!b.voltages) return [];
+  const wild = (p: string) => new RegExp(`^/?${p.replace(/^\//, "").replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".")}$`);
+  const widths = specTrackWidths(b, least);
+  const out = new Map<string, DesignNetClass & { volts: number; clearance: number }>();
+  for (const net of [...new Set(nets)]) {
+    const volts = Math.max(0, ...Object.entries(b.voltages).filter(([p, v]) => typeof v === "number" && wild(p).test(net)).map(([, v]) => v));
+    if (!(volts > 0)) continue;
+    const width = widths.find((t) => t.nets.some((p) => wild(p).test(net)))?.width;
+    const cls = (b.netClasses ?? []).find((c) => c.nets.some((p) => wild(p).test(net)));
+    const clearance = Math.max(voltageClearance(volts), cls?.clearance ?? 0);
+    const { nets: _, name: __, ...rules } = cls ?? ({ nets: [] } as DesignNetClass);
+    const entry = { ...rules, ...(width !== undefined ? { trackWidth: Math.max(width, rules.trackWidth ?? 0) } : {}), clearance, volts };
+    const key = JSON.stringify(entry);
+    const had = out.get(key);
+    if (had) had.nets.push(net);
+    else out.set(key, { nets: [net], ...entry });
+  }
+  return [...out.values()];
+}
 /** One ounce of copper per square foot, mm thick. */
 export const OZ_MM = 0.035;
 
@@ -737,6 +801,12 @@ export function checkDesignSpec(spec: DesignSpec, libs: DesignLibraries): string
       else
         for (const [net, amps] of Object.entries(b.currents))
           if (typeof amps !== "number" || !(amps > 0) || amps > MAX_CURRENT) problems.push(`"board.currents": ${JSON.stringify(net)} needs a current in amperes, more than 0 and at most ${MAX_CURRENT}`);
+    }
+    if (b.voltages !== undefined) {
+      if (!b.voltages || typeof b.voltages !== "object" || Array.isArray(b.voltages)) problems.push(`"board.voltages" maps net names to volts, e.g. {"VBUS": 48, "PH_*": 48}`);
+      else
+        for (const [net, volts] of Object.entries(b.voltages))
+          if (typeof volts !== "number" || !(volts > 0) || volts > MAX_VOLTAGE) problems.push(`"board.voltages": ${JSON.stringify(net)} needs a working voltage in volts, more than 0 and at most ${MAX_VOLTAGE}`);
     }
     const fields = ["trackWidth", "clearance", "viaDiameter", "viaDrill", "diffPairWidth", "diffPairGap"] as const;
     (b.netClasses ?? []).forEach((c, i) => {
