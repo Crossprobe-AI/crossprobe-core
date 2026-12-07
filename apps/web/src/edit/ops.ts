@@ -1289,11 +1289,15 @@ function applyBoardOp(root: List, op: EditOp, doc: Document, read: (file: string
       break;
     }
     case "stitchPours": {
-      const board = parseBoard(serialize(doc));
+      let board = parseBoard(serialize(doc));
       const rules = projectDesignRules(read(op.file.replace(/\.kicad_pcb$/, ".kicad_pro")));
       const span: [string, string] = [board.copperLayers[0]!, board.copperLayers[board.copperLayers.length - 1]!];
+      let first = true;
       for (const net of new Set(board.zones.filter((z) => !z.keepout && z.net && (!op.nets || op.nets.includes(z.net))).map((z) => z.net))) {
         if (Date.now() > (op.deadline ?? Infinity)) break;
+        // Each net on the board as the nets before it left it: its vias and stubs keep clear of theirs.
+        if (!first) board = parseBoard(serialize(doc));
+        first = false;
         const cls = netClassOf(rules, net);
         for (const st of op.fanout ? fanoutPours(board, rules, net, op.every?.includes(net)) : stitchToPours(board, rules, net, op.deadline)) {
           for (const run of st.runs) for (let k = 1; k < run.points.length; k++) addTrack(root, { start: run.points[k - 1]!, end: run.points[k]!, width: run.width ?? cls.trackWidth, layer: run.layer, net });

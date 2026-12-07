@@ -2177,8 +2177,10 @@ export function fanoutPours(board: Board, rules: DesignRules, net: string, every
       // A short straight track on the pin's layer, no wider than the pin, where it clears everything.
       const layer = pad.layers.find((l) => board.copperLayers.includes(l));
       const width = Math.min(cls.trackWidth, pad.size.x, pad.size.y);
+      // Every track here keeps the hole clearance from other nets' holes too (a BGA's vias beside the row).
+      const holesOk = (a: Point, z: Point, w = cls.trackWidth) => trackClearsHoles(board, rules, a, z, w, net);
       const join = (to: Point, done = true) => {
-        if (!layer || trackConflicts(others, rules, { a: pad.at, b: to, width, layer, net }).length) return false;
+        if (!layer || !holesOk(pad.at, to, width) || trackConflicts(others, rules, { a: pad.at, b: to, width, layer, net }).length) return false;
         out.push({ runs: [{ layer, points: [pad.at, to], width }], vias: [] });
         placed.push(itemOf(net, layer, [pad.at, to], width));
         (done ? fanned : joined).add(pad);
@@ -2227,21 +2229,22 @@ export function fanoutPours(board: Board, rules: DesignRules, net: string, every
         const box = copperBox(pad);
         const half = u.x ? (box.x1 - box.x0) / 2 : (box.y1 - box.y0) / 2;
         const v = { x: (pad.at.x + mate.at.x) / 2 + u.x * (half + r + 0.05), y: (pad.at.y + mate.at.y) / 2 + u.y * (half + r + 0.05) };
-        if (free(v, layer) && !trackConflicts(others, rules, { a: pad.at, b: v, width: cls.trackWidth, layer, net }).length) b = { points: [pad.at, v], via: v, layer, d: 0 };
+        if (free(v, layer) && holesOk(pad.at, v) && !trackConflicts(others, rules, { a: pad.at, b: v, width: cls.trackWidth, layer, net }).length) b = { points: [pad.at, v], via: v, layer, d: 0 };
       }
-      b ??= viaBeside(pad, cls, rules, net, others, free, board.copperLayers, 1.5, 48);
+      b ??= viaBeside(pad, cls, rules, net, others, free, board.copperLayers, 1.5, 48, holesOk);
       // Else, where the net's via doesn't fit between the others' ways out, the smallest the board's
       // rules allow, beside the pin all the same: as fine-pitch parts are fanned out (a 0.5 mm via
       // straight out from a pin at 0.65 mm pitch leaves 0.4 mm outputs on either side their way).
       let size: { size: number; drill: number } | undefined;
       const small = smallVia(rules, cls);
       if (!b && small) {
-        b = viaBeside(pad, cls, rules, net, others, freeFor(small), board.copperLayers, 1.5, 48);
+        b = viaBeside(pad, cls, rules, net, others, freeFor(small), board.copperLayers, 1.5, 48, holesOk);
         if (b) size = small;
       }
       // Else further out, past the other pins' ways out (a supply pin between two wide outputs leaves
       // no room for a via between them), with the track to it kept out of them too.
       const clearOfLanes = (a: Point, z: Point) => {
+        if (!holesOk(a, z)) return false;
         const half = cls.trackWidth / 2, n = Math.max(2, Math.ceil(Math.hypot(z.x - a.x, z.y - a.y) / 0.05));
         const copper = copperBox(pad);
         for (let k = 0; k <= n; k++) {
@@ -2286,10 +2289,10 @@ export function fanoutPours(board: Board, rules: DesignRules, net: string, every
         const reach = (q: Pad) => Math.min(...board.footprints.flatMap((o) => (o === fp ? [] : o.pads.filter((p) => p.net === q.net).map((p) => Math.hypot(p.at.x - q.at.x, p.at.y - q.at.y)))));
         const near = lanes.filter((ln) => Math.hypot(ln.pad.at.x - pad.at.x, ln.pad.at.y - pad.at.y) < 1.5).sort((p, q) => reach(p.pad) - reach(q.pad));
         for (const give of near) {
-          b = viaBeside(pad, cls, rules, net, others, (v, l) => ok(v, l) && lanes.every((ln) => ln === give || !circleHitsBox(v, r, ln)), board.copperLayers, 1.5, 48);
+          b = viaBeside(pad, cls, rules, net, others, (v, l) => ok(v, l) && lanes.every((ln) => ln === give || !circleHitsBox(v, r, ln)), board.copperLayers, 1.5, 48, holesOk);
           if (b) break;
         }
-        b ??= viaBeside(pad, cls, rules, net, others, ok, board.copperLayers, 1.5);
+        b ??= viaBeside(pad, cls, rules, net, others, ok, board.copperLayers, 1.5, 16, holesOk);
       }
       if (!b) continue;
       out.push({ runs: [{ layer: b.layer, points: b.points }], vias: [b.via], ...(size ? { via: size } : {}) });
