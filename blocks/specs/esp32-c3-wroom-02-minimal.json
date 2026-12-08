@@ -16,7 +16,9 @@
     "UART"
   ],
   "category": "MCU module",
-  "status": "draft",
+  "status": "reviewed",
+  "reviewedBy": "Claude (AI assistant): every value, pin and claim checked against the cited pages of the listed source revisions",
+  "reviewedAt": "2026-12-08",
   "license": "Apache-2.0",
   "seo": {
     "title": "ESP32-C3-WROOM-02 reference schematic for KiCad",
@@ -66,8 +68,8 @@
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 34,
-        "where": "Figure 9-1 Peripheral Schematics; pin table p. 11"
+        "page": 33,
+        "where": "Figure 9-1 Peripheral Schematics; pin layout and Table 3-1, pp. 10-11"
       },
       "note": "IO0, IO1, IO3 and IO10 are not used by the reference circuit and are marked no-connect (X). IO0 and IO1 can carry a 32.768 kHz crystal, not fitted in the figure."
     },
@@ -87,7 +89,7 @@
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 34,
+        "page": 33,
         "where": "Figure 9-1, C1 on VDD33"
       }
     },
@@ -107,7 +109,7 @@
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 34,
+        "page": 33,
         "where": "Figure 9-1, C2 on VDD33"
       }
     },
@@ -127,7 +129,7 @@
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 34,
+        "page": 33,
         "where": "Figure 9-1 R1 (value TBD there); note: RC delay at EN, usually R = 10 kOhm"
       },
       "note": "The figure leaves R1 and C3 as TBD. The 10 kOhm and 1 uF come from the note under the figure; adjust them to your power-up timing."
@@ -148,7 +150,7 @@
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 34,
+        "page": 33,
         "where": "Figure 9-1 C3 (value TBD there); note: RC delay at EN, usually C = 1 uF"
       }
     },
@@ -168,7 +170,7 @@
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 34,
+        "page": 33,
         "where": "Figure 9-1, R2 in series with the reset switch"
       }
     },
@@ -189,7 +191,7 @@
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 34,
+        "page": 33,
         "where": "Figure 9-1, SW1"
       },
       "note": "Pulls EN low to reset. The footprint is C&K's KMR2 tact switch from KiCad's library; use the switch you prefer."
@@ -210,7 +212,7 @@
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 34,
+        "page": 33,
         "where": "Figure 9-1, C4 across the reset switch"
       }
     },
@@ -230,7 +232,7 @@
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 34,
+        "page": 33,
         "where": "Figure 9-1, R9 pull-up on IO2"
       }
     },
@@ -250,7 +252,7 @@
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 34,
+        "page": 33,
         "where": "Figure 9-1, R8 pull-up on IO8"
       }
     },
@@ -270,7 +272,7 @@
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 34,
+        "page": 33,
         "where": "Figure 9-1, JP3 USB (pin 1 USB_D+, pin 2 USB_D-)"
       },
       "note": "Replace with your USB connector. The figure shows only the two data lines."
@@ -291,7 +293,7 @@
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 34,
+        "page": 33,
         "where": "Figure 9-1, R6 in series with USB_D-"
       }
     },
@@ -312,10 +314,10 @@
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 34,
-        "where": "Figure 9-1, C6 (TBD, not fitted)"
+        "page": 33,
+        "where": "Figure 9-1, C6 (value TBD, drawn grey like the parts marked NC)"
       },
-      "note": "Footprint for tuning only; the datasheet gives no value and shows it as not fitted."
+      "note": "Footprint for tuning only: the datasheet gives no value (TBD) and draws it like its unfitted parts. Fit it after tuning or leave it empty."
     },
     {
       "ref": "R4",
@@ -333,7 +335,7 @@
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 34,
+        "page": 33,
         "where": "Figure 9-1, R4 in series with USB_D+"
       }
     },
@@ -354,10 +356,10 @@
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 34,
-        "where": "Figure 9-1, C5 (TBD, not fitted)"
+        "page": 33,
+        "where": "Figure 9-1, C5 (value TBD, drawn grey like the parts marked NC)"
       },
-      "note": "Footprint for tuning only; the datasheet gives no value and shows it as not fitted."
+      "note": "Footprint for tuning only: the datasheet gives no value (TBD) and draws it like its unfitted parts. Fit it after tuning or leave it empty."
     },
     {
       "ref": "JP4",
@@ -377,7 +379,7 @@
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 34,
+        "page": 33,
         "where": "Figure 9-1, JP4 UART (VDD33, TXD, RXD, GND)"
       }
     },
@@ -399,7 +401,7 @@
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 34,
+        "page": 33,
         "where": "Figure 9-1, JP1 JTAG; pin functions p. 11 (IO4 MTMS, IO5 MTDI, IO6 MTCK, IO7 MTDO)"
       }
     },
@@ -419,7 +421,7 @@
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 34,
+        "page": 33,
         "where": "Figure 9-1, JP2 Boot Option (IO9 to GND)"
       },
       "note": "Bridge while resetting to start the serial/USB bootloader (Joint Download Boot, p. 13)."
@@ -469,14 +471,14 @@
         30.48,
         29.21
       ],
-      "text": "10uF + 0.1uF on VDD33 (Fig. 9-1, p. 34)"
+      "text": "10uF + 0.1uF on VDD33 (Fig. 9-1, p. 33)"
     },
     {
       "at": [
         30.48,
         33.02
       ],
-      "text": "Supply 3.0-3.6 V, at least 0.5 A (p. 22)"
+      "text": "Supply 3.0-3.6 V, at least 0.5 A (p. 21)"
     },
     {
       "at": [
@@ -491,7 +493,7 @@
         30.48,
         67.31
       ],
-      "text": "RC delay, usually 10k and 1uF (p. 34)"
+      "text": "RC delay, usually 10k and 1uF (p. 33)"
     },
     {
       "at": [
@@ -513,7 +515,7 @@
         78.74,
         67.31
       ],
-      "text": "IO2, IO8 pulled up (p. 13)"
+      "text": "IO2, IO8 pulled up (Fig. 9-1; p. 13)"
     },
     {
       "at": [
@@ -528,7 +530,7 @@
         30.48,
         115.57
       ],
-      "text": "IO18 = D-, IO19 = D+, 0R in series (p. 34)"
+      "text": "IO18 = D-, IO19 = D+, 0R in series (p. 33)"
     },
     {
       "at": [
@@ -543,7 +545,7 @@
         165.1,
         39.37
       ],
-      "text": "JP4, JP1 and JP2 (Fig. 9-1, p. 34)"
+      "text": "JP4, JP1 and JP2 (Fig. 9-1, p. 33)"
     },
     {
       "at": [
@@ -582,7 +584,7 @@
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 22,
+        "page": 21,
         "where": "Recommended Operating Conditions"
       }
     },
@@ -592,7 +594,7 @@
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 34,
+        "page": 33,
         "where": "Figure 9-1"
       }
     },
@@ -607,18 +609,18 @@
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 34,
+        "page": 33,
         "where": "EN pin p. 11; note under Figure 9-1; timing Table 4-6, p. 15"
       }
     },
     {
       "severity": "required",
-      "text": "GPIO2, GPIO8 and GPIO9 are strapping pins, read at reset. For normal boot from flash GPIO2 and GPIO9 must be high (GPIO8 can be anything); for download boot GPIO2 and GPIO8 must be high and GPIO9 low. GPIO2 and GPIO8 float by default and GPIO9 has a weak pull-up, so the reference circuit pulls GPIO2 and GPIO8 up with 10 kOhm resistors (R9, R8). The datasheet recommends the GPIO2 pull-up because of glitches.",
+      "text": "GPIO2, GPIO8 and GPIO9 are strapping pins, read at reset. Boot from flash needs GPIO9 high (GPIO8 any level); download boot needs GPIO8 high and GPIO9 low. The table lists GPIO2 high for both, but GPIO2 does not actually select the mode: the datasheet recommends pulling it up because of glitches. GPIO2 and GPIO8 float by default and GPIO9 has a weak pull-up, so the reference circuit pulls GPIO2 and GPIO8 up with 10 kOhm resistors (R9, R8).",
       "basis": "datasheet",
       "source": {
         "doc": "ds",
         "page": 13,
-        "where": "Tables 4-1 and 4-3; Figure 9-1"
+        "where": "Table 4-3 and its note 2; Table 4-1, p. 12; Figure 9-1, p. 33"
       }
     },
     {
@@ -628,16 +630,16 @@
       "source": {
         "doc": "ds",
         "page": 13,
-        "where": "Table 4-2 and Table 4-3, Joint Download Boot"
+        "where": "Tables 4-2 and 4-3, Joint Download Boot; UART0 or USB, p. 14"
       }
     },
     {
       "severity": "required",
-      "text": "USB uses IO18 (D-, pin 13) and IO19 (D+, pin 14). The reference keeps 0 ohm series resistors R6 and R4 on both lines; C5 and C6 are placeholders with no value and not fitted.",
+      "text": "USB uses IO18 (D-, pin 13) and IO19 (D+, pin 14). The reference keeps 0 ohm series resistors R6 and R4 on both lines; C5 and C6 have no value in the datasheet (TBD) and are drawn like its unfitted parts.",
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 34,
+        "page": 33,
         "where": "Figure 9-1; pin table p. 11"
       }
     },
@@ -647,7 +649,7 @@
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 34,
+        "page": 33,
         "where": "Figure 9-1; pin table p. 11"
       }
     },
@@ -657,18 +659,18 @@
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 34,
+        "page": 33,
         "where": "note under Figure 9-1"
       }
     },
     {
       "severity": "required",
-      "text": "The ESP32-C3-WROOM-02 has an on-board antenna, with a keep-out zone marked on the pin diagram (the -02U has none, for an external antenna). Keep copper, ground pour and components out of the keep-out zone and place the module as the Hardware Design Guidelines describe. Check the footprint against the recommended land pattern.",
+      "text": "The ESP32-C3-WROOM-02 has an on-board antenna, with a keep-out zone marked on the pin diagram (the -02U has none, for an external antenna). Keep copper, ground pour and components out of the keep-out zone and place the module as Espressif's Hardware Design Guidelines (Section General Principles of PCB Layout for Modules) describe. Check the footprint against the recommended land pattern.",
       "basis": "datasheet",
       "source": {
         "doc": "ds",
         "page": 10,
-        "where": "Note A; Sec. 11.2 p. 39; land pattern p. 38"
+        "where": "Note A; Sec. 11.2, p. 38; land pattern, Figure 11-1, p. 37"
       }
     }
   ],

@@ -4967,7 +4967,7 @@
 		)
 		(uuid "e5168dc4-2421-465f-b2c9-7a5533fef1ce")
 	)
-	(text "L1, C1, C2, C3 (TBD): values from Semtech's reference BOM for the band (not in Rev. 1.2 or AN1200.40)."
+	(text "L1, C1, C2, C3 (TBD): values from Semtech's reference BOM for the band (not in Rev. 1.2, AN1200.40 or AN101)."
 		(exclude_from_sim no)
 		(at 63.5 62.23 0)
 		(effects

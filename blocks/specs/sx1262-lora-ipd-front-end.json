@@ -46,6 +46,13 @@
       "url": "https://www.johansontechnology.com/datasheets/0900FM15K0039/0900FM15K0039.pdf",
       "publisher": "Johanson Technology",
       "note": "Legacy P/N 0900FM15K0039."
+    },
+    {
+      "id": "jan",
+      "title": "Integrated Passive Device for Semtech SX1261 / SX1262 / LLCC68 For 863 - 928MHz Operation, Application Note AN101 Revision 1.1 (2022)",
+      "url": "https://johansontechnology.com/docs/4476/Johanson_AN101.pdf",
+      "publisher": "Johanson Technology",
+      "note": "Written for the 0900FM15K0039. It prints the connections (Figure 4) but not the values of L, C1 and C2 on VR_PA."
     }
   ],
   "power": {
@@ -114,9 +121,9 @@
       "source": {
         "doc": "ds",
         "page": 26,
-        "where": "4.4 Transmitter: the connection between VR_PA and RFO is external; L1 in Figure 14-2, p. 101; AN1200.40 Figure 10, p. 13"
+        "where": "4.4 Transmitter: the connection between VR_PA and RFO is external; L1 in Figure 14-2, p. 101; AN1200.40 Figure 10, p. 13; with the IPD, L between VR_PA and RFO in Johanson AN101 Figure 4, p. 4"
       },
-      "note": "Feeds the PA from VR_PA. The IPD has no VR_PA pin (its datasheet p. 3), so this stays. Value not published in the datasheet (Rev. 1.2) or AN1200.40: it is in Semtech's per-region reference BOM, available on request (AN1200.40 p. 5)."
+      "note": "Feeds the PA from VR_PA. The IPD has no VR_PA pin (its datasheet p. 3), so this stays. Value not published in the datasheet (Rev. 1.2), AN1200.40 or Johanson's AN101 Rev. 1.1: it is in Semtech's per-region reference BOM, available on request (AN1200.40 p. 5)."
     },
     {
       "ref": "C1",
@@ -137,7 +144,7 @@
         "page": 101,
         "where": "Figure 14-2, C1 on VR_PA; AN1200.40 Figure 10, p. 13"
       },
-      "note": "Value not published in the datasheet (Rev. 1.2) or AN1200.40: it is in Semtech's per-region reference BOM, available on request (AN1200.40 p. 5)."
+      "note": "Value not published in the datasheet (Rev. 1.2), AN1200.40 or Johanson's AN101 Rev. 1.1: it is in Semtech's per-region reference BOM, available on request (AN1200.40 p. 5)."
     },
     {
       "ref": "C2",
@@ -158,7 +165,7 @@
         "page": 101,
         "where": "Figure 14-2, C2 on VR_PA; AN1200.40 Figure 10, p. 13"
       },
-      "note": "Value not published in the datasheet (Rev. 1.2) or AN1200.40: it is in Semtech's per-region reference BOM, available on request (AN1200.40 p. 5)."
+      "note": "Value not published in the datasheet (Rev. 1.2), AN1200.40 or Johanson's AN101 Rev. 1.1: it is in Semtech's per-region reference BOM, available on request (AN1200.40 p. 5)."
     },
     {
       "ref": "C3",
@@ -179,7 +186,7 @@
         "page": 101,
         "where": "Figure 14-2, C16 on VDD_IN; AN1200.40 Figure 10, p. 13"
       },
-      "note": "C16 in Semtech's figures. Value not published in the datasheet (Rev. 1.2) or AN1200.40: it is in Semtech's per-region reference BOM, available on request (AN1200.40 p. 5)."
+      "note": "C16 in Semtech's figures. Value not published in the datasheet (Rev. 1.2), AN1200.40 or Johanson's AN101 Rev. 1.1: it is in Semtech's per-region reference BOM, available on request (AN1200.40 p. 5)."
     },
     {
       "ref": "C4",
@@ -351,9 +358,9 @@
       "source": {
         "doc": "ipd",
         "page": 3,
-        "where": "Terminal Configuration; transceiver side matched to SX1261/SX1262/LLCC68, antenna side 50 ohm, p. 1"
+        "where": "Terminal Configuration; transceiver side matched to SX1261/SX1262/LLCC68, antenna side 50 ohm, p. 1; connections (RFO 1, RFI_N 3, RFI_P 4, SW_RFI 6, SW_RFO 8, the rest ground) as in Johanson AN101 Figure 4, p. 4"
       },
-      "note": "Replaces the TX match and harmonic filter (L2-L4, C3-C7) and the RX balun (L6, C11-C13) of Semtech's reference design. SW_RFO and SW_RFI are 50 ohm, to the TX and RX throws of the antenna switch."
+      "note": "Replaces the TX match and harmonic filter (L2-L4, C3-C7), the RX balun (L6, C11-C13) and the extra pi filter (C9, L5, C10) of Semtech's reference design (Johanson AN101 Figure 3, p. 3). SW_RFO and SW_RFI are 50 ohm, to the TX and RX throws of the antenna switch."
     },
     {
       "ref": "R2",
@@ -371,11 +378,11 @@
       },
       "basis": "guideline",
       "source": {
-        "doc": "an",
-        "page": 13,
-        "where": "Figure 10, R3 100R on the switch control from DIO2"
+        "doc": "jan",
+        "page": 4,
+        "where": "Figure 4, R4 100R from DIO2 to the switch's CTRL; R3 in AN1200.40 Figure 10, p. 13"
       },
-      "note": "R3 in AN1200.40 Figure 10."
+      "note": "R4 in Johanson AN101 Figure 4 (R3 in AN1200.40 Figure 10)."
     },
     {
       "ref": "C8",
@@ -392,11 +399,11 @@
       },
       "basis": "guideline",
       "source": {
-        "doc": "an",
-        "page": 13,
-        "where": "Figure 10, C15 1 nF on the switch control"
+        "doc": "jan",
+        "page": 4,
+        "where": "Figure 4, C14 1 nF from CTRL to ground; C15 in AN1200.40 Figure 10, p. 13"
       },
-      "note": "C15 in AN1200.40 Figure 10."
+      "note": "C14 in Johanson AN101 Figure 4 (C15 in AN1200.40 Figure 10)."
     }
   ],
   "join": [
@@ -442,18 +449,18 @@
         63.5,
         62.23
       ],
-      "text": "L1, C1, C2, C3 (TBD): values from Semtech's reference BOM for the band (not in Rev. 1.2 or AN1200.40)."
+      "text": "L1, C1, C2, C3 (TBD): values from Semtech's reference BOM for the band (not in Rev. 1.2, AN1200.40 or AN101)."
     }
   ],
   "checklist": [
     {
       "severity": "required",
-      "text": "Fill in L1 (VR_PA to RFO), C1 and C2 (VR_PA) and C3 (VDD_IN): their values are not printed in the datasheet or AN1200.40, only in Semtech's reference-design BOM for the band (on request), or Johanson's reference design package. L1 is needed with the IPD too: the PA's supply from VR_PA reaches RFO only outside the chip, and the IPD has no VR_PA pin. (The 47 nH the datasheet names is the inductor before VDD_IN of the SX1261's DC-DC option, not a VR_PA choke; on the SX1262 VDD_IN goes to VBAT.)",
+      "text": "Fill in L1 (VR_PA to RFO), C1 and C2 (VR_PA) and C3 (VDD_IN): their values are not printed in the datasheet, AN1200.40 or Johanson's AN101 (its Figure 4 shows L, C1 and C2 without values), only in Semtech's reference-design BOM for the band (on request), or Johanson's reference design package. L1 is needed with the IPD too: the PA's supply from VR_PA reaches RFO only outside the chip, and the IPD has no VR_PA pin. (The 47 nH the datasheet names is the inductor before VDD_IN of the SX1261's DC-DC option, not a VR_PA choke; on the SX1262 VDD_IN goes to VBAT.)",
       "basis": "datasheet",
       "source": {
         "doc": "ds",
         "page": 26,
-        "where": "4.4 Transmitter; 47 nH before pin 1, p. 32, and Options B and D, pp. 34-35; VDD_IN, p. 12; IPD terminals, Johanson p. 3; AN1200.40 p. 5"
+        "where": "4.4 Transmitter; 47 nH before pin 1, p. 32, and Options B and D, pp. 34-35; VDD_IN, p. 12; IPD terminals, Johanson p. 3; AN1200.40 p. 5; Johanson AN101 Figure 4, p. 4"
       }
     },
     {
@@ -514,6 +521,26 @@
         "doc": "ds",
         "page": 32,
         "where": "Table 5-2: OCP Configuration"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "No pi filter is needed after the antenna switch: Johanson marks Semtech's extra pi filter (C9, L5, C10) as integrated into the 0900FM15K0039 too, and its reference circuit has only a DC-blocking capacitor (C8) between the switch and the antenna. (Its measurements were taken on Semtech's board with the on-board pi filter fitted, for comparison with the discrete design.)",
+      "basis": "guideline",
+      "source": {
+        "doc": "jan",
+        "page": 3,
+        "where": "text and Figure 3; Figure 4, p. 4; measurements, p. 8"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "Layout: 50 ohm lines from SW_RFO and SW_RFI. Keep the IPD as close to the transceiver's RF pins as Johanson's reference layout does (that distance is part of the match), and place its ground vias (0.2 mm) as that layout shows: they set the IPD's harmonic filtering.",
+      "basis": "guideline",
+      "source": {
+        "doc": "jan",
+        "page": 7,
+        "where": "Johanson 0900FM15K0039 Reference PCB Layout, Figure 6"
       }
     },
     {

@@ -15,7 +15,9 @@
     "UART"
   ],
   "category": "MCU module",
-  "status": "draft",
+  "status": "reviewed",
+  "reviewedBy": "Claude (AI assistant): every value, pin and claim checked against the cited pages of the listed source revisions",
+  "reviewedAt": "2026-12-08",
   "license": "Apache-2.0",
   "seo": {
     "title": "ESP32-S3-WROOM-1 reference schematic for KiCad",
@@ -65,7 +67,7 @@
       "source": {
         "doc": "ds",
         "page": 41,
-        "where": "Figure 9-1 Peripheral Schematics; pin table pp. 10-11"
+        "where": "Figure 9-1 Peripheral Schematics; pin layout p. 10, Table 3-1 pp. 11-12"
       },
       "note": "Pins not used by the reference circuit are marked no-connect (X), so the block adds no ERC warnings. Remove the marker to use a pin. Choose the module variant (flash and PSRAM size) in the Value field."
     },
@@ -358,8 +360,9 @@
       "source": {
         "doc": "ds",
         "page": 41,
-        "where": "Figure 9-1, JP2 JTAG (TMS IO42, TDI IO41, TDO IO40, TCK IO39)"
-      }
+        "where": "Figure 9-1, JP2 JTAG (TMS IO42, TDI IO41, TDO IO40, TCK IO39); JTAG signal source, Table 4-5, p. 16"
+      },
+      "note": "As shipped (eFuses at their defaults) JTAG runs over USB through the USB Serial/JTAG controller, and these pins are not JTAG: see the checklist."
     },
     {
       "ref": "JP4",
@@ -478,14 +481,14 @@
         165.1,
         147.32
       ],
-      "text": "ground (datasheet p. 45, Hardware Design"
+      "text": "ground (Hardware Design Guidelines;"
     },
     {
       "at": [
         165.1,
         151.13
       ],
-      "text": "Guidelines)."
+      "text": "datasheet pp. 10, 46)."
     }
   ],
   "checklist": [
@@ -531,7 +534,7 @@
       "source": {
         "doc": "ds",
         "page": 14,
-        "where": "Tables 4-1 and 4-3"
+        "where": "Table 4-1, p. 13; Table 4-3"
       }
     },
     {
@@ -546,12 +549,12 @@
     },
     {
       "severity": "recommended",
-      "text": "GPIO45 selects the flash/PSRAM voltage (VDD_SPI) and GPIO3 the JTAG signal source. Leave both at their defaults (weak pull-down and floating) unless you know why you need otherwise.",
+      "text": "GPIO45 selects the flash/PSRAM voltage (VDD_SPI): leave it at its default, a weak pull-down. GPIO3 selects the JTAG signal source only if EFUSE_STRAP_JTAG_SEL has been burnt; it has no internal pull, so in that case drive it to a defined level and never leave it floating.",
       "basis": "datasheet",
       "source": {
         "doc": "ds",
         "page": 13,
-        "where": "Table 4-1"
+        "where": "Table 4-1; GPIO3, Section 4.4, p. 15; Table 4-5, p. 16"
       }
     },
     {
@@ -572,6 +575,26 @@
         "doc": "ds",
         "page": 41,
         "where": "Figure 9-1"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "With the eFuses as shipped, the JTAG signal source is the USB Serial/JTAG controller, on the USB pins (IO19, IO20). The JTAG pins on JP2 (MTMS, MTDI, MTDO, MTCK) carry JTAG only after EFUSE_DIS_USB_JTAG is burnt, or EFUSE_STRAP_JTAG_SEL is burnt and GPIO3 is low at reset.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 16,
+        "where": "Table 4-5 JTAG Signal Source, and note 2"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "Figure 9-1 also shows an optional 32.768 kHz crystal, not fitted, on IO15 and IO16 (XTAL_32K_P and XTAL_32K_N), with 12 pF load capacitors and 0 ohm links, also not fitted; ESR 70 kohm max. It is left out here.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 41,
+        "where": "Figure 9-1, X1, C4, C7, R2, R3, R5 (NC)"
       }
     },
     {
@@ -606,12 +629,12 @@
     },
     {
       "severity": "required",
-      "text": "The module has an on-board antenna. Keep the antenna area free of copper, ground pour and components, and place the module at the board edge as the Hardware Design Guidelines describe. Check the footprint against the recommended land pattern.",
-      "basis": "datasheet",
+      "text": "The module has an on-board antenna; the recommended land pattern marks its Antenna Area. Keep that area free of copper, ground pour and components, and place the module as Espressif's Hardware Design Guidelines (Section General Principles of PCB Layout for Modules) describe; the datasheet refers there for the keep-out zone. Check the footprint against the recommended land pattern.",
+      "basis": "guideline",
       "source": {
         "doc": "ds",
         "page": 45,
-        "where": "Figure 11-1 (antenna area); keepout zone note, p. 10"
+        "where": "Figure 11-1, Antenna Area and land pattern; pointer to the Hardware Design Guidelines, pp. 10 and 46"
       }
     }
   ],

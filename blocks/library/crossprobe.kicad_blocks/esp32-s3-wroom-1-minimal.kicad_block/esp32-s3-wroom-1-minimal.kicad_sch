@@ -7,7 +7,7 @@
 	(title_block
 		(title "ESP32-S3-WROOM-1 minimal system")
 		(company "Crossprobe design block")
-		(comment 1 "Status: draft")
+		(comment 1 "Status: reviewed")
 	)
 	(lib_symbols
 		(symbol "RF_Module:ESP32-S3-WROOM-1"
@@ -5315,7 +5315,7 @@
 		)
 		(uuid "17af9802-b46f-44e1-b35a-7942909ad5a1")
 	)
-	(text "ground (datasheet p. 45, Hardware Design"
+	(text "ground (Hardware Design Guidelines;"
 		(exclude_from_sim no)
 		(at 165.1 147.32 0)
 		(effects
@@ -5326,7 +5326,7 @@
 		)
 		(uuid "8432b295-6a8e-4920-ba8d-23399431a88c")
 	)
-	(text "Guidelines)."
+	(text "datasheet pp. 10, 46)."
 		(exclude_from_sim no)
 		(at 165.1 151.13 0)
 		(effects
