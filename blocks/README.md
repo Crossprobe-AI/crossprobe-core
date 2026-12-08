@@ -92,6 +92,10 @@ then numbers them. Items that touch existing wires join their nets, so
 | `tmc2209-stepper-driver`: TMC2209 two-phase stepper driver, UART-controlled, StealthChop: charge pump, 5VOUT and VS capacitors, 150 mΩ sense resistors (1.35 A RMS), 1k single-wire UART resistor, ENN pull-up, motor connector | reviewed | Analog Devices TMC2209 datasheet Rev. 1.09 |
 | `tmc2226-stepper-driver`: the same circuit for the TMC2226, in its thermally enhanced HTSSOP-28 (1.6 A RMS per coil as a design guideline) | reviewed | Analog Devices TMC2226 datasheet Rev. 1.10 |
 | `ecp5-85f-cabga381-minimal`: Lattice ECP5 LFE5U-85F (caBGA-381, 0.8 mm) on 1.1, 2.5 (filtered VCCAUX) and 3.3 V: per-ball decoupling, JTAG and configuration pulls, master SPI boot straps, nets for a configuration flash; every I/O ball labelled | draft | Lattice FPGA-TN-02038 v2.1; FPGA-DS-02012 v3.4; ECP5U-85 pinout |
+| `li-ion-load-sharing`: load sharing for a Li-ion charger: the system runs from USB through a Schottky diode while a P-MOSFET disconnects the cell, and from the cell when USB is gone | draft (no MOSFET datasheet checked) | Microchip AN1149, DS01149A |
+| `tps63001-buck-boost-3v3`: 3.3 V buck-boost from 1.8 to 5.5 V (a Li-ion cell, or 5 V through a diode): 1200 mA in step-down, 800 mA in boost | reviewed | TI TPS6300x datasheet, SLVS520C |
+| `max-m10s-gnss-active-antenna`: u-blox MAX-M10S GNSS on 3.3 V (VIO_SEL open), with the active-antenna supply from VCC_RF (10 Ω, 27 nH, 10 nF) and a U.FL connector | reviewed | u-blox MAX-M10S Integration manual, UBX-20053088 R05 |
+| `sx1262-lora-ipd-front-end`: SX1262 LoRa transceiver, 862 to 928 MHz, with Johanson's 0900FM15K0039 matching filter, DC-DC, TCXO on DIO3 and antenna-switch control on DIO2 | draft (VR_PA feed and decoupling values to fill in) | Semtech SX1261/2 datasheet Rev. 1.2; AN1200.40 Rev 1.1; Johanson 0900FM15K0039 datasheet Rev. 2.0 |
 
 Blocks combine: take 3.3 V for the RP2040 or ESP32 block from the LDO block.
 
@@ -114,6 +118,9 @@ notes that come from KiCad's own footprint.
 | `rp2040-minimal` | placement only: decoupling at the supply pins, crystal at XIN/XOUT, flash near the QSPI pins; nothing routed (0.4 mm pitch fan-out depends on your rules) |
 | `tmc2209-stepper-driver` | placement only: sense resistors at BRA and BRB, 5VOUT, charge-pump and VS capacitors at their pins, the bulk capacitor and motor connector beside it; nothing routed |
 | `tmc2226-stepper-driver` | placement only: sense resistors at BRA and BRB (pins 27 and 2, either side of the package), the VS capacitors at pins 3 and 26, the charge-pump and 5VOUT capacitors along the left row, the bulk capacitor above and the motor connector beside it; nothing routed |
+| `li-ion-load-sharing`, `tps63001-buck-boost-3v3` | placement only, after the datasheet's layout (TPS63001: Figure 20, inductor and capacitors at the IC); nothing routed |
+| `max-m10s-gnss-active-antenna` | placement only: the antenna supply parts at RF_IN and VCC_RF, the connector beside RF_IN; nothing routed (the RF line is 50 Ω on your stack-up) |
+| `sx1262-lora-ipd-front-end` | placement only: the IPD at the RF pins, the VR_PA feed at pin 24, the TCXO network at XTA, the DC-DC parts at VREG and DCC_SW; nothing routed |
 
 `fabReferences` puts reference designators on the fab layer in dense placements.
 

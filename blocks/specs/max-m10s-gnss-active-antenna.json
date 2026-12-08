@@ -1,0 +1,372 @@
+{
+  "id": "max-m10s-gnss-active-antenna",
+  "title": "GNSS receiver with active-antenna supply (u-blox MAX-M10S)",
+  "description": "u-blox MAX-M10S GNSS module on a single 3.3 V supply (VCC and V_IO together, VIO_SEL open) with the antenna supply network of the integration manual: 10 ohm and 27 nH from VCC_RF onto the RF line, 10 nF to ground, and a U.FL connector for an active antenna. UART to the host. For a passive antenna, leave out the three bias parts.",
+  "keywords": [
+    "MAX-M10S",
+    "u-blox",
+    "GNSS",
+    "GPS",
+    "Galileo",
+    "BeiDou",
+    "active antenna",
+    "antenna bias",
+    "bias-T",
+    "VCC_RF",
+    "U.FL",
+    "asset tracker"
+  ],
+  "category": "RF / GNSS",
+  "status": "reviewed",
+  "reviewedBy": "Claude (AI assistant): every value, pin and claim checked against the cited pages of the listed source revisions",
+  "reviewedAt": "2026-12-08",
+  "license": "Apache-2.0",
+  "seo": {
+    "title": "u-blox MAX-M10S GNSS with active antenna, KiCad schematic",
+    "description": "KiCad schematic for the u-blox MAX-M10S on 3.3 V with the active-antenna supply (10 ohm, 27 nH, 10 nF from VCC_RF) and layout rules from the integration manual. Free download."
+  },
+  "sources": [
+    {
+      "id": "im",
+      "title": "MAX-M10S Standard precision GNSS module, Integration manual, UBX-20053088, revision R05 (28-Apr-2026)",
+      "url": "https://content.u-blox.com/sites/default/files/MAX-M10S_IntegrationManual_UBX-20053088.pdf",
+      "publisher": "u-blox AG",
+      "note": "Values are quoted as facts, with page numbers; the circuit is drawn here, not copied."
+    }
+  ],
+  "power": {
+    "+3V3": "power:+3V3",
+    "GND": "power:GND"
+  },
+  "parts": [
+    {
+      "ref": "U1",
+      "symbol": "RF_GPS:MAX-M10S",
+      "value": "MAX-M10S",
+      "footprint": "RF_GPS:ublox_MAX",
+      "at": [
+        127,
+        101.6
+      ],
+      "pins": {
+        "1": "GND",
+        "10": "GND",
+        "12": "GND",
+        "7": "+3V3",
+        "8": "+3V3",
+        "6": "V_BCKP",
+        "2": "GNSS_TXD",
+        "3": "GNSS_RXD",
+        "11": "GNSS_RF",
+        "14": "VCC_RF"
+      },
+      "otherPins": "no_connect",
+      "basis": "datasheet",
+      "source": {
+        "doc": "im",
+        "page": 7,
+        "where": "Table 1, pin assignment, pp. 7-8; Table 42 option 1, p. 74; Figure 35, p. 94"
+      },
+      "note": "Option 1 of Table 42: VCC (8) and V_IO (7) together on 3.3 V, VIO_SEL (15) left open. The other PIOs (RESET_N, EXTINT, TIMEPULSE, SDA, SCL, SAFEBOOT_N) and LNA_EN are left open, the absolute minimum design with UART (p. 94); remove a no-connect marker to use one. TXD (2) is the module's output."
+    },
+    {
+      "ref": "R8",
+      "symbol": "Device:R",
+      "value": "10",
+      "footprint": "Resistor_SMD:R_1206_3216Metric",
+      "at": [
+        157.48,
+        78.74
+      ],
+      "pins": {
+        "1": "VCC_RF",
+        "2": "ANT_BIAS"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "im",
+        "page": 98,
+        "where": "Table 53, R8: antenna supply current limiter, 10 ohm, 5%, 0.25 W; Figure 28, p. 80"
+      },
+      "note": "Limits the short-circuit current. 1206 for the 0.25 W rating (the size is a choice here)."
+    },
+    {
+      "ref": "C14",
+      "symbol": "Device:C",
+      "value": "10nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        147.32,
+        86.36
+      ],
+      "pins": {
+        "1": "ANT_BIAS",
+        "2": "GND"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "im",
+        "page": 98,
+        "where": "Table 52, C14: RF bias-T capacitor, 10 nF, 10%, 16 V, X7R; Figure 28, p. 80"
+      },
+      "note": "X7R, 16 V or more. Filters high-frequency interference from the antenna supply (p. 79)."
+    },
+    {
+      "ref": "L3",
+      "symbol": "Device:L",
+      "value": "27nH",
+      "footprint": "Inductor_SMD:L_0402_1005Metric",
+      "at": [
+        157.48,
+        99.06
+      ],
+      "pins": {
+        "1": "ANT_BIAS",
+        "2": "GNSS_RF"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "im",
+        "page": 98,
+        "where": "Table 54, L3: RF bias-T inductor, 27 nH, 5%, Murata LQG15H or LQW15A, Johanson L-07W; Figure 28, p. 80"
+      },
+      "note": "Any inductor with more than 500 ohm impedance at the GNSS frequency and a current rating above 300 mA (p. 98). LQG15H and LQW15A are 0402."
+    },
+    {
+      "ref": "J1",
+      "symbol": "Connector:Conn_Coaxial",
+      "value": "U.FL",
+      "footprint": "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical",
+      "at": [
+        180.34,
+        101.6
+      ],
+      "pins": {
+        "1": "GNSS_RF",
+        "2": "GND"
+      },
+      "basis": "convention",
+      "note": "For an active antenna on a cable. A patch antenna on the board replaces it."
+    }
+  ],
+  "join": [
+    [
+      "U1.8",
+      "U1.7"
+    ],
+    [
+      "R8.2",
+      "L3.1"
+    ]
+  ],
+  "notes": [
+    {
+      "at": [
+        101.6,
+        50.8
+      ],
+      "text": "GNSS with active-antenna supply (MAX-M10S)",
+      "heading": true
+    },
+    {
+      "at": [
+        101.6,
+        54.61
+      ],
+      "text": "3.3 V: VCC and V_IO together, VIO_SEL open (integration manual, Table 42, p. 74)"
+    },
+    {
+      "at": [
+        101.6,
+        58.42
+      ],
+      "text": "Antenna supply from VCC_RF (VCC - 0.1 V): R8 10 ohm, L3 27 nH, C14 10 nF (Figure 28, p. 80; Tables 52-54, p. 98)"
+    },
+    {
+      "at": [
+        101.6,
+        62.23
+      ],
+      "text": "Passive antenna: leave out R8, L3 and C14; the module's LNA gives enough gain (p. 93)."
+    }
+  ],
+  "checklist": [
+    {
+      "severity": "required",
+      "text": "VIO_SEL sets the V_IO range: open for 3.3 V (this block), to GND for 1.8 V. V_IO must not be higher than VCC + 0.3 V. With VCC and V_IO together, the supply is 2.7 to 3.6 V for 3.3 V operation (V_IO's upper range; VCC takes 1.76 to 3.6 V).",
+      "basis": "datasheet",
+      "source": {
+        "doc": "im",
+        "page": 73,
+        "where": "4.1.2 V_IO; Table 42 option 1, p. 74; supply ranges in Table 47, p. 89"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "No series resistance above 0.2 ohm on the VCC supply line (a ferrite bead or a long thin trace counts): the dynamic current would make the voltage ripple.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "im",
+        "page": 73,
+        "where": "4.1.1 VCC"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "The bias network puts VCC_RF (VCC - 0.1 V, about 3.2 V here) on the antenna cable. Fit it only for an active antenna whose supply range includes that voltage (Table 51 lists one for 2.7 to 3.9 V); an antenna that needs 5 V takes an external supply instead of VCC_RF. A passive antenna goes straight to RF_IN: leave out R8, L3 and C14.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "im",
+        "page": 80,
+        "where": "VCC_RF; Table 42, p. 74; Table 51, p. 98; Figure 35 (passive antenna), p. 94"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "L3 needs more than 500 ohm impedance at GNSS L1 (its self-resonance there) and a current rating above 300 mA; R8 and L3 must both stand the short-circuit current. A short at the antenna puts about 3.2 V across R8: 0.32 A, and 1 W in R8 while it lasts (calculated here). To switch the supply off on a short, use the antenna supervisor of Figure 37 (p. 96).",
+      "basis": "datasheet",
+      "source": {
+        "doc": "im",
+        "page": 79,
+        "where": "4.3.4 Antenna power supply; Table 54, p. 98; Figure 37, p. 96 (the arithmetic is a convention)"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "With a high-gain active antenna, set the internal LNA to bypass mode to save power (CFG-HW-RF_LNA_MODE, at run time or in OTP). The default is low gain; normal gain is not recommended for MAX-M10S.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "im",
+        "page": 9,
+        "where": "2.1.2 Internal LNA mode configuration, pp. 9-10; Table 47, p. 90"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "V_BCKP: an independent backup supply (1.65 to 3.6 V) keeps time and orbit data while VCC and V_IO are off, for hot starts. Keep the resistance in its line low: the switch-over draws a short current peak. Without a backup supply, leave the pin open (remove its label).",
+      "basis": "datasheet",
+      "source": {
+        "doc": "im",
+        "page": 73,
+        "where": "4.1.3 V_BCKP, pp. 73-74; V_BCKP range, Table 47, p. 89"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "Leave RESET_N open in normal operation, with no capacitor to GND (it could reset the receiver at every start-up), and keep any load off TIMEPULSE that could pull it low at start-up: it shares the SAFEBOOT_N function.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "im",
+        "page": 28,
+        "where": "3.2.3.1 RESET_N; 3.2.3.3 TIMEPULSE, p. 29"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "The PIOs (UART here) work at V_IO levels and drive 2 mA (TIMEPULSE 4 mA). Do not drive them from the host while VCC and V_IO are off: removing the supply does not isolate them.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "im",
+        "page": 90,
+        "where": "Table 47, Digital IO; PIO levels, 3.2.3, p. 28"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "The RF input takes 0 dBm at most and the module has a Band 13 notch, an LNA and a SAW filter inside. Next to a cellular or other transmitter, add an external SAW filter in front of RF_IN (Figure 37 shows one with a 47 pF DC block, C18).",
+      "basis": "datasheet",
+      "source": {
+        "doc": "im",
+        "page": 90,
+        "where": "Table 47, Absolute max RF input power; 4.3 RF front-end, p. 77; Table 52, C18, p. 98"
+      }
+    }
+  ],
+  "ercExpected": [
+    {
+      "type": "isolated_pin_label",
+      "why": "GNSS_TXD, GNSS_RXD and V_BCKP are each on one pin until the board connects them to the host and a backup supply."
+    },
+    {
+      "type": "pin_not_driven",
+      "why": "RXD is an input driven by the host's UART TX, which the board connects to GNSS_RXD."
+    }
+  ],
+  "layout": {
+    "routed": false,
+    "fabReferences": true,
+    "parts": {
+      "U1": {
+        "at": [
+          20,
+          20
+        ]
+      },
+      "J1": {
+        "at": [
+          31,
+          23.3
+        ]
+      },
+      "L3": {
+        "at": [
+          27.2,
+          21.6
+        ],
+        "rotate": 90
+      },
+      "C14": {
+        "at": [
+          29.4,
+          19.6
+        ],
+        "rotate": 90
+      },
+      "R8": {
+        "at": [
+          28.6,
+          17.2
+        ]
+      }
+    },
+    "tracks": [],
+    "vias": [],
+    "rules": [
+      {
+        "severity": "required",
+        "text": "RF line from J1 to RF_IN at 50 ohm, as short as possible: a coplanar waveguide with ground on the second layer, solid ground under all RF parts and GND vias along the line. Choose the stack-up for the 50 ohm.",
+        "basis": "datasheet",
+        "source": {
+          "doc": "im",
+          "page": 81,
+          "where": "4.4 Layout"
+        }
+      },
+      {
+        "severity": "required",
+        "text": "Ground the area under the module on the top and second layers, and run no signals under it on those two layers. Use many GND vias, and end any ground stub with a via.",
+        "basis": "datasheet",
+        "source": {
+          "doc": "im",
+          "page": 80,
+          "where": "4.4 Layout, pp. 80-81; Figure 29"
+        }
+      },
+      {
+        "severity": "recommended",
+        "text": "Keep the RF section and the antenna away from digital circuits and their supply currents, at least 5 mm from any RF component, and away from heat sources such as power parts.",
+        "basis": "datasheet",
+        "source": {
+          "doc": "im",
+          "page": 80,
+          "where": "4.4 Layout, pp. 80-81"
+        }
+      },
+      {
+        "severity": "info",
+        "text": "Placement only (nothing routed): the bias parts sit next to RF_IN (pad 11) and VCC_RF (pad 14). The block takes the board outline and ground plane of the project it goes into.",
+        "basis": "convention"
+      }
+    ]
+  }
+}

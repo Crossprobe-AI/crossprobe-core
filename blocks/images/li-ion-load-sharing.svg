@@ -1,0 +1,8205 @@
+<?xml version="1.0" standalone="no"?>
+ <svg
+ 
+  xmlns="http://www.w3.org/2000/svg"
+  xmlns:xlink="http://www.w3.org/1999/xlink"
+ 
+  version="1.1"
+  width="98mm" height="79mm" viewBox="59 43 98 79">
+<title>Li-ion load sharing: system powered from the input or the cell (P-FET + Schottky): schematic</title>
+  <desc>Schematic of Li-ion load sharing: system powered from the input or the cell (P-FET + Schottky)</desc>
+<g style="fill:#000000; fill-opacity:1.000;stroke:#000000; stroke-opacity:1.000;
+stroke-linecap:round; stroke-linejoin:round;"
+ transform="translate(0 0) scale(1 1)">
+</g>
+<g style="fill:#ffffff; fill-opacity:1.000; 
+stroke:#ffffff; stroke-width:0.000; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<rect x="59" y="43" width="98" height="79" rx="0.000" />
+<path style="fill:none; 
+stroke:#840000; stroke-width:0.254; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill:none"
+d="M 103.505,76.835
+103.505,77.470
+102.870,77.470
+102.870,74.930
+102.235,74.930
+102.235,75.565
+" /> 
+<path style="fill:none; 
+stroke:#840000; stroke-width:0.254; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill:none"
+d="M 100.330,77.470
+100.330,74.930
+102.870,76.200
+Z" /> 
+<path style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill:none"
+d="M 100.330,76.200
+102.870,76.200
+" /> 
+</g>
+<g style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<path d="M102.870 76.200
+L105.410 76.200
+" />
+<path d="M100.330 76.200
+L97.790 76.200
+" />
+</g>
+<g style="fill:none; 
+stroke:#006464; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<text x="101.599" y="79.374"
+textLength="2.682" font-size="1.693" lengthAdjust="spacingAndGlyphs"
+text-anchor="middle" opacity="0" stroke-opacity="0">D1</text>
+<g class="stroked-text"><desc>D1</desc>
+<path d="M100.662 79.319
+L100.662 78.049
+" />
+<path d="M100.662 78.049
+L100.964 78.049
+" />
+<path d="M100.964 78.049
+L101.146 78.109
+" />
+<path d="M101.146 78.109
+L101.267 78.230
+" />
+<path d="M101.267 78.230
+L101.327 78.351
+" />
+<path d="M101.327 78.351
+L101.388 78.593
+" />
+<path d="M101.388 78.593
+L101.388 78.775
+" />
+<path d="M101.388 78.775
+L101.327 79.017
+" />
+<path d="M101.327 79.017
+L101.267 79.138
+" />
+<path d="M101.267 79.138
+L101.146 79.259
+" />
+<path d="M101.146 79.259
+L100.964 79.319
+" />
+<path d="M100.964 79.319
+L100.662 79.319
+" />
+<path d="M102.597 79.319
+L101.872 79.319
+" />
+<path d="M102.234 79.319
+L102.234 78.049
+" />
+<path d="M102.234 78.049
+L102.114 78.230
+" />
+<path d="M102.114 78.230
+L101.993 78.351
+" />
+<path d="M101.993 78.351
+L101.872 78.412
+" />
+</g><text x="101.599" y="74.294"
+textLength="11.512" font-size="1.693" lengthAdjust="spacingAndGlyphs"
+text-anchor="middle" opacity="0" stroke-opacity="0">Schottky 1A</text>
+<g class="stroked-text"><desc>Schottky 1A</desc>
+<path d="M96.187 74.179
+L96.368 74.239
+" />
+<path d="M96.368 74.239
+L96.671 74.239
+" />
+<path d="M96.671 74.239
+L96.792 74.179
+" />
+<path d="M96.792 74.179
+L96.852 74.118
+" />
+<path d="M96.852 74.118
+L96.913 73.997
+" />
+<path d="M96.913 73.997
+L96.913 73.876
+" />
+<path d="M96.913 73.876
+L96.852 73.755
+" />
+<path d="M96.852 73.755
+L96.792 73.695
+" />
+<path d="M96.792 73.695
+L96.671 73.634
+" />
+<path d="M96.671 73.634
+L96.429 73.574
+" />
+<path d="M96.429 73.574
+L96.308 73.513
+" />
+<path d="M96.308 73.513
+L96.247 73.453
+" />
+<path d="M96.247 73.453
+L96.187 73.332
+" />
+<path d="M96.187 73.332
+L96.187 73.211
+" />
+<path d="M96.187 73.211
+L96.247 73.090
+" />
+<path d="M96.247 73.090
+L96.308 73.029
+" />
+<path d="M96.308 73.029
+L96.429 72.969
+" />
+<path d="M96.429 72.969
+L96.731 72.969
+" />
+<path d="M96.731 72.969
+L96.913 73.029
+" />
+<path d="M98.001 74.179
+L97.880 74.239
+" />
+<path d="M97.880 74.239
+L97.638 74.239
+" />
+<path d="M97.638 74.239
+L97.517 74.179
+" />
+<path d="M97.517 74.179
+L97.457 74.118
+" />
+<path d="M97.457 74.118
+L97.396 73.997
+" />
+<path d="M97.396 73.997
+L97.396 73.634
+" />
+<path d="M97.396 73.634
+L97.457 73.513
+" />
+<path d="M97.457 73.513
+L97.517 73.453
+" />
+<path d="M97.517 73.453
+L97.638 73.392
+" />
+<path d="M97.638 73.392
+L97.880 73.392
+" />
+<path d="M97.880 73.392
+L98.001 73.453
+" />
+<path d="M98.545 74.239
+L98.545 72.969
+" />
+<path d="M99.090 74.239
+L99.090 73.574
+" />
+<path d="M99.090 73.574
+L99.029 73.453
+" />
+<path d="M99.029 73.453
+L98.908 73.392
+" />
+<path d="M98.908 73.392
+L98.727 73.392
+" />
+<path d="M98.727 73.392
+L98.606 73.453
+" />
+<path d="M98.606 73.453
+L98.545 73.513
+" />
+<path d="M99.876 74.239
+L99.755 74.179
+" />
+<path d="M99.755 74.179
+L99.694 74.118
+" />
+<path d="M99.694 74.118
+L99.634 73.997
+" />
+<path d="M99.634 73.997
+L99.634 73.634
+" />
+<path d="M99.634 73.634
+L99.694 73.513
+" />
+<path d="M99.694 73.513
+L99.755 73.453
+" />
+<path d="M99.755 73.453
+L99.876 73.392
+" />
+<path d="M99.876 73.392
+L100.057 73.392
+" />
+<path d="M100.057 73.392
+L100.178 73.453
+" />
+<path d="M100.178 73.453
+L100.239 73.513
+" />
+<path d="M100.239 73.513
+L100.299 73.634
+" />
+<path d="M100.299 73.634
+L100.299 73.997
+" />
+<path d="M100.299 73.997
+L100.239 74.118
+" />
+<path d="M100.239 74.118
+L100.178 74.179
+" />
+<path d="M100.178 74.179
+L100.057 74.239
+" />
+<path d="M100.057 74.239
+L99.876 74.239
+" />
+<path d="M100.662 73.392
+L101.146 73.392
+" />
+<path d="M100.843 72.969
+L100.843 74.058
+" />
+<path d="M100.843 74.058
+L100.904 74.179
+" />
+<path d="M100.904 74.179
+L101.025 74.239
+" />
+<path d="M101.025 74.239
+L101.146 74.239
+" />
+<path d="M101.388 73.392
+L101.872 73.392
+" />
+<path d="M101.569 72.969
+L101.569 74.058
+" />
+<path d="M101.569 74.058
+L101.630 74.179
+" />
+<path d="M101.630 74.179
+L101.751 74.239
+" />
+<path d="M101.751 74.239
+L101.872 74.239
+" />
+<path d="M102.295 74.239
+L102.295 72.969
+" />
+<path d="M102.416 73.755
+L102.779 74.239
+" />
+<path d="M102.779 73.392
+L102.295 73.876
+" />
+<path d="M103.202 73.392
+L103.504 74.239
+" />
+<path d="M103.807 73.392
+L103.504 74.239
+" />
+<path d="M103.504 74.239
+L103.383 74.541
+" />
+<path d="M103.383 74.541
+L103.323 74.602
+" />
+<path d="M103.323 74.602
+L103.202 74.662
+" />
+<path d="M105.923 74.239
+L105.198 74.239
+" />
+<path d="M105.561 74.239
+L105.561 72.969
+" />
+<path d="M105.561 72.969
+L105.440 73.150
+" />
+<path d="M105.440 73.150
+L105.319 73.271
+" />
+<path d="M105.319 73.271
+L105.198 73.332
+" />
+<path d="M106.407 73.876
+L107.012 73.876
+" />
+<path d="M106.286 74.239
+L106.710 72.969
+" />
+<path d="M106.710 72.969
+L107.133 74.239
+" />
+</g><path style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill:none"
+d="M 93.980,76.962
+92.710,76.200
+" /> 
+<path style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill:none"
+d="M 92.710,76.200
+93.980,75.438
+" /> 
+<path style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill:none"
+d="M 95.250,76.200
+92.710,76.200
+" /> 
+</g>
+<g style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<path d="M95.250 76.200
+L95.250 76.200
+" />
+</g>
+<g style="fill:none; 
+stroke:#006464; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<text x="89.133" y="76.834"
+textLength="5.101" font-size="1.693" lengthAdjust="spacingAndGlyphs"
+text-anchor="middle" opacity="0" stroke-opacity="0">VBUS</text>
+<g class="stroked-text"><desc>VBUS</desc>
+<path d="M86.805 75.509
+L87.228 76.779
+" />
+<path d="M87.228 76.779
+L87.651 75.509
+" />
+<path d="M88.498 76.114
+L88.679 76.174
+" />
+<path d="M88.679 76.174
+L88.740 76.235
+" />
+<path d="M88.740 76.235
+L88.800 76.356
+" />
+<path d="M88.800 76.356
+L88.800 76.537
+" />
+<path d="M88.800 76.537
+L88.740 76.658
+" />
+<path d="M88.740 76.658
+L88.679 76.719
+" />
+<path d="M88.679 76.719
+L88.558 76.779
+" />
+<path d="M88.558 76.779
+L88.075 76.779
+" />
+<path d="M88.075 76.779
+L88.075 75.509
+" />
+<path d="M88.075 75.509
+L88.498 75.509
+" />
+<path d="M88.498 75.509
+L88.619 75.569
+" />
+<path d="M88.619 75.569
+L88.679 75.630
+" />
+<path d="M88.679 75.630
+L88.740 75.751
+" />
+<path d="M88.740 75.751
+L88.740 75.872
+" />
+<path d="M88.740 75.872
+L88.679 75.993
+" />
+<path d="M88.679 75.993
+L88.619 76.053
+" />
+<path d="M88.619 76.053
+L88.498 76.114
+" />
+<path d="M88.498 76.114
+L88.075 76.114
+" />
+<path d="M89.345 75.509
+L89.345 76.537
+" />
+<path d="M89.345 76.537
+L89.405 76.658
+" />
+<path d="M89.405 76.658
+L89.466 76.719
+" />
+<path d="M89.466 76.719
+L89.587 76.779
+" />
+<path d="M89.587 76.779
+L89.828 76.779
+" />
+<path d="M89.828 76.779
+L89.949 76.719
+" />
+<path d="M89.949 76.719
+L90.010 76.658
+" />
+<path d="M90.010 76.658
+L90.070 76.537
+" />
+<path d="M90.070 76.537
+L90.070 75.509
+" />
+<path d="M90.615 76.719
+L90.796 76.779
+" />
+<path d="M90.796 76.779
+L91.099 76.779
+" />
+<path d="M91.099 76.779
+L91.219 76.719
+" />
+<path d="M91.219 76.719
+L91.280 76.658
+" />
+<path d="M91.280 76.658
+L91.340 76.537
+" />
+<path d="M91.340 76.537
+L91.340 76.416
+" />
+<path d="M91.340 76.416
+L91.280 76.295
+" />
+<path d="M91.280 76.295
+L91.219 76.235
+" />
+<path d="M91.219 76.235
+L91.099 76.174
+" />
+<path d="M91.099 76.174
+L90.857 76.114
+" />
+<path d="M90.857 76.114
+L90.736 76.053
+" />
+<path d="M90.736 76.053
+L90.675 75.993
+" />
+<path d="M90.675 75.993
+L90.615 75.872
+" />
+<path d="M90.615 75.872
+L90.615 75.751
+" />
+<path d="M90.615 75.751
+L90.675 75.630
+" />
+<path d="M90.675 75.630
+L90.736 75.569
+" />
+<path d="M90.736 75.569
+L90.857 75.509
+" />
+<path d="M90.857 75.509
+L91.159 75.509
+" />
+<path d="M91.159 75.509
+L91.340 75.569
+" />
+</g><path style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill:none"
+d="M 88.138,99.060
+88.900,97.790
+" /> 
+<path style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill:none"
+d="M 88.900,97.790
+89.662,99.060
+" /> 
+<path style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill:none"
+d="M 88.900,100.330
+88.900,97.790
+" /> 
+</g>
+<g style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<path d="M88.900 100.330
+L88.900 100.330
+" />
+</g>
+<g style="fill:none; 
+stroke:#006464; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<text x="88.900" y="97.409"
+textLength="5.101" font-size="1.693" lengthAdjust="spacingAndGlyphs"
+text-anchor="middle" opacity="0" stroke-opacity="0">VBUS</text>
+<g class="stroked-text"><desc>VBUS</desc>
+<path d="M86.571 96.083
+L86.994 97.353
+" />
+<path d="M86.994 97.353
+L87.418 96.083
+" />
+<path d="M88.265 96.688
+L88.446 96.748
+" />
+<path d="M88.446 96.748
+L88.506 96.809
+" />
+<path d="M88.506 96.809
+L88.567 96.930
+" />
+<path d="M88.567 96.930
+L88.567 97.111
+" />
+<path d="M88.567 97.111
+L88.506 97.232
+" />
+<path d="M88.506 97.232
+L88.446 97.293
+" />
+<path d="M88.446 97.293
+L88.325 97.353
+" />
+<path d="M88.325 97.353
+L87.841 97.353
+" />
+<path d="M87.841 97.353
+L87.841 96.083
+" />
+<path d="M87.841 96.083
+L88.265 96.083
+" />
+<path d="M88.265 96.083
+L88.385 96.144
+" />
+<path d="M88.385 96.144
+L88.446 96.204
+" />
+<path d="M88.446 96.204
+L88.506 96.325
+" />
+<path d="M88.506 96.325
+L88.506 96.446
+" />
+<path d="M88.506 96.446
+L88.446 96.567
+" />
+<path d="M88.446 96.567
+L88.385 96.627
+" />
+<path d="M88.385 96.627
+L88.265 96.688
+" />
+<path d="M88.265 96.688
+L87.841 96.688
+" />
+<path d="M89.111 96.083
+L89.111 97.111
+" />
+<path d="M89.111 97.111
+L89.172 97.232
+" />
+<path d="M89.172 97.232
+L89.232 97.293
+" />
+<path d="M89.232 97.293
+L89.353 97.353
+" />
+<path d="M89.353 97.353
+L89.595 97.353
+" />
+<path d="M89.595 97.353
+L89.716 97.293
+" />
+<path d="M89.716 97.293
+L89.776 97.232
+" />
+<path d="M89.776 97.232
+L89.837 97.111
+" />
+<path d="M89.837 97.111
+L89.837 96.083
+" />
+<path d="M90.381 97.293
+L90.563 97.353
+" />
+<path d="M90.563 97.353
+L90.865 97.353
+" />
+<path d="M90.865 97.353
+L90.986 97.293
+" />
+<path d="M90.986 97.293
+L91.046 97.232
+" />
+<path d="M91.046 97.232
+L91.107 97.111
+" />
+<path d="M91.107 97.111
+L91.107 96.990
+" />
+<path d="M91.107 96.990
+L91.046 96.869
+" />
+<path d="M91.046 96.869
+L90.986 96.809
+" />
+<path d="M90.986 96.809
+L90.865 96.748
+" />
+<path d="M90.865 96.748
+L90.623 96.688
+" />
+<path d="M90.623 96.688
+L90.502 96.627
+" />
+<path d="M90.502 96.627
+L90.442 96.567
+" />
+<path d="M90.442 96.567
+L90.381 96.446
+" />
+<path d="M90.381 96.446
+L90.381 96.325
+" />
+<path d="M90.381 96.325
+L90.442 96.204
+" />
+<path d="M90.442 96.204
+L90.502 96.144
+" />
+<path d="M90.502 96.144
+L90.623 96.083
+" />
+<path d="M90.623 96.083
+L90.925 96.083
+" />
+<path d="M90.925 96.083
+L91.107 96.144
+" />
+</g></g>
+<g style="fill:none; 
+stroke:#840000; stroke-width:0.254; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<rect x="87.884" y="104.140" width="2.032" height="5.080" rx="0.000" />
+</g>
+<g style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<path d="M88.900 104.140
+L88.900 102.870
+" />
+<path d="M88.900 109.220
+L88.900 110.490
+" />
+</g>
+<g style="fill:none; 
+stroke:#006464; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<g transform="rotate(-90.000 90.932 106.679)">
+<text x="90.932" y="107.314"
+textLength="2.682" font-size="1.693" lengthAdjust="spacingAndGlyphs"
+text-anchor="middle" opacity="0" stroke-opacity="0">R1</text>
+</g>
+<g class="stroked-text"><desc>R1</desc>
+<path d="M91.511 106.891
+L90.906 107.314
+" />
+<path d="M91.511 107.617
+L90.241 107.617
+" />
+<path d="M90.241 107.617
+L90.241 107.133
+" />
+<path d="M90.241 107.133
+L90.302 107.012
+" />
+<path d="M90.302 107.012
+L90.362 106.951
+" />
+<path d="M90.362 106.951
+L90.483 106.891
+" />
+<path d="M90.483 106.891
+L90.664 106.891
+" />
+<path d="M90.664 106.891
+L90.785 106.951
+" />
+<path d="M90.785 106.951
+L90.846 107.012
+" />
+<path d="M90.846 107.012
+L90.906 107.133
+" />
+<path d="M90.906 107.133
+L90.906 107.617
+" />
+<path d="M91.511 105.681
+L91.511 106.407
+" />
+<path d="M91.511 106.044
+L90.241 106.044
+" />
+<path d="M90.241 106.044
+L90.423 106.165
+" />
+<path d="M90.423 106.165
+L90.543 106.286
+" />
+<path d="M90.543 106.286
+L90.604 106.407
+" />
+</g><g transform="rotate(-90.000 88.900 106.680)">
+<text x="88.900" y="107.315"
+textLength="4.859" font-size="1.693" lengthAdjust="spacingAndGlyphs"
+text-anchor="middle" opacity="0" stroke-opacity="0">100k</text>
+</g>
+<g class="stroked-text"><desc>100k</desc>
+<path d="M89.479 108.040
+L89.479 108.766
+" />
+<path d="M89.479 108.403
+L88.209 108.403
+" />
+<path d="M88.209 108.403
+L88.391 108.524
+" />
+<path d="M88.391 108.524
+L88.511 108.645
+" />
+<path d="M88.511 108.645
+L88.572 108.766
+" />
+<path d="M88.209 107.254
+L88.209 107.133
+" />
+<path d="M88.209 107.133
+L88.270 107.012
+" />
+<path d="M88.270 107.012
+L88.330 106.952
+" />
+<path d="M88.330 106.952
+L88.451 106.891
+" />
+<path d="M88.451 106.891
+L88.693 106.831
+" />
+<path d="M88.693 106.831
+L88.995 106.831
+" />
+<path d="M88.995 106.831
+L89.237 106.891
+" />
+<path d="M89.237 106.891
+L89.358 106.952
+" />
+<path d="M89.358 106.952
+L89.419 107.012
+" />
+<path d="M89.419 107.012
+L89.479 107.133
+" />
+<path d="M89.479 107.133
+L89.479 107.254
+" />
+<path d="M89.479 107.254
+L89.419 107.375
+" />
+<path d="M89.419 107.375
+L89.358 107.435
+" />
+<path d="M89.358 107.435
+L89.237 107.496
+" />
+<path d="M89.237 107.496
+L88.995 107.556
+" />
+<path d="M88.995 107.556
+L88.693 107.556
+" />
+<path d="M88.693 107.556
+L88.451 107.496
+" />
+<path d="M88.451 107.496
+L88.330 107.435
+" />
+<path d="M88.330 107.435
+L88.270 107.375
+" />
+<path d="M88.270 107.375
+L88.209 107.254
+" />
+<path d="M88.209 106.045
+L88.209 105.924
+" />
+<path d="M88.209 105.924
+L88.270 105.803
+" />
+<path d="M88.270 105.803
+L88.330 105.742
+" />
+<path d="M88.330 105.742
+L88.451 105.682
+" />
+<path d="M88.451 105.682
+L88.693 105.621
+" />
+<path d="M88.693 105.621
+L88.995 105.621
+" />
+<path d="M88.995 105.621
+L89.237 105.682
+" />
+<path d="M89.237 105.682
+L89.358 105.742
+" />
+<path d="M89.358 105.742
+L89.419 105.803
+" />
+<path d="M89.419 105.803
+L89.479 105.924
+" />
+<path d="M89.479 105.924
+L89.479 106.045
+" />
+<path d="M89.479 106.045
+L89.419 106.165
+" />
+<path d="M89.419 106.165
+L89.358 106.226
+" />
+<path d="M89.358 106.226
+L89.237 106.286
+" />
+<path d="M89.237 106.286
+L88.995 106.347
+" />
+<path d="M88.995 106.347
+L88.693 106.347
+" />
+<path d="M88.693 106.347
+L88.451 106.286
+" />
+<path d="M88.451 106.286
+L88.330 106.226
+" />
+<path d="M88.330 106.226
+L88.270 106.165
+" />
+<path d="M88.270 106.165
+L88.209 106.045
+" />
+<path d="M89.479 105.077
+L88.209 105.077
+" />
+<path d="M88.995 104.956
+L89.479 104.593
+" />
+<path d="M88.632 104.593
+L89.116 105.077
+" />
+</g><path style="fill:none; 
+stroke:#840000; stroke-width:0.254; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill:none"
+d="M 99.695,96.266
+103.505,96.266
+" /> 
+<path style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill:none"
+d="M 101.600,96.266
+101.600,99.060
+" /> 
+<path style="fill:none; 
+stroke:#840000; stroke-width:0.254; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill:none"
+d="M 99.314,95.758
+100.330,95.758
+" /> 
+<path style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill:none"
+d="M 99.822,95.758
+99.822,93.218
+103.378,93.218
+103.378,95.758
+" /> 
+<path style="fill:none; 
+stroke:#840000; stroke-width:0.254; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill:none"
+d="M 101.092,95.758
+102.108,95.758
+" /> 
+<path style="fill:none; 
+stroke:#840000; stroke-width:0.254; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill:none"
+d="M 102.870,95.758
+103.886,95.758
+" /> 
+</g>
+<g style="fill:none; 
+stroke:#840000; stroke-width:0.254; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<circle cx="101.600" cy="94.869" r="2.794" /> 
+<path style="fill:#840000; fill-opacity:1.000; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill-rule:evenodd;"
+d="M 101.600,94.234
+101.219,95.250
+101.981,95.250
+Z" /> 
+<path style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill:none"
+d="M 99.060,93.980
+99.822,93.980
+" /> 
+</g>
+<g style="fill:#840000; fill-opacity:1.000; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<circle cx="99.822" cy="93.980" r="0.254" /> 
+<circle cx="103.378" cy="93.980" r="0.254" /> 
+<path style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill:none"
+d="M 104.140,93.980
+101.600,93.980
+101.600,95.758
+" /> 
+<path style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill:none"
+d="M 102.108,93.726
+101.981,93.599
+101.981,92.837
+101.854,92.710
+" /> 
+<path style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill:none"
+d="M 101.981,93.218
+101.346,93.599
+101.346,92.837
+Z" /> 
+</g>
+<g style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<path d="M101.600 99.060
+L101.600 101.600
+" />
+</g>
+<g style="fill:none; 
+stroke:#A90000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<g transform="rotate(-90.000 101.244 100.330)">
+<text x="101.244" y="100.330"
+textLength="1.412" font-size="1.693" lengthAdjust="spacingAndGlyphs"
+text-anchor="middle" opacity="0" stroke-opacity="0">1</text>
+</g>
+<g class="stroked-text"><desc>1</desc>
+<path d="M101.080 99.967
+L101.080 100.692
+" />
+<path d="M101.080 100.329
+L99.810 100.329
+" />
+<path d="M99.810 100.329
+L99.992 100.450
+" />
+<path d="M99.992 100.450
+L100.113 100.571
+" />
+<path d="M100.113 100.571
+L100.173 100.692
+" />
+</g></g>
+<g style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<path d="M104.140 93.980
+L106.680 93.980
+" />
+</g>
+<g style="fill:none; 
+stroke:#A90000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<text x="105.410" y="93.624"
+textLength="1.412" font-size="1.693" lengthAdjust="spacingAndGlyphs"
+text-anchor="middle" opacity="0" stroke-opacity="0">2</text>
+<g class="stroked-text"><desc>2</desc>
+<path d="M105.047 92.311
+L105.107 92.251
+" />
+<path d="M105.107 92.251
+L105.228 92.190
+" />
+<path d="M105.228 92.190
+L105.531 92.190
+" />
+<path d="M105.531 92.190
+L105.651 92.251
+" />
+<path d="M105.651 92.251
+L105.712 92.311
+" />
+<path d="M105.712 92.311
+L105.772 92.432
+" />
+<path d="M105.772 92.432
+L105.772 92.553
+" />
+<path d="M105.772 92.553
+L105.712 92.735
+" />
+<path d="M105.712 92.735
+L104.986 93.460
+" />
+<path d="M104.986 93.460
+L105.772 93.460
+" />
+</g></g>
+<g style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<path d="M99.060 93.980
+L96.520 93.980
+" />
+</g>
+<g style="fill:none; 
+stroke:#A90000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<text x="97.790" y="93.624"
+textLength="1.412" font-size="1.693" lengthAdjust="spacingAndGlyphs"
+text-anchor="middle" opacity="0" stroke-opacity="0">3</text>
+<g class="stroked-text"><desc>3</desc>
+<path d="M97.366 92.190
+L98.152 92.190
+" />
+<path d="M98.152 92.190
+L97.729 92.674
+" />
+<path d="M97.729 92.674
+L97.911 92.674
+" />
+<path d="M97.911 92.674
+L98.031 92.735
+" />
+<path d="M98.031 92.735
+L98.092 92.795
+" />
+<path d="M98.092 92.795
+L98.152 92.916
+" />
+<path d="M98.152 92.916
+L98.152 93.219
+" />
+<path d="M98.152 93.219
+L98.092 93.340
+" />
+<path d="M98.092 93.340
+L98.031 93.400
+" />
+<path d="M98.031 93.400
+L97.911 93.460
+" />
+<path d="M97.911 93.460
+L97.548 93.460
+" />
+<path d="M97.548 93.460
+L97.427 93.400
+" />
+<path d="M97.427 93.400
+L97.366 93.340
+" />
+</g></g>
+<g style="fill:none; 
+stroke:#006464; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<text x="101.600" y="89.852"
+textLength="2.743" font-size="1.693" lengthAdjust="spacingAndGlyphs"
+text-anchor="middle" opacity="0" stroke-opacity="0">Q1</text>
+<g class="stroked-text"><desc>Q1</desc>
+<path d="M101.479 89.917
+L101.358 89.857
+" />
+<path d="M101.358 89.857
+L101.237 89.736
+" />
+<path d="M101.237 89.736
+L101.055 89.555
+" />
+<path d="M101.055 89.555
+L100.934 89.494
+" />
+<path d="M100.934 89.494
+L100.813 89.494
+" />
+<path d="M100.874 89.796
+L100.753 89.736
+" />
+<path d="M100.753 89.736
+L100.632 89.615
+" />
+<path d="M100.632 89.615
+L100.571 89.373
+" />
+<path d="M100.571 89.373
+L100.571 88.950
+" />
+<path d="M100.571 88.950
+L100.632 88.708
+" />
+<path d="M100.632 88.708
+L100.753 88.587
+" />
+<path d="M100.753 88.587
+L100.874 88.526
+" />
+<path d="M100.874 88.526
+L101.116 88.526
+" />
+<path d="M101.116 88.526
+L101.237 88.587
+" />
+<path d="M101.237 88.587
+L101.358 88.708
+" />
+<path d="M101.358 88.708
+L101.418 88.950
+" />
+<path d="M101.418 88.950
+L101.418 89.373
+" />
+<path d="M101.418 89.373
+L101.358 89.615
+" />
+<path d="M101.358 89.615
+L101.237 89.736
+" />
+<path d="M101.237 89.736
+L101.116 89.796
+" />
+<path d="M101.116 89.796
+L100.874 89.796
+" />
+<path d="M102.628 89.796
+L101.902 89.796
+" />
+<path d="M102.265 89.796
+L102.265 88.526
+" />
+<path d="M102.265 88.526
+L102.144 88.708
+" />
+<path d="M102.144 88.708
+L102.023 88.829
+" />
+<path d="M102.023 88.829
+L101.902 88.889
+" />
+</g><text x="101.599" y="91.503"
+textLength="8.548" font-size="1.693" lengthAdjust="spacingAndGlyphs"
+text-anchor="middle" opacity="0" stroke-opacity="0">AO3401A</text>
+<g class="stroked-text"><desc>AO3401A</desc>
+<path d="M97.669 91.085
+L98.273 91.085
+" />
+<path d="M97.548 91.447
+L97.971 90.177
+" />
+<path d="M97.971 90.177
+L98.394 91.447
+" />
+<path d="M99.059 90.177
+L99.301 90.177
+" />
+<path d="M99.301 90.177
+L99.422 90.238
+" />
+<path d="M99.422 90.238
+L99.543 90.359
+" />
+<path d="M99.543 90.359
+L99.604 90.601
+" />
+<path d="M99.604 90.601
+L99.604 91.024
+" />
+<path d="M99.604 91.024
+L99.543 91.266
+" />
+<path d="M99.543 91.266
+L99.422 91.387
+" />
+<path d="M99.422 91.387
+L99.301 91.447
+" />
+<path d="M99.301 91.447
+L99.059 91.447
+" />
+<path d="M99.059 91.447
+L98.939 91.387
+" />
+<path d="M98.939 91.387
+L98.818 91.266
+" />
+<path d="M98.818 91.266
+L98.757 91.024
+" />
+<path d="M98.757 91.024
+L98.757 90.601
+" />
+<path d="M98.757 90.601
+L98.818 90.359
+" />
+<path d="M98.818 90.359
+L98.939 90.238
+" />
+<path d="M98.939 90.238
+L99.059 90.177
+" />
+<path d="M100.027 90.177
+L100.813 90.177
+" />
+<path d="M100.813 90.177
+L100.390 90.661
+" />
+<path d="M100.390 90.661
+L100.571 90.661
+" />
+<path d="M100.571 90.661
+L100.692 90.722
+" />
+<path d="M100.692 90.722
+L100.753 90.782
+" />
+<path d="M100.753 90.782
+L100.813 90.903
+" />
+<path d="M100.813 90.903
+L100.813 91.206
+" />
+<path d="M100.813 91.206
+L100.753 91.327
+" />
+<path d="M100.753 91.327
+L100.692 91.387
+" />
+<path d="M100.692 91.387
+L100.571 91.447
+" />
+<path d="M100.571 91.447
+L100.209 91.447
+" />
+<path d="M100.209 91.447
+L100.088 91.387
+" />
+<path d="M100.088 91.387
+L100.027 91.327
+" />
+<path d="M101.902 90.601
+L101.902 91.447
+" />
+<path d="M101.599 90.117
+L101.297 91.024
+" />
+<path d="M101.297 91.024
+L102.083 91.024
+" />
+<path d="M102.809 90.177
+L102.930 90.177
+" />
+<path d="M102.930 90.177
+L103.051 90.238
+" />
+<path d="M103.051 90.238
+L103.111 90.298
+" />
+<path d="M103.111 90.298
+L103.172 90.419
+" />
+<path d="M103.172 90.419
+L103.232 90.661
+" />
+<path d="M103.232 90.661
+L103.232 90.964
+" />
+<path d="M103.232 90.964
+L103.172 91.206
+" />
+<path d="M103.172 91.206
+L103.111 91.327
+" />
+<path d="M103.111 91.327
+L103.051 91.387
+" />
+<path d="M103.051 91.387
+L102.930 91.447
+" />
+<path d="M102.930 91.447
+L102.809 91.447
+" />
+<path d="M102.809 91.447
+L102.688 91.387
+" />
+<path d="M102.688 91.387
+L102.628 91.327
+" />
+<path d="M102.628 91.327
+L102.567 91.206
+" />
+<path d="M102.567 91.206
+L102.507 90.964
+" />
+<path d="M102.507 90.964
+L102.507 90.661
+" />
+<path d="M102.507 90.661
+L102.567 90.419
+" />
+<path d="M102.567 90.419
+L102.628 90.298
+" />
+<path d="M102.628 90.298
+L102.688 90.238
+" />
+<path d="M102.688 90.238
+L102.809 90.177
+" />
+<path d="M104.442 91.447
+L103.716 91.447
+" />
+<path d="M104.079 91.447
+L104.079 90.177
+" />
+<path d="M104.079 90.177
+L103.958 90.359
+" />
+<path d="M103.958 90.359
+L103.837 90.480
+" />
+<path d="M103.837 90.480
+L103.716 90.540
+" />
+<path d="M104.926 91.085
+L105.530 91.085
+" />
+<path d="M104.805 91.447
+L105.228 90.177
+" />
+<path d="M105.228 90.177
+L105.651 91.447
+" />
+</g><path style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill:none"
+d="M 102.362,105.410
+101.600,106.680
+" /> 
+<path style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill:none"
+d="M 101.600,106.680
+100.838,105.410
+" /> 
+<path style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill:none"
+d="M 101.600,104.140
+101.600,106.680
+" /> 
+</g>
+<g style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<path d="M101.600 104.140
+L101.600 104.140
+" />
+</g>
+<g style="fill:none; 
+stroke:#006464; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<text x="101.600" y="108.330"
+textLength="5.101" font-size="1.693" lengthAdjust="spacingAndGlyphs"
+text-anchor="middle" opacity="0" stroke-opacity="0">VBUS</text>
+<g class="stroked-text"><desc>VBUS</desc>
+<path d="M99.271 107.005
+L99.694 108.275
+" />
+<path d="M99.694 108.275
+L100.118 107.005
+" />
+<path d="M100.965 107.610
+L101.146 107.670
+" />
+<path d="M101.146 107.670
+L101.206 107.731
+" />
+<path d="M101.206 107.731
+L101.267 107.852
+" />
+<path d="M101.267 107.852
+L101.267 108.033
+" />
+<path d="M101.267 108.033
+L101.206 108.154
+" />
+<path d="M101.206 108.154
+L101.146 108.215
+" />
+<path d="M101.146 108.215
+L101.025 108.275
+" />
+<path d="M101.025 108.275
+L100.541 108.275
+" />
+<path d="M100.541 108.275
+L100.541 107.005
+" />
+<path d="M100.541 107.005
+L100.965 107.005
+" />
+<path d="M100.965 107.005
+L101.085 107.065
+" />
+<path d="M101.085 107.065
+L101.146 107.126
+" />
+<path d="M101.146 107.126
+L101.206 107.247
+" />
+<path d="M101.206 107.247
+L101.206 107.368
+" />
+<path d="M101.206 107.368
+L101.146 107.489
+" />
+<path d="M101.146 107.489
+L101.085 107.549
+" />
+<path d="M101.085 107.549
+L100.965 107.610
+" />
+<path d="M100.965 107.610
+L100.541 107.610
+" />
+<path d="M101.811 107.005
+L101.811 108.033
+" />
+<path d="M101.811 108.033
+L101.872 108.154
+" />
+<path d="M101.872 108.154
+L101.932 108.215
+" />
+<path d="M101.932 108.215
+L102.053 108.275
+" />
+<path d="M102.053 108.275
+L102.295 108.275
+" />
+<path d="M102.295 108.275
+L102.416 108.215
+" />
+<path d="M102.416 108.215
+L102.476 108.154
+" />
+<path d="M102.476 108.154
+L102.537 108.033
+" />
+<path d="M102.537 108.033
+L102.537 107.005
+" />
+<path d="M103.081 108.215
+L103.263 108.275
+" />
+<path d="M103.263 108.275
+L103.565 108.275
+" />
+<path d="M103.565 108.275
+L103.686 108.215
+" />
+<path d="M103.686 108.215
+L103.746 108.154
+" />
+<path d="M103.746 108.154
+L103.807 108.033
+" />
+<path d="M103.807 108.033
+L103.807 107.912
+" />
+<path d="M103.807 107.912
+L103.746 107.791
+" />
+<path d="M103.746 107.791
+L103.686 107.731
+" />
+<path d="M103.686 107.731
+L103.565 107.670
+" />
+<path d="M103.565 107.670
+L103.323 107.610
+" />
+<path d="M103.323 107.610
+L103.202 107.549
+" />
+<path d="M103.202 107.549
+L103.142 107.489
+" />
+<path d="M103.142 107.489
+L103.081 107.368
+" />
+<path d="M103.081 107.368
+L103.081 107.247
+" />
+<path d="M103.081 107.247
+L103.142 107.126
+" />
+<path d="M103.142 107.126
+L103.202 107.065
+" />
+<path d="M103.202 107.065
+L103.323 107.005
+" />
+<path d="M103.323 107.005
+L103.625 107.005
+" />
+<path d="M103.625 107.005
+L103.807 107.065
+" />
+</g><path style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill:none"
+d="M 88.900,113.030
+88.900,114.300
+90.170,114.300
+88.900,115.570
+87.630,114.300
+88.900,114.300
+" /> 
+</g>
+<g style="fill:none; 
+stroke:#840000; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<path d="M88.900 113.030
+L88.900 113.030
+" />
+</g>
+<g style="fill:none; 
+stroke:#006464; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<text x="88.900" y="117.475"
+textLength="4.073" font-size="1.693" lengthAdjust="spacingAndGlyphs"
+text-anchor="middle" opacity="0" stroke-opacity="0">GND</text>
+<g class="stroked-text"><desc>GND</desc>
+<path d="M87.932 116.210
+L87.811 116.149
+" />
+<path d="M87.811 116.149
+L87.630 116.149
+" />
+<path d="M87.630 116.149
+L87.448 116.210
+" />
+<path d="M87.448 116.210
+L87.327 116.331
+" />
+<path d="M87.327 116.331
+L87.267 116.451
+" />
+<path d="M87.267 116.451
+L87.206 116.693
+" />
+<path d="M87.206 116.693
+L87.206 116.875
+" />
+<path d="M87.206 116.875
+L87.267 117.117
+" />
+<path d="M87.267 117.117
+L87.327 117.238
+" />
+<path d="M87.327 117.238
+L87.448 117.359
+" />
+<path d="M87.448 117.359
+L87.630 117.419
+" />
+<path d="M87.630 117.419
+L87.750 117.419
+" />
+<path d="M87.750 117.419
+L87.932 117.359
+" />
+<path d="M87.932 117.359
+L87.992 117.298
+" />
+<path d="M87.992 117.298
+L87.992 116.875
+" />
+<path d="M87.992 116.875
+L87.750 116.875
+" />
+<path d="M88.537 117.419
+L88.537 116.149
+" />
+<path d="M88.537 116.149
+L89.262 117.419
+" />
+<path d="M89.262 117.419
+L89.262 116.149
+" />
+<path d="M89.867 117.419
+L89.867 116.149
+" />
+<path d="M89.867 116.149
+L90.170 116.149
+" />
+<path d="M90.170 116.149
+L90.351 116.210
+" />
+<path d="M90.351 116.210
+L90.472 116.331
+" />
+<path d="M90.472 116.331
+L90.532 116.451
+" />
+<path d="M90.532 116.451
+L90.593 116.693
+" />
+<path d="M90.593 116.693
+L90.593 116.875
+" />
+<path d="M90.593 116.875
+L90.532 117.117
+" />
+<path d="M90.532 117.117
+L90.472 117.238
+" />
+<path d="M90.472 117.238
+L90.351 117.359
+" />
+<path d="M90.351 117.359
+L90.170 117.419
+" />
+<path d="M90.170 117.419
+L89.867 117.419
+" />
+</g></g>
+<g style="fill:none; 
+stroke:#0F0F0F; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<text x="93.980" y="93.630"
+textLength="4.618" font-size="1.693" lengthAdjust="spacingAndGlyphs"
+text-anchor="end" opacity="0" stroke-opacity="0">VBAT</text>
+<g class="stroked-text"><desc>VBAT</desc>
+<path d="M89.585 92.197
+L90.009 93.467
+" />
+<path d="M90.009 93.467
+L90.432 92.197
+" />
+<path d="M91.279 92.802
+L91.460 92.862
+" />
+<path d="M91.460 92.862
+L91.521 92.922
+" />
+<path d="M91.521 92.922
+L91.581 93.043
+" />
+<path d="M91.581 93.043
+L91.581 93.225
+" />
+<path d="M91.581 93.225
+L91.521 93.346
+" />
+<path d="M91.521 93.346
+L91.460 93.406
+" />
+<path d="M91.460 93.406
+L91.339 93.467
+" />
+<path d="M91.339 93.467
+L90.855 93.467
+" />
+<path d="M90.855 93.467
+L90.855 92.197
+" />
+<path d="M90.855 92.197
+L91.279 92.197
+" />
+<path d="M91.279 92.197
+L91.400 92.257
+" />
+<path d="M91.400 92.257
+L91.460 92.318
+" />
+<path d="M91.460 92.318
+L91.521 92.439
+" />
+<path d="M91.521 92.439
+L91.521 92.560
+" />
+<path d="M91.521 92.560
+L91.460 92.681
+" />
+<path d="M91.460 92.681
+L91.400 92.741
+" />
+<path d="M91.400 92.741
+L91.279 92.802
+" />
+<path d="M91.279 92.802
+L90.855 92.802
+" />
+<path d="M92.065 93.104
+L92.670 93.104
+" />
+<path d="M91.944 93.467
+L92.367 92.197
+" />
+<path d="M92.367 92.197
+L92.791 93.467
+" />
+<path d="M93.033 92.197
+L93.758 92.197
+" />
+<path d="M93.396 93.467
+L93.396 92.197
+" />
+</g></g>
+<g style="fill:none; 
+stroke:#0F0F0F; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<text x="107.950" y="75.850"
+textLength="4.799" font-size="1.693" lengthAdjust="spacingAndGlyphs"
+text-anchor="start" opacity="0" stroke-opacity="0">VSYS</text>
+<g class="stroked-text"><desc>VSYS</desc>
+<path d="M108.171 74.417
+L108.594 75.687
+" />
+<path d="M108.594 75.687
+L109.017 74.417
+" />
+<path d="M109.380 75.626
+L109.562 75.687
+" />
+<path d="M109.562 75.687
+L109.864 75.687
+" />
+<path d="M109.864 75.687
+L109.985 75.626
+" />
+<path d="M109.985 75.626
+L110.045 75.566
+" />
+<path d="M110.045 75.566
+L110.106 75.445
+" />
+<path d="M110.106 75.445
+L110.106 75.324
+" />
+<path d="M110.106 75.324
+L110.045 75.203
+" />
+<path d="M110.045 75.203
+L109.985 75.142
+" />
+<path d="M109.985 75.142
+L109.864 75.082
+" />
+<path d="M109.864 75.082
+L109.622 75.022
+" />
+<path d="M109.622 75.022
+L109.501 74.961
+" />
+<path d="M109.501 74.961
+L109.441 74.901
+" />
+<path d="M109.441 74.901
+L109.380 74.780
+" />
+<path d="M109.380 74.780
+L109.380 74.659
+" />
+<path d="M109.380 74.659
+L109.441 74.538
+" />
+<path d="M109.441 74.538
+L109.501 74.477
+" />
+<path d="M109.501 74.477
+L109.622 74.417
+" />
+<path d="M109.622 74.417
+L109.924 74.417
+" />
+<path d="M109.924 74.417
+L110.106 74.477
+" />
+<path d="M110.892 75.082
+L110.892 75.687
+" />
+<path d="M110.469 74.417
+L110.892 75.082
+" />
+<path d="M110.892 75.082
+L111.315 74.417
+" />
+<path d="M111.678 75.626
+L111.860 75.687
+" />
+<path d="M111.860 75.687
+L112.162 75.687
+" />
+<path d="M112.162 75.687
+L112.283 75.626
+" />
+<path d="M112.283 75.626
+L112.344 75.566
+" />
+<path d="M112.344 75.566
+L112.404 75.445
+" />
+<path d="M112.404 75.445
+L112.404 75.324
+" />
+<path d="M112.404 75.324
+L112.344 75.203
+" />
+<path d="M112.344 75.203
+L112.283 75.142
+" />
+<path d="M112.283 75.142
+L112.162 75.082
+" />
+<path d="M112.162 75.082
+L111.920 75.022
+" />
+<path d="M111.920 75.022
+L111.799 74.961
+" />
+<path d="M111.799 74.961
+L111.739 74.901
+" />
+<path d="M111.739 74.901
+L111.678 74.780
+" />
+<path d="M111.678 74.780
+L111.678 74.659
+" />
+<path d="M111.678 74.659
+L111.739 74.538
+" />
+<path d="M111.739 74.538
+L111.799 74.477
+" />
+<path d="M111.799 74.477
+L111.920 74.417
+" />
+<path d="M111.920 74.417
+L112.223 74.417
+" />
+<path d="M112.223 74.417
+L112.404 74.477
+" />
+</g></g>
+<g style="fill:none; 
+stroke:#0F0F0F; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<text x="109.220" y="93.630"
+textLength="4.799" font-size="1.693" lengthAdjust="spacingAndGlyphs"
+text-anchor="start" opacity="0" stroke-opacity="0">VSYS</text>
+<g class="stroked-text"><desc>VSYS</desc>
+<path d="M109.441 92.197
+L109.864 93.467
+" />
+<path d="M109.864 93.467
+L110.287 92.197
+" />
+<path d="M110.650 93.406
+L110.832 93.467
+" />
+<path d="M110.832 93.467
+L111.134 93.467
+" />
+<path d="M111.134 93.467
+L111.255 93.406
+" />
+<path d="M111.255 93.406
+L111.315 93.346
+" />
+<path d="M111.315 93.346
+L111.376 93.225
+" />
+<path d="M111.376 93.225
+L111.376 93.104
+" />
+<path d="M111.376 93.104
+L111.315 92.983
+" />
+<path d="M111.315 92.983
+L111.255 92.922
+" />
+<path d="M111.255 92.922
+L111.134 92.862
+" />
+<path d="M111.134 92.862
+L110.892 92.802
+" />
+<path d="M110.892 92.802
+L110.771 92.741
+" />
+<path d="M110.771 92.741
+L110.711 92.681
+" />
+<path d="M110.711 92.681
+L110.650 92.560
+" />
+<path d="M110.650 92.560
+L110.650 92.439
+" />
+<path d="M110.650 92.439
+L110.711 92.318
+" />
+<path d="M110.711 92.318
+L110.771 92.257
+" />
+<path d="M110.771 92.257
+L110.892 92.197
+" />
+<path d="M110.892 92.197
+L111.194 92.197
+" />
+<path d="M111.194 92.197
+L111.376 92.257
+" />
+<path d="M112.162 92.862
+L112.162 93.467
+" />
+<path d="M111.739 92.197
+L112.162 92.862
+" />
+<path d="M112.162 92.862
+L112.585 92.197
+" />
+<path d="M112.948 93.406
+L113.130 93.467
+" />
+<path d="M113.130 93.467
+L113.432 93.467
+" />
+<path d="M113.432 93.467
+L113.553 93.406
+" />
+<path d="M113.553 93.406
+L113.614 93.346
+" />
+<path d="M113.614 93.346
+L113.674 93.225
+" />
+<path d="M113.674 93.225
+L113.674 93.104
+" />
+<path d="M113.674 93.104
+L113.614 92.983
+" />
+<path d="M113.614 92.983
+L113.553 92.922
+" />
+<path d="M113.553 92.922
+L113.432 92.862
+" />
+<path d="M113.432 92.862
+L113.190 92.802
+" />
+<path d="M113.190 92.802
+L113.069 92.741
+" />
+<path d="M113.069 92.741
+L113.009 92.681
+" />
+<path d="M113.009 92.681
+L112.948 92.560
+" />
+<path d="M112.948 92.560
+L112.948 92.439
+" />
+<path d="M112.948 92.439
+L113.009 92.318
+" />
+<path d="M113.009 92.318
+L113.069 92.257
+" />
+<path d="M113.069 92.257
+L113.190 92.197
+" />
+<path d="M113.190 92.197
+L113.493 92.197
+" />
+<path d="M113.493 92.197
+L113.674 92.257
+" />
+</g></g>
+<g style="fill:none; 
+stroke:#009600; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<path d="M96.520 93.980
+L93.980 93.980
+" />
+<path d="M88.900 110.490
+L88.900 113.030
+" />
+<path d="M88.900 102.870
+L88.900 100.330
+" />
+<path d="M106.680 93.980
+L109.220 93.980
+" />
+<path d="M101.600 101.600
+L101.600 104.140
+" />
+<path d="M105.410 76.200
+L107.950 76.200
+" />
+<path d="M97.790 76.200
+L95.250 76.200
+" />
+</g>
+<g style="fill:none; 
+stroke:#0000C2; stroke-width:0.406; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<text x="63.500" y="50.550"
+textLength="52.774" font-size="2.709" lengthAdjust="spacingAndGlyphs"
+text-anchor="start" opacity="0" stroke-opacity="0">Li-ion load sharing (power path)</text>
+<g class="stroked-text"><desc>Li-ion load sharing (power path)</desc>
+<path d="M65.218 50.280
+L64.251 50.280
+" />
+<path d="M64.251 50.280
+L64.251 48.248
+" />
+<path d="M65.896 50.280
+L65.896 48.925
+" />
+<path d="M65.896 48.248
+L65.799 48.344
+" />
+<path d="M65.799 48.344
+L65.896 48.441
+" />
+<path d="M65.896 48.441
+L65.992 48.344
+" />
+<path d="M65.992 48.344
+L65.896 48.248
+" />
+<path d="M65.896 48.248
+L65.896 48.441
+" />
+<path d="M66.863 49.506
+L68.411 49.506
+" />
+<path d="M69.379 50.280
+L69.379 48.925
+" />
+<path d="M69.379 48.248
+L69.282 48.344
+" />
+<path d="M69.282 48.344
+L69.379 48.441
+" />
+<path d="M69.379 48.441
+L69.476 48.344
+" />
+<path d="M69.476 48.344
+L69.379 48.248
+" />
+<path d="M69.379 48.248
+L69.379 48.441
+" />
+<path d="M70.637 50.280
+L70.443 50.183
+" />
+<path d="M70.443 50.183
+L70.347 50.086
+" />
+<path d="M70.347 50.086
+L70.250 49.893
+" />
+<path d="M70.250 49.893
+L70.250 49.312
+" />
+<path d="M70.250 49.312
+L70.347 49.119
+" />
+<path d="M70.347 49.119
+L70.443 49.022
+" />
+<path d="M70.443 49.022
+L70.637 48.925
+" />
+<path d="M70.637 48.925
+L70.927 48.925
+" />
+<path d="M70.927 48.925
+L71.121 49.022
+" />
+<path d="M71.121 49.022
+L71.217 49.119
+" />
+<path d="M71.217 49.119
+L71.314 49.312
+" />
+<path d="M71.314 49.312
+L71.314 49.893
+" />
+<path d="M71.314 49.893
+L71.217 50.086
+" />
+<path d="M71.217 50.086
+L71.121 50.183
+" />
+<path d="M71.121 50.183
+L70.927 50.280
+" />
+<path d="M70.927 50.280
+L70.637 50.280
+" />
+<path d="M72.185 48.925
+L72.185 50.280
+" />
+<path d="M72.185 49.119
+L72.282 49.022
+" />
+<path d="M72.282 49.022
+L72.475 48.925
+" />
+<path d="M72.475 48.925
+L72.766 48.925
+" />
+<path d="M72.766 48.925
+L72.959 49.022
+" />
+<path d="M72.959 49.022
+L73.056 49.215
+" />
+<path d="M73.056 49.215
+L73.056 50.280
+" />
+<path d="M75.862 50.280
+L75.669 50.183
+" />
+<path d="M75.669 50.183
+L75.572 49.989
+" />
+<path d="M75.572 49.989
+L75.572 48.248
+" />
+<path d="M76.926 50.280
+L76.733 50.183
+" />
+<path d="M76.733 50.183
+L76.636 50.086
+" />
+<path d="M76.636 50.086
+L76.539 49.893
+" />
+<path d="M76.539 49.893
+L76.539 49.312
+" />
+<path d="M76.539 49.312
+L76.636 49.119
+" />
+<path d="M76.636 49.119
+L76.733 49.022
+" />
+<path d="M76.733 49.022
+L76.926 48.925
+" />
+<path d="M76.926 48.925
+L77.217 48.925
+" />
+<path d="M77.217 48.925
+L77.410 49.022
+" />
+<path d="M77.410 49.022
+L77.507 49.119
+" />
+<path d="M77.507 49.119
+L77.604 49.312
+" />
+<path d="M77.604 49.312
+L77.604 49.893
+" />
+<path d="M77.604 49.893
+L77.507 50.086
+" />
+<path d="M77.507 50.086
+L77.410 50.183
+" />
+<path d="M77.410 50.183
+L77.217 50.280
+" />
+<path d="M77.217 50.280
+L76.926 50.280
+" />
+<path d="M79.346 50.280
+L79.346 49.215
+" />
+<path d="M79.346 49.215
+L79.249 49.022
+" />
+<path d="M79.249 49.022
+L79.055 48.925
+" />
+<path d="M79.055 48.925
+L78.668 48.925
+" />
+<path d="M78.668 48.925
+L78.475 49.022
+" />
+<path d="M79.346 50.183
+L79.152 50.280
+" />
+<path d="M79.152 50.280
+L78.668 50.280
+" />
+<path d="M78.668 50.280
+L78.475 50.183
+" />
+<path d="M78.475 50.183
+L78.378 49.989
+" />
+<path d="M78.378 49.989
+L78.378 49.796
+" />
+<path d="M78.378 49.796
+L78.475 49.602
+" />
+<path d="M78.475 49.602
+L78.668 49.506
+" />
+<path d="M78.668 49.506
+L79.152 49.506
+" />
+<path d="M79.152 49.506
+L79.346 49.409
+" />
+<path d="M81.184 50.280
+L81.184 48.248
+" />
+<path d="M81.184 50.183
+L80.991 50.280
+" />
+<path d="M80.991 50.280
+L80.603 50.280
+" />
+<path d="M80.603 50.280
+L80.410 50.183
+" />
+<path d="M80.410 50.183
+L80.313 50.086
+" />
+<path d="M80.313 50.086
+L80.216 49.893
+" />
+<path d="M80.216 49.893
+L80.216 49.312
+" />
+<path d="M80.216 49.312
+L80.313 49.119
+" />
+<path d="M80.313 49.119
+L80.410 49.022
+" />
+<path d="M80.410 49.022
+L80.603 48.925
+" />
+<path d="M80.603 48.925
+L80.991 48.925
+" />
+<path d="M80.991 48.925
+L81.184 49.022
+" />
+<path d="M83.603 50.183
+L83.797 50.280
+" />
+<path d="M83.797 50.280
+L84.184 50.280
+" />
+<path d="M84.184 50.280
+L84.377 50.183
+" />
+<path d="M84.377 50.183
+L84.474 49.989
+" />
+<path d="M84.474 49.989
+L84.474 49.893
+" />
+<path d="M84.474 49.893
+L84.377 49.699
+" />
+<path d="M84.377 49.699
+L84.184 49.602
+" />
+<path d="M84.184 49.602
+L83.893 49.602
+" />
+<path d="M83.893 49.602
+L83.700 49.506
+" />
+<path d="M83.700 49.506
+L83.603 49.312
+" />
+<path d="M83.603 49.312
+L83.603 49.215
+" />
+<path d="M83.603 49.215
+L83.700 49.022
+" />
+<path d="M83.700 49.022
+L83.893 48.925
+" />
+<path d="M83.893 48.925
+L84.184 48.925
+" />
+<path d="M84.184 48.925
+L84.377 49.022
+" />
+<path d="M85.345 50.280
+L85.345 48.248
+" />
+<path d="M86.216 50.280
+L86.216 49.215
+" />
+<path d="M86.216 49.215
+L86.119 49.022
+" />
+<path d="M86.119 49.022
+L85.925 48.925
+" />
+<path d="M85.925 48.925
+L85.635 48.925
+" />
+<path d="M85.635 48.925
+L85.442 49.022
+" />
+<path d="M85.442 49.022
+L85.345 49.119
+" />
+<path d="M88.054 50.280
+L88.054 49.215
+" />
+<path d="M88.054 49.215
+L87.958 49.022
+" />
+<path d="M87.958 49.022
+L87.764 48.925
+" />
+<path d="M87.764 48.925
+L87.377 48.925
+" />
+<path d="M87.377 48.925
+L87.183 49.022
+" />
+<path d="M88.054 50.183
+L87.861 50.280
+" />
+<path d="M87.861 50.280
+L87.377 50.280
+" />
+<path d="M87.377 50.280
+L87.183 50.183
+" />
+<path d="M87.183 50.183
+L87.087 49.989
+" />
+<path d="M87.087 49.989
+L87.087 49.796
+" />
+<path d="M87.087 49.796
+L87.183 49.602
+" />
+<path d="M87.183 49.602
+L87.377 49.506
+" />
+<path d="M87.377 49.506
+L87.861 49.506
+" />
+<path d="M87.861 49.506
+L88.054 49.409
+" />
+<path d="M89.022 50.280
+L89.022 48.925
+" />
+<path d="M89.022 49.312
+L89.119 49.119
+" />
+<path d="M89.119 49.119
+L89.215 49.022
+" />
+<path d="M89.215 49.022
+L89.409 48.925
+" />
+<path d="M89.409 48.925
+L89.602 48.925
+" />
+<path d="M90.280 50.280
+L90.280 48.925
+" />
+<path d="M90.280 48.248
+L90.183 48.344
+" />
+<path d="M90.183 48.344
+L90.280 48.441
+" />
+<path d="M90.280 48.441
+L90.377 48.344
+" />
+<path d="M90.377 48.344
+L90.280 48.248
+" />
+<path d="M90.280 48.248
+L90.280 48.441
+" />
+<path d="M91.247 48.925
+L91.247 50.280
+" />
+<path d="M91.247 49.119
+L91.344 49.022
+" />
+<path d="M91.344 49.022
+L91.538 48.925
+" />
+<path d="M91.538 48.925
+L91.828 48.925
+" />
+<path d="M91.828 48.925
+L92.022 49.022
+" />
+<path d="M92.022 49.022
+L92.118 49.215
+" />
+<path d="M92.118 49.215
+L92.118 50.280
+" />
+<path d="M93.957 48.925
+L93.957 50.570
+" />
+<path d="M93.957 50.570
+L93.860 50.763
+" />
+<path d="M93.860 50.763
+L93.763 50.860
+" />
+<path d="M93.763 50.860
+L93.570 50.957
+" />
+<path d="M93.570 50.957
+L93.279 50.957
+" />
+<path d="M93.279 50.957
+L93.086 50.860
+" />
+<path d="M93.957 50.183
+L93.763 50.280
+" />
+<path d="M93.763 50.280
+L93.376 50.280
+" />
+<path d="M93.376 50.280
+L93.183 50.183
+" />
+<path d="M93.183 50.183
+L93.086 50.086
+" />
+<path d="M93.086 50.086
+L92.989 49.893
+" />
+<path d="M92.989 49.893
+L92.989 49.312
+" />
+<path d="M92.989 49.312
+L93.086 49.119
+" />
+<path d="M93.086 49.119
+L93.183 49.022
+" />
+<path d="M93.183 49.022
+L93.376 48.925
+" />
+<path d="M93.376 48.925
+L93.763 48.925
+" />
+<path d="M93.763 48.925
+L93.957 49.022
+" />
+<path d="M97.053 51.054
+L96.956 50.957
+" />
+<path d="M96.956 50.957
+L96.763 50.667
+" />
+<path d="M96.763 50.667
+L96.666 50.473
+" />
+<path d="M96.666 50.473
+L96.569 50.183
+" />
+<path d="M96.569 50.183
+L96.473 49.699
+" />
+<path d="M96.473 49.699
+L96.473 49.312
+" />
+<path d="M96.473 49.312
+L96.569 48.828
+" />
+<path d="M96.569 48.828
+L96.666 48.538
+" />
+<path d="M96.666 48.538
+L96.763 48.344
+" />
+<path d="M96.763 48.344
+L96.956 48.054
+" />
+<path d="M96.956 48.054
+L97.053 47.957
+" />
+<path d="M97.827 48.925
+L97.827 50.957
+" />
+<path d="M97.827 49.022
+L98.021 48.925
+" />
+<path d="M98.021 48.925
+L98.408 48.925
+" />
+<path d="M98.408 48.925
+L98.601 49.022
+" />
+<path d="M98.601 49.022
+L98.698 49.119
+" />
+<path d="M98.698 49.119
+L98.795 49.312
+" />
+<path d="M98.795 49.312
+L98.795 49.893
+" />
+<path d="M98.795 49.893
+L98.698 50.086
+" />
+<path d="M98.698 50.086
+L98.601 50.183
+" />
+<path d="M98.601 50.183
+L98.408 50.280
+" />
+<path d="M98.408 50.280
+L98.021 50.280
+" />
+<path d="M98.021 50.280
+L97.827 50.183
+" />
+<path d="M99.956 50.280
+L99.763 50.183
+" />
+<path d="M99.763 50.183
+L99.666 50.086
+" />
+<path d="M99.666 50.086
+L99.569 49.893
+" />
+<path d="M99.569 49.893
+L99.569 49.312
+" />
+<path d="M99.569 49.312
+L99.666 49.119
+" />
+<path d="M99.666 49.119
+L99.763 49.022
+" />
+<path d="M99.763 49.022
+L99.956 48.925
+" />
+<path d="M99.956 48.925
+L100.246 48.925
+" />
+<path d="M100.246 48.925
+L100.440 49.022
+" />
+<path d="M100.440 49.022
+L100.537 49.119
+" />
+<path d="M100.537 49.119
+L100.633 49.312
+" />
+<path d="M100.633 49.312
+L100.633 49.893
+" />
+<path d="M100.633 49.893
+L100.537 50.086
+" />
+<path d="M100.537 50.086
+L100.440 50.183
+" />
+<path d="M100.440 50.183
+L100.246 50.280
+" />
+<path d="M100.246 50.280
+L99.956 50.280
+" />
+<path d="M101.311 48.925
+L101.698 50.280
+" />
+<path d="M101.698 50.280
+L102.085 49.312
+" />
+<path d="M102.085 49.312
+L102.472 50.280
+" />
+<path d="M102.472 50.280
+L102.859 48.925
+" />
+<path d="M104.407 50.183
+L104.214 50.280
+" />
+<path d="M104.214 50.280
+L103.827 50.280
+" />
+<path d="M103.827 50.280
+L103.633 50.183
+" />
+<path d="M103.633 50.183
+L103.536 49.989
+" />
+<path d="M103.536 49.989
+L103.536 49.215
+" />
+<path d="M103.536 49.215
+L103.633 49.022
+" />
+<path d="M103.633 49.022
+L103.827 48.925
+" />
+<path d="M103.827 48.925
+L104.214 48.925
+" />
+<path d="M104.214 48.925
+L104.407 49.022
+" />
+<path d="M104.407 49.022
+L104.504 49.215
+" />
+<path d="M104.504 49.215
+L104.504 49.409
+" />
+<path d="M104.504 49.409
+L103.536 49.602
+" />
+<path d="M105.375 50.280
+L105.375 48.925
+" />
+<path d="M105.375 49.312
+L105.472 49.119
+" />
+<path d="M105.472 49.119
+L105.568 49.022
+" />
+<path d="M105.568 49.022
+L105.762 48.925
+" />
+<path d="M105.762 48.925
+L105.955 48.925
+" />
+<path d="M108.181 48.925
+L108.181 50.957
+" />
+<path d="M108.181 49.022
+L108.374 48.925
+" />
+<path d="M108.374 48.925
+L108.761 48.925
+" />
+<path d="M108.761 48.925
+L108.955 49.022
+" />
+<path d="M108.955 49.022
+L109.052 49.119
+" />
+<path d="M109.052 49.119
+L109.149 49.312
+" />
+<path d="M109.149 49.312
+L109.149 49.893
+" />
+<path d="M109.149 49.893
+L109.052 50.086
+" />
+<path d="M109.052 50.086
+L108.955 50.183
+" />
+<path d="M108.955 50.183
+L108.761 50.280
+" />
+<path d="M108.761 50.280
+L108.374 50.280
+" />
+<path d="M108.374 50.280
+L108.181 50.183
+" />
+<path d="M110.890 50.280
+L110.890 49.215
+" />
+<path d="M110.890 49.215
+L110.794 49.022
+" />
+<path d="M110.794 49.022
+L110.600 48.925
+" />
+<path d="M110.600 48.925
+L110.213 48.925
+" />
+<path d="M110.213 48.925
+L110.019 49.022
+" />
+<path d="M110.890 50.183
+L110.697 50.280
+" />
+<path d="M110.697 50.280
+L110.213 50.280
+" />
+<path d="M110.213 50.280
+L110.019 50.183
+" />
+<path d="M110.019 50.183
+L109.923 49.989
+" />
+<path d="M109.923 49.989
+L109.923 49.796
+" />
+<path d="M109.923 49.796
+L110.019 49.602
+" />
+<path d="M110.019 49.602
+L110.213 49.506
+" />
+<path d="M110.213 49.506
+L110.697 49.506
+" />
+<path d="M110.697 49.506
+L110.890 49.409
+" />
+<path d="M111.568 48.925
+L112.342 48.925
+" />
+<path d="M111.858 48.248
+L111.858 49.989
+" />
+<path d="M111.858 49.989
+L111.955 50.183
+" />
+<path d="M111.955 50.183
+L112.148 50.280
+" />
+<path d="M112.148 50.280
+L112.342 50.280
+" />
+<path d="M113.019 50.280
+L113.019 48.248
+" />
+<path d="M113.890 50.280
+L113.890 49.215
+" />
+<path d="M113.890 49.215
+L113.793 49.022
+" />
+<path d="M113.793 49.022
+L113.600 48.925
+" />
+<path d="M113.600 48.925
+L113.309 48.925
+" />
+<path d="M113.309 48.925
+L113.116 49.022
+" />
+<path d="M113.116 49.022
+L113.019 49.119
+" />
+<path d="M114.664 51.054
+L114.761 50.957
+" />
+<path d="M114.761 50.957
+L114.954 50.667
+" />
+<path d="M114.954 50.667
+L115.051 50.473
+" />
+<path d="M115.051 50.473
+L115.148 50.183
+" />
+<path d="M115.148 50.183
+L115.245 49.699
+" />
+<path d="M115.245 49.699
+L115.245 49.312
+" />
+<path d="M115.245 49.312
+L115.148 48.828
+" />
+<path d="M115.148 48.828
+L115.051 48.538
+" />
+<path d="M115.051 48.538
+L114.954 48.344
+" />
+<path d="M114.954 48.344
+L114.761 48.054
+" />
+<path d="M114.761 48.054
+L114.664 47.957
+" />
+</g></g>
+<g style="fill:none; 
+stroke:#0000C2; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<text x="63.500" y="61.980"
+textLength="72.411" font-size="1.693" lengthAdjust="spacingAndGlyphs"
+text-anchor="start" opacity="0" stroke-opacity="0">Input removed: R1 pulls Q1's gate low, Q1 connects VBAT to VSYS (p. 5).</text>
+<g class="stroked-text"><desc>Input removed: R1 pulls Q1's gate low, Q1 connects VBAT to VSYS (p. 5).</desc>
+<path d="M63.902 61.816
+L63.902 60.546
+" />
+<path d="M64.507 60.969
+L64.507 61.816
+" />
+<path d="M64.507 61.090
+L64.567 61.030
+" />
+<path d="M64.567 61.030
+L64.688 60.969
+" />
+<path d="M64.688 60.969
+L64.870 60.969
+" />
+<path d="M64.870 60.969
+L64.991 61.030
+" />
+<path d="M64.991 61.030
+L65.051 61.151
+" />
+<path d="M65.051 61.151
+L65.051 61.816
+" />
+<path d="M65.656 60.969
+L65.656 62.239
+" />
+<path d="M65.656 61.030
+L65.777 60.969
+" />
+<path d="M65.777 60.969
+L66.019 60.969
+" />
+<path d="M66.019 60.969
+L66.140 61.030
+" />
+<path d="M66.140 61.030
+L66.200 61.090
+" />
+<path d="M66.200 61.090
+L66.261 61.211
+" />
+<path d="M66.261 61.211
+L66.261 61.574
+" />
+<path d="M66.261 61.574
+L66.200 61.695
+" />
+<path d="M66.200 61.695
+L66.140 61.756
+" />
+<path d="M66.140 61.756
+L66.019 61.816
+" />
+<path d="M66.019 61.816
+L65.777 61.816
+" />
+<path d="M65.777 61.816
+L65.656 61.756
+" />
+<path d="M67.349 60.969
+L67.349 61.816
+" />
+<path d="M66.805 60.969
+L66.805 61.635
+" />
+<path d="M66.805 61.635
+L66.865 61.756
+" />
+<path d="M66.865 61.756
+L66.986 61.816
+" />
+<path d="M66.986 61.816
+L67.168 61.816
+" />
+<path d="M67.168 61.816
+L67.289 61.756
+" />
+<path d="M67.289 61.756
+L67.349 61.695
+" />
+<path d="M67.772 60.969
+L68.256 60.969
+" />
+<path d="M67.954 60.546
+L67.954 61.635
+" />
+<path d="M67.954 61.635
+L68.014 61.756
+" />
+<path d="M68.014 61.756
+L68.135 61.816
+" />
+<path d="M68.135 61.816
+L68.256 61.816
+" />
+<path d="M69.647 61.816
+L69.647 60.969
+" />
+<path d="M69.647 61.211
+L69.708 61.090
+" />
+<path d="M69.708 61.090
+L69.768 61.030
+" />
+<path d="M69.768 61.030
+L69.889 60.969
+" />
+<path d="M69.889 60.969
+L70.010 60.969
+" />
+<path d="M70.917 61.756
+L70.796 61.816
+" />
+<path d="M70.796 61.816
+L70.554 61.816
+" />
+<path d="M70.554 61.816
+L70.433 61.756
+" />
+<path d="M70.433 61.756
+L70.373 61.635
+" />
+<path d="M70.373 61.635
+L70.373 61.151
+" />
+<path d="M70.373 61.151
+L70.433 61.030
+" />
+<path d="M70.433 61.030
+L70.554 60.969
+" />
+<path d="M70.554 60.969
+L70.796 60.969
+" />
+<path d="M70.796 60.969
+L70.917 61.030
+" />
+<path d="M70.917 61.030
+L70.978 61.151
+" />
+<path d="M70.978 61.151
+L70.978 61.272
+" />
+<path d="M70.978 61.272
+L70.373 61.393
+" />
+<path d="M71.522 61.816
+L71.522 60.969
+" />
+<path d="M71.522 61.090
+L71.582 61.030
+" />
+<path d="M71.582 61.030
+L71.703 60.969
+" />
+<path d="M71.703 60.969
+L71.885 60.969
+" />
+<path d="M71.885 60.969
+L72.006 61.030
+" />
+<path d="M72.006 61.030
+L72.066 61.151
+" />
+<path d="M72.066 61.151
+L72.066 61.816
+" />
+<path d="M72.066 61.151
+L72.127 61.030
+" />
+<path d="M72.127 61.030
+L72.248 60.969
+" />
+<path d="M72.248 60.969
+L72.429 60.969
+" />
+<path d="M72.429 60.969
+L72.550 61.030
+" />
+<path d="M72.550 61.030
+L72.611 61.151
+" />
+<path d="M72.611 61.151
+L72.611 61.816
+" />
+<path d="M73.397 61.816
+L73.276 61.756
+" />
+<path d="M73.276 61.756
+L73.215 61.695
+" />
+<path d="M73.215 61.695
+L73.155 61.574
+" />
+<path d="M73.155 61.574
+L73.155 61.211
+" />
+<path d="M73.155 61.211
+L73.215 61.090
+" />
+<path d="M73.215 61.090
+L73.276 61.030
+" />
+<path d="M73.276 61.030
+L73.397 60.969
+" />
+<path d="M73.397 60.969
+L73.578 60.969
+" />
+<path d="M73.578 60.969
+L73.699 61.030
+" />
+<path d="M73.699 61.030
+L73.760 61.090
+" />
+<path d="M73.760 61.090
+L73.820 61.211
+" />
+<path d="M73.820 61.211
+L73.820 61.574
+" />
+<path d="M73.820 61.574
+L73.760 61.695
+" />
+<path d="M73.760 61.695
+L73.699 61.756
+" />
+<path d="M73.699 61.756
+L73.578 61.816
+" />
+<path d="M73.578 61.816
+L73.397 61.816
+" />
+<path d="M74.243 60.969
+L74.546 61.816
+" />
+<path d="M74.546 61.816
+L74.848 60.969
+" />
+<path d="M75.816 61.756
+L75.695 61.816
+" />
+<path d="M75.695 61.816
+L75.453 61.816
+" />
+<path d="M75.453 61.816
+L75.332 61.756
+" />
+<path d="M75.332 61.756
+L75.271 61.635
+" />
+<path d="M75.271 61.635
+L75.271 61.151
+" />
+<path d="M75.271 61.151
+L75.332 61.030
+" />
+<path d="M75.332 61.030
+L75.453 60.969
+" />
+<path d="M75.453 60.969
+L75.695 60.969
+" />
+<path d="M75.695 60.969
+L75.816 61.030
+" />
+<path d="M75.816 61.030
+L75.876 61.151
+" />
+<path d="M75.876 61.151
+L75.876 61.272
+" />
+<path d="M75.876 61.272
+L75.271 61.393
+" />
+<path d="M76.965 61.816
+L76.965 60.546
+" />
+<path d="M76.965 61.756
+L76.844 61.816
+" />
+<path d="M76.844 61.816
+L76.602 61.816
+" />
+<path d="M76.602 61.816
+L76.481 61.756
+" />
+<path d="M76.481 61.756
+L76.420 61.695
+" />
+<path d="M76.420 61.695
+L76.360 61.574
+" />
+<path d="M76.360 61.574
+L76.360 61.211
+" />
+<path d="M76.360 61.211
+L76.420 61.090
+" />
+<path d="M76.420 61.090
+L76.481 61.030
+" />
+<path d="M76.481 61.030
+L76.602 60.969
+" />
+<path d="M76.602 60.969
+L76.844 60.969
+" />
+<path d="M76.844 60.969
+L76.965 61.030
+" />
+<path d="M77.569 61.695
+L77.630 61.756
+" />
+<path d="M77.630 61.756
+L77.569 61.816
+" />
+<path d="M77.569 61.816
+L77.509 61.756
+" />
+<path d="M77.509 61.756
+L77.569 61.695
+" />
+<path d="M77.569 61.695
+L77.569 61.816
+" />
+<path d="M77.569 61.030
+L77.630 61.090
+" />
+<path d="M77.630 61.090
+L77.569 61.151
+" />
+<path d="M77.569 61.151
+L77.509 61.090
+" />
+<path d="M77.509 61.090
+L77.569 61.030
+" />
+<path d="M77.569 61.030
+L77.569 61.151
+" />
+<path d="M79.868 61.816
+L79.444 61.211
+" />
+<path d="M79.142 61.816
+L79.142 60.546
+" />
+<path d="M79.142 60.546
+L79.626 60.546
+" />
+<path d="M79.626 60.546
+L79.747 60.607
+" />
+<path d="M79.747 60.607
+L79.807 60.667
+" />
+<path d="M79.807 60.667
+L79.868 60.788
+" />
+<path d="M79.868 60.788
+L79.868 60.969
+" />
+<path d="M79.868 60.969
+L79.807 61.090
+" />
+<path d="M79.807 61.090
+L79.747 61.151
+" />
+<path d="M79.747 61.151
+L79.626 61.211
+" />
+<path d="M79.626 61.211
+L79.142 61.211
+" />
+<path d="M81.077 61.816
+L80.351 61.816
+" />
+<path d="M80.714 61.816
+L80.714 60.546
+" />
+<path d="M80.714 60.546
+L80.593 60.728
+" />
+<path d="M80.593 60.728
+L80.472 60.848
+" />
+<path d="M80.472 60.848
+L80.351 60.909
+" />
+<path d="M82.589 60.969
+L82.589 62.239
+" />
+<path d="M82.589 61.030
+L82.710 60.969
+" />
+<path d="M82.710 60.969
+L82.952 60.969
+" />
+<path d="M82.952 60.969
+L83.073 61.030
+" />
+<path d="M83.073 61.030
+L83.133 61.090
+" />
+<path d="M83.133 61.090
+L83.194 61.211
+" />
+<path d="M83.194 61.211
+L83.194 61.574
+" />
+<path d="M83.194 61.574
+L83.133 61.695
+" />
+<path d="M83.133 61.695
+L83.073 61.756
+" />
+<path d="M83.073 61.756
+L82.952 61.816
+" />
+<path d="M82.952 61.816
+L82.710 61.816
+" />
+<path d="M82.710 61.816
+L82.589 61.756
+" />
+<path d="M84.282 60.969
+L84.282 61.816
+" />
+<path d="M83.738 60.969
+L83.738 61.635
+" />
+<path d="M83.738 61.635
+L83.798 61.756
+" />
+<path d="M83.798 61.756
+L83.919 61.816
+" />
+<path d="M83.919 61.816
+L84.101 61.816
+" />
+<path d="M84.101 61.816
+L84.222 61.756
+" />
+<path d="M84.222 61.756
+L84.282 61.695
+" />
+<path d="M85.068 61.816
+L84.947 61.756
+" />
+<path d="M84.947 61.756
+L84.887 61.635
+" />
+<path d="M84.887 61.635
+L84.887 60.546
+" />
+<path d="M85.734 61.816
+L85.613 61.756
+" />
+<path d="M85.613 61.756
+L85.552 61.635
+" />
+<path d="M85.552 61.635
+L85.552 60.546
+" />
+<path d="M86.157 61.756
+L86.278 61.816
+" />
+<path d="M86.278 61.816
+L86.520 61.816
+" />
+<path d="M86.520 61.816
+L86.641 61.756
+" />
+<path d="M86.641 61.756
+L86.701 61.635
+" />
+<path d="M86.701 61.635
+L86.701 61.574
+" />
+<path d="M86.701 61.574
+L86.641 61.453
+" />
+<path d="M86.641 61.453
+L86.520 61.393
+" />
+<path d="M86.520 61.393
+L86.338 61.393
+" />
+<path d="M86.338 61.393
+L86.217 61.332
+" />
+<path d="M86.217 61.332
+L86.157 61.211
+" />
+<path d="M86.157 61.211
+L86.157 61.151
+" />
+<path d="M86.157 61.151
+L86.217 61.030
+" />
+<path d="M86.217 61.030
+L86.338 60.969
+" />
+<path d="M86.338 60.969
+L86.520 60.969
+" />
+<path d="M86.520 60.969
+L86.641 61.030
+" />
+<path d="M89.060 61.937
+L88.939 61.877
+" />
+<path d="M88.939 61.877
+L88.818 61.756
+" />
+<path d="M88.818 61.756
+L88.636 61.574
+" />
+<path d="M88.636 61.574
+L88.515 61.514
+" />
+<path d="M88.515 61.514
+L88.395 61.514
+" />
+<path d="M88.455 61.816
+L88.334 61.756
+" />
+<path d="M88.334 61.756
+L88.213 61.635
+" />
+<path d="M88.213 61.635
+L88.153 61.393
+" />
+<path d="M88.153 61.393
+L88.153 60.969
+" />
+<path d="M88.153 60.969
+L88.213 60.728
+" />
+<path d="M88.213 60.728
+L88.334 60.607
+" />
+<path d="M88.334 60.607
+L88.455 60.546
+" />
+<path d="M88.455 60.546
+L88.697 60.546
+" />
+<path d="M88.697 60.546
+L88.818 60.607
+" />
+<path d="M88.818 60.607
+L88.939 60.728
+" />
+<path d="M88.939 60.728
+L88.999 60.969
+" />
+<path d="M88.999 60.969
+L88.999 61.393
+" />
+<path d="M88.999 61.393
+L88.939 61.635
+" />
+<path d="M88.939 61.635
+L88.818 61.756
+" />
+<path d="M88.818 61.756
+L88.697 61.816
+" />
+<path d="M88.697 61.816
+L88.455 61.816
+" />
+<path d="M90.209 61.816
+L89.483 61.816
+" />
+<path d="M89.846 61.816
+L89.846 60.546
+" />
+<path d="M89.846 60.546
+L89.725 60.728
+" />
+<path d="M89.725 60.728
+L89.604 60.848
+" />
+<path d="M89.604 60.848
+L89.483 60.909
+" />
+<path d="M90.814 60.546
+L90.693 60.788
+" />
+<path d="M91.297 61.756
+L91.418 61.816
+" />
+<path d="M91.418 61.816
+L91.660 61.816
+" />
+<path d="M91.660 61.816
+L91.781 61.756
+" />
+<path d="M91.781 61.756
+L91.842 61.635
+" />
+<path d="M91.842 61.635
+L91.842 61.574
+" />
+<path d="M91.842 61.574
+L91.781 61.453
+" />
+<path d="M91.781 61.453
+L91.660 61.393
+" />
+<path d="M91.660 61.393
+L91.479 61.393
+" />
+<path d="M91.479 61.393
+L91.358 61.332
+" />
+<path d="M91.358 61.332
+L91.297 61.211
+" />
+<path d="M91.297 61.211
+L91.297 61.151
+" />
+<path d="M91.297 61.151
+L91.358 61.030
+" />
+<path d="M91.358 61.030
+L91.479 60.969
+" />
+<path d="M91.479 60.969
+L91.660 60.969
+" />
+<path d="M91.660 60.969
+L91.781 61.030
+" />
+<path d="M93.898 60.969
+L93.898 61.998
+" />
+<path d="M93.898 61.998
+L93.837 62.118
+" />
+<path d="M93.837 62.118
+L93.777 62.179
+" />
+<path d="M93.777 62.179
+L93.656 62.239
+" />
+<path d="M93.656 62.239
+L93.475 62.239
+" />
+<path d="M93.475 62.239
+L93.354 62.179
+" />
+<path d="M93.898 61.756
+L93.777 61.816
+" />
+<path d="M93.777 61.816
+L93.535 61.816
+" />
+<path d="M93.535 61.816
+L93.414 61.756
+" />
+<path d="M93.414 61.756
+L93.354 61.695
+" />
+<path d="M93.354 61.695
+L93.293 61.574
+" />
+<path d="M93.293 61.574
+L93.293 61.211
+" />
+<path d="M93.293 61.211
+L93.354 61.090
+" />
+<path d="M93.354 61.090
+L93.414 61.030
+" />
+<path d="M93.414 61.030
+L93.535 60.969
+" />
+<path d="M93.535 60.969
+L93.777 60.969
+" />
+<path d="M93.777 60.969
+L93.898 61.030
+" />
+<path d="M95.047 61.816
+L95.047 61.151
+" />
+<path d="M95.047 61.151
+L94.986 61.030
+" />
+<path d="M94.986 61.030
+L94.865 60.969
+" />
+<path d="M94.865 60.969
+L94.624 60.969
+" />
+<path d="M94.624 60.969
+L94.503 61.030
+" />
+<path d="M95.047 61.756
+L94.926 61.816
+" />
+<path d="M94.926 61.816
+L94.624 61.816
+" />
+<path d="M94.624 61.816
+L94.503 61.756
+" />
+<path d="M94.503 61.756
+L94.442 61.635
+" />
+<path d="M94.442 61.635
+L94.442 61.514
+" />
+<path d="M94.442 61.514
+L94.503 61.393
+" />
+<path d="M94.503 61.393
+L94.624 61.332
+" />
+<path d="M94.624 61.332
+L94.926 61.332
+" />
+<path d="M94.926 61.332
+L95.047 61.272
+" />
+<path d="M95.470 60.969
+L95.954 60.969
+" />
+<path d="M95.652 60.546
+L95.652 61.635
+" />
+<path d="M95.652 61.635
+L95.712 61.756
+" />
+<path d="M95.712 61.756
+L95.833 61.816
+" />
+<path d="M95.833 61.816
+L95.954 61.816
+" />
+<path d="M96.861 61.756
+L96.740 61.816
+" />
+<path d="M96.740 61.816
+L96.498 61.816
+" />
+<path d="M96.498 61.816
+L96.377 61.756
+" />
+<path d="M96.377 61.756
+L96.317 61.635
+" />
+<path d="M96.317 61.635
+L96.317 61.151
+" />
+<path d="M96.317 61.151
+L96.377 61.030
+" />
+<path d="M96.377 61.030
+L96.498 60.969
+" />
+<path d="M96.498 60.969
+L96.740 60.969
+" />
+<path d="M96.740 60.969
+L96.861 61.030
+" />
+<path d="M96.861 61.030
+L96.922 61.151
+" />
+<path d="M96.922 61.151
+L96.922 61.272
+" />
+<path d="M96.922 61.272
+L96.317 61.393
+" />
+<path d="M98.615 61.816
+L98.494 61.756
+" />
+<path d="M98.494 61.756
+L98.433 61.635
+" />
+<path d="M98.433 61.635
+L98.433 60.546
+" />
+<path d="M99.280 61.816
+L99.159 61.756
+" />
+<path d="M99.159 61.756
+L99.099 61.695
+" />
+<path d="M99.099 61.695
+L99.038 61.574
+" />
+<path d="M99.038 61.574
+L99.038 61.211
+" />
+<path d="M99.038 61.211
+L99.099 61.090
+" />
+<path d="M99.099 61.090
+L99.159 61.030
+" />
+<path d="M99.159 61.030
+L99.280 60.969
+" />
+<path d="M99.280 60.969
+L99.462 60.969
+" />
+<path d="M99.462 60.969
+L99.582 61.030
+" />
+<path d="M99.582 61.030
+L99.643 61.090
+" />
+<path d="M99.643 61.090
+L99.703 61.211
+" />
+<path d="M99.703 61.211
+L99.703 61.574
+" />
+<path d="M99.703 61.574
+L99.643 61.695
+" />
+<path d="M99.643 61.695
+L99.582 61.756
+" />
+<path d="M99.582 61.756
+L99.462 61.816
+" />
+<path d="M99.462 61.816
+L99.280 61.816
+" />
+<path d="M100.127 60.969
+L100.369 61.816
+" />
+<path d="M100.369 61.816
+L100.611 61.211
+" />
+<path d="M100.611 61.211
+L100.852 61.816
+" />
+<path d="M100.852 61.816
+L101.094 60.969
+" />
+<path d="M101.639 61.756
+L101.639 61.816
+" />
+<path d="M101.639 61.816
+L101.578 61.937
+" />
+<path d="M101.578 61.937
+L101.518 61.998
+" />
+<path d="M103.997 61.937
+L103.876 61.877
+" />
+<path d="M103.876 61.877
+L103.755 61.756
+" />
+<path d="M103.755 61.756
+L103.574 61.574
+" />
+<path d="M103.574 61.574
+L103.453 61.514
+" />
+<path d="M103.453 61.514
+L103.332 61.514
+" />
+<path d="M103.392 61.816
+L103.272 61.756
+" />
+<path d="M103.272 61.756
+L103.151 61.635
+" />
+<path d="M103.151 61.635
+L103.090 61.393
+" />
+<path d="M103.090 61.393
+L103.090 60.969
+" />
+<path d="M103.090 60.969
+L103.151 60.728
+" />
+<path d="M103.151 60.728
+L103.272 60.607
+" />
+<path d="M103.272 60.607
+L103.392 60.546
+" />
+<path d="M103.392 60.546
+L103.634 60.546
+" />
+<path d="M103.634 60.546
+L103.755 60.607
+" />
+<path d="M103.755 60.607
+L103.876 60.728
+" />
+<path d="M103.876 60.728
+L103.937 60.969
+" />
+<path d="M103.937 60.969
+L103.937 61.393
+" />
+<path d="M103.937 61.393
+L103.876 61.635
+" />
+<path d="M103.876 61.635
+L103.755 61.756
+" />
+<path d="M103.755 61.756
+L103.634 61.816
+" />
+<path d="M103.634 61.816
+L103.392 61.816
+" />
+<path d="M105.146 61.816
+L104.421 61.816
+" />
+<path d="M104.783 61.816
+L104.783 60.546
+" />
+<path d="M104.783 60.546
+L104.663 60.728
+" />
+<path d="M104.663 60.728
+L104.542 60.848
+" />
+<path d="M104.542 60.848
+L104.421 60.909
+" />
+<path d="M107.202 61.756
+L107.082 61.816
+" />
+<path d="M107.082 61.816
+L106.840 61.816
+" />
+<path d="M106.840 61.816
+L106.719 61.756
+" />
+<path d="M106.719 61.756
+L106.658 61.695
+" />
+<path d="M106.658 61.695
+L106.598 61.574
+" />
+<path d="M106.598 61.574
+L106.598 61.211
+" />
+<path d="M106.598 61.211
+L106.658 61.090
+" />
+<path d="M106.658 61.090
+L106.719 61.030
+" />
+<path d="M106.719 61.030
+L106.840 60.969
+" />
+<path d="M106.840 60.969
+L107.082 60.969
+" />
+<path d="M107.082 60.969
+L107.202 61.030
+" />
+<path d="M107.928 61.816
+L107.807 61.756
+" />
+<path d="M107.807 61.756
+L107.747 61.695
+" />
+<path d="M107.747 61.695
+L107.686 61.574
+" />
+<path d="M107.686 61.574
+L107.686 61.211
+" />
+<path d="M107.686 61.211
+L107.747 61.090
+" />
+<path d="M107.747 61.090
+L107.807 61.030
+" />
+<path d="M107.807 61.030
+L107.928 60.969
+" />
+<path d="M107.928 60.969
+L108.110 60.969
+" />
+<path d="M108.110 60.969
+L108.231 61.030
+" />
+<path d="M108.231 61.030
+L108.291 61.090
+" />
+<path d="M108.291 61.090
+L108.352 61.211
+" />
+<path d="M108.352 61.211
+L108.352 61.574
+" />
+<path d="M108.352 61.574
+L108.291 61.695
+" />
+<path d="M108.291 61.695
+L108.231 61.756
+" />
+<path d="M108.231 61.756
+L108.110 61.816
+" />
+<path d="M108.110 61.816
+L107.928 61.816
+" />
+<path d="M108.896 60.969
+L108.896 61.816
+" />
+<path d="M108.896 61.090
+L108.956 61.030
+" />
+<path d="M108.956 61.030
+L109.077 60.969
+" />
+<path d="M109.077 60.969
+L109.259 60.969
+" />
+<path d="M109.259 60.969
+L109.380 61.030
+" />
+<path d="M109.380 61.030
+L109.440 61.151
+" />
+<path d="M109.440 61.151
+L109.440 61.816
+" />
+<path d="M110.045 60.969
+L110.045 61.816
+" />
+<path d="M110.045 61.090
+L110.105 61.030
+" />
+<path d="M110.105 61.030
+L110.226 60.969
+" />
+<path d="M110.226 60.969
+L110.408 60.969
+" />
+<path d="M110.408 60.969
+L110.529 61.030
+" />
+<path d="M110.529 61.030
+L110.589 61.151
+" />
+<path d="M110.589 61.151
+L110.589 61.816
+" />
+<path d="M111.678 61.756
+L111.557 61.816
+" />
+<path d="M111.557 61.816
+L111.315 61.816
+" />
+<path d="M111.315 61.816
+L111.194 61.756
+" />
+<path d="M111.194 61.756
+L111.133 61.635
+" />
+<path d="M111.133 61.635
+L111.133 61.151
+" />
+<path d="M111.133 61.151
+L111.194 61.030
+" />
+<path d="M111.194 61.030
+L111.315 60.969
+" />
+<path d="M111.315 60.969
+L111.557 60.969
+" />
+<path d="M111.557 60.969
+L111.678 61.030
+" />
+<path d="M111.678 61.030
+L111.738 61.151
+" />
+<path d="M111.738 61.151
+L111.738 61.272
+" />
+<path d="M111.738 61.272
+L111.133 61.393
+" />
+<path d="M112.827 61.756
+L112.706 61.816
+" />
+<path d="M112.706 61.816
+L112.464 61.816
+" />
+<path d="M112.464 61.816
+L112.343 61.756
+" />
+<path d="M112.343 61.756
+L112.282 61.695
+" />
+<path d="M112.282 61.695
+L112.222 61.574
+" />
+<path d="M112.222 61.574
+L112.222 61.211
+" />
+<path d="M112.222 61.211
+L112.282 61.090
+" />
+<path d="M112.282 61.090
+L112.343 61.030
+" />
+<path d="M112.343 61.030
+L112.464 60.969
+" />
+<path d="M112.464 60.969
+L112.706 60.969
+" />
+<path d="M112.706 60.969
+L112.827 61.030
+" />
+<path d="M113.190 60.969
+L113.673 60.969
+" />
+<path d="M113.371 60.546
+L113.371 61.635
+" />
+<path d="M113.371 61.635
+L113.431 61.756
+" />
+<path d="M113.431 61.756
+L113.552 61.816
+" />
+<path d="M113.552 61.816
+L113.673 61.816
+" />
+<path d="M114.036 61.756
+L114.157 61.816
+" />
+<path d="M114.157 61.816
+L114.399 61.816
+" />
+<path d="M114.399 61.816
+L114.520 61.756
+" />
+<path d="M114.520 61.756
+L114.580 61.635
+" />
+<path d="M114.580 61.635
+L114.580 61.574
+" />
+<path d="M114.580 61.574
+L114.520 61.453
+" />
+<path d="M114.520 61.453
+L114.399 61.393
+" />
+<path d="M114.399 61.393
+L114.218 61.393
+" />
+<path d="M114.218 61.393
+L114.097 61.332
+" />
+<path d="M114.097 61.332
+L114.036 61.211
+" />
+<path d="M114.036 61.211
+L114.036 61.151
+" />
+<path d="M114.036 61.151
+L114.097 61.030
+" />
+<path d="M114.097 61.030
+L114.218 60.969
+" />
+<path d="M114.218 60.969
+L114.399 60.969
+" />
+<path d="M114.399 60.969
+L114.520 61.030
+" />
+<path d="M115.911 60.546
+L116.334 61.816
+" />
+<path d="M116.334 61.816
+L116.758 60.546
+" />
+<path d="M117.604 61.151
+L117.786 61.211
+" />
+<path d="M117.786 61.211
+L117.846 61.272
+" />
+<path d="M117.846 61.272
+L117.907 61.393
+" />
+<path d="M117.907 61.393
+L117.907 61.574
+" />
+<path d="M117.907 61.574
+L117.846 61.695
+" />
+<path d="M117.846 61.695
+L117.786 61.756
+" />
+<path d="M117.786 61.756
+L117.665 61.816
+" />
+<path d="M117.665 61.816
+L117.181 61.816
+" />
+<path d="M117.181 61.816
+L117.181 60.546
+" />
+<path d="M117.181 60.546
+L117.604 60.546
+" />
+<path d="M117.604 60.546
+L117.725 60.607
+" />
+<path d="M117.725 60.607
+L117.786 60.667
+" />
+<path d="M117.786 60.667
+L117.846 60.788
+" />
+<path d="M117.846 60.788
+L117.846 60.909
+" />
+<path d="M117.846 60.909
+L117.786 61.030
+" />
+<path d="M117.786 61.030
+L117.725 61.090
+" />
+<path d="M117.725 61.090
+L117.604 61.151
+" />
+<path d="M117.604 61.151
+L117.181 61.151
+" />
+<path d="M118.391 61.453
+L118.995 61.453
+" />
+<path d="M118.270 61.816
+L118.693 60.546
+" />
+<path d="M118.693 60.546
+L119.116 61.816
+" />
+<path d="M119.358 60.546
+L120.084 60.546
+" />
+<path d="M119.721 61.816
+L119.721 60.546
+" />
+<path d="M121.293 60.969
+L121.777 60.969
+" />
+<path d="M121.475 60.546
+L121.475 61.635
+" />
+<path d="M121.475 61.635
+L121.535 61.756
+" />
+<path d="M121.535 61.756
+L121.656 61.816
+" />
+<path d="M121.656 61.816
+L121.777 61.816
+" />
+<path d="M122.382 61.816
+L122.261 61.756
+" />
+<path d="M122.261 61.756
+L122.200 61.695
+" />
+<path d="M122.200 61.695
+L122.140 61.574
+" />
+<path d="M122.140 61.574
+L122.140 61.211
+" />
+<path d="M122.140 61.211
+L122.200 61.090
+" />
+<path d="M122.200 61.090
+L122.261 61.030
+" />
+<path d="M122.261 61.030
+L122.382 60.969
+" />
+<path d="M122.382 60.969
+L122.563 60.969
+" />
+<path d="M122.563 60.969
+L122.684 61.030
+" />
+<path d="M122.684 61.030
+L122.745 61.090
+" />
+<path d="M122.745 61.090
+L122.805 61.211
+" />
+<path d="M122.805 61.211
+L122.805 61.574
+" />
+<path d="M122.805 61.574
+L122.745 61.695
+" />
+<path d="M122.745 61.695
+L122.684 61.756
+" />
+<path d="M122.684 61.756
+L122.563 61.816
+" />
+<path d="M122.563 61.816
+L122.382 61.816
+" />
+<path d="M124.136 60.546
+L124.559 61.816
+" />
+<path d="M124.559 61.816
+L124.982 60.546
+" />
+<path d="M125.345 61.756
+L125.527 61.816
+" />
+<path d="M125.527 61.816
+L125.829 61.816
+" />
+<path d="M125.829 61.816
+L125.950 61.756
+" />
+<path d="M125.950 61.756
+L126.010 61.695
+" />
+<path d="M126.010 61.695
+L126.071 61.574
+" />
+<path d="M126.071 61.574
+L126.071 61.453
+" />
+<path d="M126.071 61.453
+L126.010 61.332
+" />
+<path d="M126.010 61.332
+L125.950 61.272
+" />
+<path d="M125.950 61.272
+L125.829 61.211
+" />
+<path d="M125.829 61.211
+L125.587 61.151
+" />
+<path d="M125.587 61.151
+L125.466 61.090
+" />
+<path d="M125.466 61.090
+L125.406 61.030
+" />
+<path d="M125.406 61.030
+L125.345 60.909
+" />
+<path d="M125.345 60.909
+L125.345 60.788
+" />
+<path d="M125.345 60.788
+L125.406 60.667
+" />
+<path d="M125.406 60.667
+L125.466 60.607
+" />
+<path d="M125.466 60.607
+L125.587 60.546
+" />
+<path d="M125.587 60.546
+L125.889 60.546
+" />
+<path d="M125.889 60.546
+L126.071 60.607
+" />
+<path d="M126.857 61.211
+L126.857 61.816
+" />
+<path d="M126.434 60.546
+L126.857 61.211
+" />
+<path d="M126.857 61.211
+L127.280 60.546
+" />
+<path d="M127.643 61.756
+L127.825 61.816
+" />
+<path d="M127.825 61.816
+L128.127 61.816
+" />
+<path d="M128.127 61.816
+L128.248 61.756
+" />
+<path d="M128.248 61.756
+L128.309 61.695
+" />
+<path d="M128.309 61.695
+L128.369 61.574
+" />
+<path d="M128.369 61.574
+L128.369 61.453
+" />
+<path d="M128.369 61.453
+L128.309 61.332
+" />
+<path d="M128.309 61.332
+L128.248 61.272
+" />
+<path d="M128.248 61.272
+L128.127 61.211
+" />
+<path d="M128.127 61.211
+L127.885 61.151
+" />
+<path d="M127.885 61.151
+L127.764 61.090
+" />
+<path d="M127.764 61.090
+L127.704 61.030
+" />
+<path d="M127.704 61.030
+L127.643 60.909
+" />
+<path d="M127.643 60.909
+L127.643 60.788
+" />
+<path d="M127.643 60.788
+L127.704 60.667
+" />
+<path d="M127.704 60.667
+L127.764 60.607
+" />
+<path d="M127.764 60.607
+L127.885 60.546
+" />
+<path d="M127.885 60.546
+L128.188 60.546
+" />
+<path d="M128.188 60.546
+L128.369 60.607
+" />
+<path d="M130.244 62.300
+L130.183 62.239
+" />
+<path d="M130.183 62.239
+L130.062 62.058
+" />
+<path d="M130.062 62.058
+L130.002 61.937
+" />
+<path d="M130.002 61.937
+L129.941 61.756
+" />
+<path d="M129.941 61.756
+L129.881 61.453
+" />
+<path d="M129.881 61.453
+L129.881 61.211
+" />
+<path d="M129.881 61.211
+L129.941 60.909
+" />
+<path d="M129.941 60.909
+L130.002 60.728
+" />
+<path d="M130.002 60.728
+L130.062 60.607
+" />
+<path d="M130.062 60.607
+L130.183 60.425
+" />
+<path d="M130.183 60.425
+L130.244 60.365
+" />
+<path d="M130.728 60.969
+L130.728 62.239
+" />
+<path d="M130.728 61.030
+L130.849 60.969
+" />
+<path d="M130.849 60.969
+L131.090 60.969
+" />
+<path d="M131.090 60.969
+L131.211 61.030
+" />
+<path d="M131.211 61.030
+L131.272 61.090
+" />
+<path d="M131.272 61.090
+L131.332 61.211
+" />
+<path d="M131.332 61.211
+L131.332 61.574
+" />
+<path d="M131.332 61.574
+L131.272 61.695
+" />
+<path d="M131.272 61.695
+L131.211 61.756
+" />
+<path d="M131.211 61.756
+L131.090 61.816
+" />
+<path d="M131.090 61.816
+L130.849 61.816
+" />
+<path d="M130.849 61.816
+L130.728 61.756
+" />
+<path d="M131.877 61.695
+L131.937 61.756
+" />
+<path d="M131.937 61.756
+L131.877 61.816
+" />
+<path d="M131.877 61.816
+L131.816 61.756
+" />
+<path d="M131.816 61.756
+L131.877 61.695
+" />
+<path d="M131.877 61.695
+L131.877 61.816
+" />
+<path d="M134.054 60.546
+L133.449 60.546
+" />
+<path d="M133.449 60.546
+L133.389 61.151
+" />
+<path d="M133.389 61.151
+L133.449 61.090
+" />
+<path d="M133.449 61.090
+L133.570 61.030
+" />
+<path d="M133.570 61.030
+L133.872 61.030
+" />
+<path d="M133.872 61.030
+L133.993 61.090
+" />
+<path d="M133.993 61.090
+L134.054 61.151
+" />
+<path d="M134.054 61.151
+L134.114 61.272
+" />
+<path d="M134.114 61.272
+L134.114 61.574
+" />
+<path d="M134.114 61.574
+L134.054 61.695
+" />
+<path d="M134.054 61.695
+L133.993 61.756
+" />
+<path d="M133.993 61.756
+L133.872 61.816
+" />
+<path d="M133.872 61.816
+L133.570 61.816
+" />
+<path d="M133.570 61.816
+L133.449 61.756
+" />
+<path d="M133.449 61.756
+L133.389 61.695
+" />
+<path d="M134.538 62.300
+L134.598 62.239
+" />
+<path d="M134.598 62.239
+L134.719 62.058
+" />
+<path d="M134.719 62.058
+L134.779 61.937
+" />
+<path d="M134.779 61.937
+L134.840 61.756
+" />
+<path d="M134.840 61.756
+L134.900 61.453
+" />
+<path d="M134.900 61.453
+L134.900 61.211
+" />
+<path d="M134.900 61.211
+L134.840 60.909
+" />
+<path d="M134.840 60.909
+L134.779 60.728
+" />
+<path d="M134.779 60.728
+L134.719 60.607
+" />
+<path d="M134.719 60.607
+L134.598 60.425
+" />
+<path d="M134.598 60.425
+L134.538 60.365
+" />
+<path d="M135.505 61.695
+L135.566 61.756
+" />
+<path d="M135.566 61.756
+L135.505 61.816
+" />
+<path d="M135.505 61.816
+L135.445 61.756
+" />
+<path d="M135.445 61.756
+L135.505 61.695
+" />
+<path d="M135.505 61.695
+L135.505 61.816
+" />
+</g></g>
+<g style="fill:none; 
+stroke:#0000C2; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<text x="63.500" y="58.170"
+textLength="89.041" font-size="1.693" lengthAdjust="spacingAndGlyphs"
+text-anchor="start" opacity="0" stroke-opacity="0">Input present: Q1 off, the system runs from VBUS and the charger charges the cell alone.</text>
+<g class="stroked-text"><desc>Input present: Q1 off, the system runs from VBUS and the charger charges the cell alone.</desc>
+<path d="M63.902 58.006
+L63.902 56.736
+" />
+<path d="M64.507 57.159
+L64.507 58.006
+" />
+<path d="M64.507 57.280
+L64.567 57.220
+" />
+<path d="M64.567 57.220
+L64.688 57.159
+" />
+<path d="M64.688 57.159
+L64.870 57.159
+" />
+<path d="M64.870 57.159
+L64.991 57.220
+" />
+<path d="M64.991 57.220
+L65.051 57.341
+" />
+<path d="M65.051 57.341
+L65.051 58.006
+" />
+<path d="M65.656 57.159
+L65.656 58.429
+" />
+<path d="M65.656 57.220
+L65.777 57.159
+" />
+<path d="M65.777 57.159
+L66.019 57.159
+" />
+<path d="M66.019 57.159
+L66.140 57.220
+" />
+<path d="M66.140 57.220
+L66.200 57.280
+" />
+<path d="M66.200 57.280
+L66.261 57.401
+" />
+<path d="M66.261 57.401
+L66.261 57.764
+" />
+<path d="M66.261 57.764
+L66.200 57.885
+" />
+<path d="M66.200 57.885
+L66.140 57.946
+" />
+<path d="M66.140 57.946
+L66.019 58.006
+" />
+<path d="M66.019 58.006
+L65.777 58.006
+" />
+<path d="M65.777 58.006
+L65.656 57.946
+" />
+<path d="M67.349 57.159
+L67.349 58.006
+" />
+<path d="M66.805 57.159
+L66.805 57.825
+" />
+<path d="M66.805 57.825
+L66.865 57.946
+" />
+<path d="M66.865 57.946
+L66.986 58.006
+" />
+<path d="M66.986 58.006
+L67.168 58.006
+" />
+<path d="M67.168 58.006
+L67.289 57.946
+" />
+<path d="M67.289 57.946
+L67.349 57.885
+" />
+<path d="M67.772 57.159
+L68.256 57.159
+" />
+<path d="M67.954 56.736
+L67.954 57.825
+" />
+<path d="M67.954 57.825
+L68.014 57.946
+" />
+<path d="M68.014 57.946
+L68.135 58.006
+" />
+<path d="M68.135 58.006
+L68.256 58.006
+" />
+<path d="M69.647 57.159
+L69.647 58.429
+" />
+<path d="M69.647 57.220
+L69.768 57.159
+" />
+<path d="M69.768 57.159
+L70.010 57.159
+" />
+<path d="M70.010 57.159
+L70.131 57.220
+" />
+<path d="M70.131 57.220
+L70.191 57.280
+" />
+<path d="M70.191 57.280
+L70.252 57.401
+" />
+<path d="M70.252 57.401
+L70.252 57.764
+" />
+<path d="M70.252 57.764
+L70.191 57.885
+" />
+<path d="M70.191 57.885
+L70.131 57.946
+" />
+<path d="M70.131 57.946
+L70.010 58.006
+" />
+<path d="M70.010 58.006
+L69.768 58.006
+" />
+<path d="M69.768 58.006
+L69.647 57.946
+" />
+<path d="M70.796 58.006
+L70.796 57.159
+" />
+<path d="M70.796 57.401
+L70.857 57.280
+" />
+<path d="M70.857 57.280
+L70.917 57.220
+" />
+<path d="M70.917 57.220
+L71.038 57.159
+" />
+<path d="M71.038 57.159
+L71.159 57.159
+" />
+<path d="M72.066 57.946
+L71.945 58.006
+" />
+<path d="M71.945 58.006
+L71.703 58.006
+" />
+<path d="M71.703 58.006
+L71.582 57.946
+" />
+<path d="M71.582 57.946
+L71.522 57.825
+" />
+<path d="M71.522 57.825
+L71.522 57.341
+" />
+<path d="M71.522 57.341
+L71.582 57.220
+" />
+<path d="M71.582 57.220
+L71.703 57.159
+" />
+<path d="M71.703 57.159
+L71.945 57.159
+" />
+<path d="M71.945 57.159
+L72.066 57.220
+" />
+<path d="M72.066 57.220
+L72.127 57.341
+" />
+<path d="M72.127 57.341
+L72.127 57.462
+" />
+<path d="M72.127 57.462
+L71.522 57.583
+" />
+<path d="M72.611 57.946
+L72.731 58.006
+" />
+<path d="M72.731 58.006
+L72.973 58.006
+" />
+<path d="M72.973 58.006
+L73.094 57.946
+" />
+<path d="M73.094 57.946
+L73.155 57.825
+" />
+<path d="M73.155 57.825
+L73.155 57.764
+" />
+<path d="M73.155 57.764
+L73.094 57.643
+" />
+<path d="M73.094 57.643
+L72.973 57.583
+" />
+<path d="M72.973 57.583
+L72.792 57.583
+" />
+<path d="M72.792 57.583
+L72.671 57.522
+" />
+<path d="M72.671 57.522
+L72.611 57.401
+" />
+<path d="M72.611 57.401
+L72.611 57.341
+" />
+<path d="M72.611 57.341
+L72.671 57.220
+" />
+<path d="M72.671 57.220
+L72.792 57.159
+" />
+<path d="M72.792 57.159
+L72.973 57.159
+" />
+<path d="M72.973 57.159
+L73.094 57.220
+" />
+<path d="M74.183 57.946
+L74.062 58.006
+" />
+<path d="M74.062 58.006
+L73.820 58.006
+" />
+<path d="M73.820 58.006
+L73.699 57.946
+" />
+<path d="M73.699 57.946
+L73.639 57.825
+" />
+<path d="M73.639 57.825
+L73.639 57.341
+" />
+<path d="M73.639 57.341
+L73.699 57.220
+" />
+<path d="M73.699 57.220
+L73.820 57.159
+" />
+<path d="M73.820 57.159
+L74.062 57.159
+" />
+<path d="M74.062 57.159
+L74.183 57.220
+" />
+<path d="M74.183 57.220
+L74.243 57.341
+" />
+<path d="M74.243 57.341
+L74.243 57.462
+" />
+<path d="M74.243 57.462
+L73.639 57.583
+" />
+<path d="M74.788 57.159
+L74.788 58.006
+" />
+<path d="M74.788 57.280
+L74.848 57.220
+" />
+<path d="M74.848 57.220
+L74.969 57.159
+" />
+<path d="M74.969 57.159
+L75.151 57.159
+" />
+<path d="M75.151 57.159
+L75.271 57.220
+" />
+<path d="M75.271 57.220
+L75.332 57.341
+" />
+<path d="M75.332 57.341
+L75.332 58.006
+" />
+<path d="M75.755 57.159
+L76.239 57.159
+" />
+<path d="M75.937 56.736
+L75.937 57.825
+" />
+<path d="M75.937 57.825
+L75.997 57.946
+" />
+<path d="M75.997 57.946
+L76.118 58.006
+" />
+<path d="M76.118 58.006
+L76.239 58.006
+" />
+<path d="M76.662 57.885
+L76.723 57.946
+" />
+<path d="M76.723 57.946
+L76.662 58.006
+" />
+<path d="M76.662 58.006
+L76.602 57.946
+" />
+<path d="M76.602 57.946
+L76.662 57.885
+" />
+<path d="M76.662 57.885
+L76.662 58.006
+" />
+<path d="M76.662 57.220
+L76.723 57.280
+" />
+<path d="M76.723 57.280
+L76.662 57.341
+" />
+<path d="M76.662 57.341
+L76.602 57.280
+" />
+<path d="M76.602 57.280
+L76.662 57.220
+" />
+<path d="M76.662 57.220
+L76.662 57.341
+" />
+<path d="M79.081 58.127
+L78.960 58.067
+" />
+<path d="M78.960 58.067
+L78.840 57.946
+" />
+<path d="M78.840 57.946
+L78.658 57.764
+" />
+<path d="M78.658 57.764
+L78.537 57.704
+" />
+<path d="M78.537 57.704
+L78.416 57.704
+" />
+<path d="M78.477 58.006
+L78.356 57.946
+" />
+<path d="M78.356 57.946
+L78.235 57.825
+" />
+<path d="M78.235 57.825
+L78.174 57.583
+" />
+<path d="M78.174 57.583
+L78.174 57.159
+" />
+<path d="M78.174 57.159
+L78.235 56.918
+" />
+<path d="M78.235 56.918
+L78.356 56.797
+" />
+<path d="M78.356 56.797
+L78.477 56.736
+" />
+<path d="M78.477 56.736
+L78.719 56.736
+" />
+<path d="M78.719 56.736
+L78.840 56.797
+" />
+<path d="M78.840 56.797
+L78.960 56.918
+" />
+<path d="M78.960 56.918
+L79.021 57.159
+" />
+<path d="M79.021 57.159
+L79.021 57.583
+" />
+<path d="M79.021 57.583
+L78.960 57.825
+" />
+<path d="M78.960 57.825
+L78.840 57.946
+" />
+<path d="M78.840 57.946
+L78.719 58.006
+" />
+<path d="M78.719 58.006
+L78.477 58.006
+" />
+<path d="M80.231 58.006
+L79.505 58.006
+" />
+<path d="M79.868 58.006
+L79.868 56.736
+" />
+<path d="M79.868 56.736
+L79.747 56.918
+" />
+<path d="M79.747 56.918
+L79.626 57.038
+" />
+<path d="M79.626 57.038
+L79.505 57.099
+" />
+<path d="M81.924 58.006
+L81.803 57.946
+" />
+<path d="M81.803 57.946
+L81.742 57.885
+" />
+<path d="M81.742 57.885
+L81.682 57.764
+" />
+<path d="M81.682 57.764
+L81.682 57.401
+" />
+<path d="M81.682 57.401
+L81.742 57.280
+" />
+<path d="M81.742 57.280
+L81.803 57.220
+" />
+<path d="M81.803 57.220
+L81.924 57.159
+" />
+<path d="M81.924 57.159
+L82.105 57.159
+" />
+<path d="M82.105 57.159
+L82.226 57.220
+" />
+<path d="M82.226 57.220
+L82.287 57.280
+" />
+<path d="M82.287 57.280
+L82.347 57.401
+" />
+<path d="M82.347 57.401
+L82.347 57.764
+" />
+<path d="M82.347 57.764
+L82.287 57.885
+" />
+<path d="M82.287 57.885
+L82.226 57.946
+" />
+<path d="M82.226 57.946
+L82.105 58.006
+" />
+<path d="M82.105 58.006
+L81.924 58.006
+" />
+<path d="M82.710 57.159
+L83.194 57.159
+" />
+<path d="M82.891 58.006
+L82.891 56.918
+" />
+<path d="M82.891 56.918
+L82.952 56.797
+" />
+<path d="M82.952 56.797
+L83.073 56.736
+" />
+<path d="M83.073 56.736
+L83.194 56.736
+" />
+<path d="M83.436 57.159
+L83.919 57.159
+" />
+<path d="M83.617 58.006
+L83.617 56.918
+" />
+<path d="M83.617 56.918
+L83.678 56.797
+" />
+<path d="M83.678 56.797
+L83.799 56.736
+" />
+<path d="M83.799 56.736
+L83.919 56.736
+" />
+<path d="M84.403 57.946
+L84.403 58.006
+" />
+<path d="M84.403 58.006
+L84.343 58.127
+" />
+<path d="M84.343 58.127
+L84.282 58.188
+" />
+<path d="M85.734 57.159
+L86.218 57.159
+" />
+<path d="M85.915 56.736
+L85.915 57.825
+" />
+<path d="M85.915 57.825
+L85.976 57.946
+" />
+<path d="M85.976 57.946
+L86.097 58.006
+" />
+<path d="M86.097 58.006
+L86.218 58.006
+" />
+<path d="M86.641 58.006
+L86.641 56.736
+" />
+<path d="M87.185 58.006
+L87.185 57.341
+" />
+<path d="M87.185 57.341
+L87.125 57.220
+" />
+<path d="M87.125 57.220
+L87.004 57.159
+" />
+<path d="M87.004 57.159
+L86.822 57.159
+" />
+<path d="M86.822 57.159
+L86.701 57.220
+" />
+<path d="M86.701 57.220
+L86.641 57.280
+" />
+<path d="M88.274 57.946
+L88.153 58.006
+" />
+<path d="M88.153 58.006
+L87.911 58.006
+" />
+<path d="M87.911 58.006
+L87.790 57.946
+" />
+<path d="M87.790 57.946
+L87.729 57.825
+" />
+<path d="M87.729 57.825
+L87.729 57.341
+" />
+<path d="M87.729 57.341
+L87.790 57.220
+" />
+<path d="M87.790 57.220
+L87.911 57.159
+" />
+<path d="M87.911 57.159
+L88.153 57.159
+" />
+<path d="M88.153 57.159
+L88.274 57.220
+" />
+<path d="M88.274 57.220
+L88.334 57.341
+" />
+<path d="M88.334 57.341
+L88.334 57.462
+" />
+<path d="M88.334 57.462
+L87.729 57.583
+" />
+<path d="M89.786 57.946
+L89.907 58.006
+" />
+<path d="M89.907 58.006
+L90.148 58.006
+" />
+<path d="M90.148 58.006
+L90.269 57.946
+" />
+<path d="M90.269 57.946
+L90.330 57.825
+" />
+<path d="M90.330 57.825
+L90.330 57.764
+" />
+<path d="M90.330 57.764
+L90.269 57.643
+" />
+<path d="M90.269 57.643
+L90.148 57.583
+" />
+<path d="M90.148 57.583
+L89.967 57.583
+" />
+<path d="M89.967 57.583
+L89.846 57.522
+" />
+<path d="M89.846 57.522
+L89.786 57.401
+" />
+<path d="M89.786 57.401
+L89.786 57.341
+" />
+<path d="M89.786 57.341
+L89.846 57.220
+" />
+<path d="M89.846 57.220
+L89.967 57.159
+" />
+<path d="M89.967 57.159
+L90.148 57.159
+" />
+<path d="M90.148 57.159
+L90.269 57.220
+" />
+<path d="M90.753 57.159
+L91.056 58.006
+" />
+<path d="M91.358 57.159
+L91.056 58.006
+" />
+<path d="M91.056 58.006
+L90.935 58.308
+" />
+<path d="M90.935 58.308
+L90.874 58.369
+" />
+<path d="M90.874 58.369
+L90.753 58.429
+" />
+<path d="M91.781 57.946
+L91.902 58.006
+" />
+<path d="M91.902 58.006
+L92.144 58.006
+" />
+<path d="M92.144 58.006
+L92.265 57.946
+" />
+<path d="M92.265 57.946
+L92.326 57.825
+" />
+<path d="M92.326 57.825
+L92.326 57.764
+" />
+<path d="M92.326 57.764
+L92.265 57.643
+" />
+<path d="M92.265 57.643
+L92.144 57.583
+" />
+<path d="M92.144 57.583
+L91.963 57.583
+" />
+<path d="M91.963 57.583
+L91.842 57.522
+" />
+<path d="M91.842 57.522
+L91.781 57.401
+" />
+<path d="M91.781 57.401
+L91.781 57.341
+" />
+<path d="M91.781 57.341
+L91.842 57.220
+" />
+<path d="M91.842 57.220
+L91.963 57.159
+" />
+<path d="M91.963 57.159
+L92.144 57.159
+" />
+<path d="M92.144 57.159
+L92.265 57.220
+" />
+<path d="M92.688 57.159
+L93.172 57.159
+" />
+<path d="M92.870 56.736
+L92.870 57.825
+" />
+<path d="M92.870 57.825
+L92.930 57.946
+" />
+<path d="M92.930 57.946
+L93.051 58.006
+" />
+<path d="M93.051 58.006
+L93.172 58.006
+" />
+<path d="M94.079 57.946
+L93.958 58.006
+" />
+<path d="M93.958 58.006
+L93.717 58.006
+" />
+<path d="M93.717 58.006
+L93.596 57.946
+" />
+<path d="M93.596 57.946
+L93.535 57.825
+" />
+<path d="M93.535 57.825
+L93.535 57.341
+" />
+<path d="M93.535 57.341
+L93.596 57.220
+" />
+<path d="M93.596 57.220
+L93.717 57.159
+" />
+<path d="M93.717 57.159
+L93.958 57.159
+" />
+<path d="M93.958 57.159
+L94.079 57.220
+" />
+<path d="M94.079 57.220
+L94.140 57.341
+" />
+<path d="M94.140 57.341
+L94.140 57.462
+" />
+<path d="M94.140 57.462
+L93.535 57.583
+" />
+<path d="M94.684 58.006
+L94.684 57.159
+" />
+<path d="M94.684 57.280
+L94.745 57.220
+" />
+<path d="M94.745 57.220
+L94.866 57.159
+" />
+<path d="M94.866 57.159
+L95.047 57.159
+" />
+<path d="M95.047 57.159
+L95.168 57.220
+" />
+<path d="M95.168 57.220
+L95.228 57.341
+" />
+<path d="M95.228 57.341
+L95.228 58.006
+" />
+<path d="M95.228 57.341
+L95.289 57.220
+" />
+<path d="M95.289 57.220
+L95.410 57.159
+" />
+<path d="M95.410 57.159
+L95.591 57.159
+" />
+<path d="M95.591 57.159
+L95.712 57.220
+" />
+<path d="M95.712 57.220
+L95.773 57.341
+" />
+<path d="M95.773 57.341
+L95.773 58.006
+" />
+<path d="M97.345 58.006
+L97.345 57.159
+" />
+<path d="M97.345 57.401
+L97.406 57.280
+" />
+<path d="M97.406 57.280
+L97.466 57.220
+" />
+<path d="M97.466 57.220
+L97.587 57.159
+" />
+<path d="M97.587 57.159
+L97.708 57.159
+" />
+<path d="M98.676 57.159
+L98.676 58.006
+" />
+<path d="M98.131 57.159
+L98.131 57.825
+" />
+<path d="M98.131 57.825
+L98.192 57.946
+" />
+<path d="M98.192 57.946
+L98.313 58.006
+" />
+<path d="M98.313 58.006
+L98.494 58.006
+" />
+<path d="M98.494 58.006
+L98.615 57.946
+" />
+<path d="M98.615 57.946
+L98.676 57.885
+" />
+<path d="M99.280 57.159
+L99.280 58.006
+" />
+<path d="M99.280 57.280
+L99.341 57.220
+" />
+<path d="M99.341 57.220
+L99.462 57.159
+" />
+<path d="M99.462 57.159
+L99.643 57.159
+" />
+<path d="M99.643 57.159
+L99.764 57.220
+" />
+<path d="M99.764 57.220
+L99.825 57.341
+" />
+<path d="M99.825 57.341
+L99.825 58.006
+" />
+<path d="M100.369 57.946
+L100.490 58.006
+" />
+<path d="M100.490 58.006
+L100.732 58.006
+" />
+<path d="M100.732 58.006
+L100.853 57.946
+" />
+<path d="M100.853 57.946
+L100.913 57.825
+" />
+<path d="M100.913 57.825
+L100.913 57.764
+" />
+<path d="M100.913 57.764
+L100.853 57.643
+" />
+<path d="M100.853 57.643
+L100.732 57.583
+" />
+<path d="M100.732 57.583
+L100.550 57.583
+" />
+<path d="M100.550 57.583
+L100.429 57.522
+" />
+<path d="M100.429 57.522
+L100.369 57.401
+" />
+<path d="M100.369 57.401
+L100.369 57.341
+" />
+<path d="M100.369 57.341
+L100.429 57.220
+" />
+<path d="M100.429 57.220
+L100.550 57.159
+" />
+<path d="M100.550 57.159
+L100.732 57.159
+" />
+<path d="M100.732 57.159
+L100.853 57.220
+" />
+<path d="M102.244 57.159
+L102.727 57.159
+" />
+<path d="M102.425 58.006
+L102.425 56.918
+" />
+<path d="M102.425 56.918
+L102.485 56.797
+" />
+<path d="M102.485 56.797
+L102.606 56.736
+" />
+<path d="M102.606 56.736
+L102.727 56.736
+" />
+<path d="M103.151 58.006
+L103.151 57.159
+" />
+<path d="M103.151 57.401
+L103.211 57.280
+" />
+<path d="M103.211 57.280
+L103.272 57.220
+" />
+<path d="M103.272 57.220
+L103.393 57.159
+" />
+<path d="M103.393 57.159
+L103.514 57.159
+" />
+<path d="M104.118 58.006
+L103.997 57.946
+" />
+<path d="M103.997 57.946
+L103.937 57.885
+" />
+<path d="M103.937 57.885
+L103.876 57.764
+" />
+<path d="M103.876 57.764
+L103.876 57.401
+" />
+<path d="M103.876 57.401
+L103.937 57.280
+" />
+<path d="M103.937 57.280
+L103.997 57.220
+" />
+<path d="M103.997 57.220
+L104.118 57.159
+" />
+<path d="M104.118 57.159
+L104.300 57.159
+" />
+<path d="M104.300 57.159
+L104.421 57.220
+" />
+<path d="M104.421 57.220
+L104.481 57.280
+" />
+<path d="M104.481 57.280
+L104.542 57.401
+" />
+<path d="M104.542 57.401
+L104.542 57.764
+" />
+<path d="M104.542 57.764
+L104.481 57.885
+" />
+<path d="M104.481 57.885
+L104.421 57.946
+" />
+<path d="M104.421 57.946
+L104.300 58.006
+" />
+<path d="M104.300 58.006
+L104.118 58.006
+" />
+<path d="M105.086 58.006
+L105.086 57.159
+" />
+<path d="M105.086 57.280
+L105.146 57.220
+" />
+<path d="M105.146 57.220
+L105.267 57.159
+" />
+<path d="M105.267 57.159
+L105.449 57.159
+" />
+<path d="M105.449 57.159
+L105.570 57.220
+" />
+<path d="M105.570 57.220
+L105.630 57.341
+" />
+<path d="M105.630 57.341
+L105.630 58.006
+" />
+<path d="M105.630 57.341
+L105.691 57.220
+" />
+<path d="M105.691 57.220
+L105.812 57.159
+" />
+<path d="M105.812 57.159
+L105.993 57.159
+" />
+<path d="M105.993 57.159
+L106.114 57.220
+" />
+<path d="M106.114 57.220
+L106.174 57.341
+" />
+<path d="M106.174 57.341
+L106.174 58.006
+" />
+<path d="M107.565 56.736
+L107.989 58.006
+" />
+<path d="M107.989 58.006
+L108.412 56.736
+" />
+<path d="M109.259 57.341
+L109.440 57.401
+" />
+<path d="M109.440 57.401
+L109.501 57.462
+" />
+<path d="M109.501 57.462
+L109.561 57.583
+" />
+<path d="M109.561 57.583
+L109.561 57.764
+" />
+<path d="M109.561 57.764
+L109.501 57.885
+" />
+<path d="M109.501 57.885
+L109.440 57.946
+" />
+<path d="M109.440 57.946
+L109.319 58.006
+" />
+<path d="M109.319 58.006
+L108.835 58.006
+" />
+<path d="M108.835 58.006
+L108.835 56.736
+" />
+<path d="M108.835 56.736
+L109.259 56.736
+" />
+<path d="M109.259 56.736
+L109.380 56.797
+" />
+<path d="M109.380 56.797
+L109.440 56.857
+" />
+<path d="M109.440 56.857
+L109.501 56.978
+" />
+<path d="M109.501 56.978
+L109.501 57.099
+" />
+<path d="M109.501 57.099
+L109.440 57.220
+" />
+<path d="M109.440 57.220
+L109.380 57.280
+" />
+<path d="M109.380 57.280
+L109.259 57.341
+" />
+<path d="M109.259 57.341
+L108.835 57.341
+" />
+<path d="M110.105 56.736
+L110.105 57.764
+" />
+<path d="M110.105 57.764
+L110.166 57.885
+" />
+<path d="M110.166 57.885
+L110.226 57.946
+" />
+<path d="M110.226 57.946
+L110.347 58.006
+" />
+<path d="M110.347 58.006
+L110.589 58.006
+" />
+<path d="M110.589 58.006
+L110.710 57.946
+" />
+<path d="M110.710 57.946
+L110.771 57.885
+" />
+<path d="M110.771 57.885
+L110.831 57.764
+" />
+<path d="M110.831 57.764
+L110.831 56.736
+" />
+<path d="M111.375 57.946
+L111.557 58.006
+" />
+<path d="M111.557 58.006
+L111.859 58.006
+" />
+<path d="M111.859 58.006
+L111.980 57.946
+" />
+<path d="M111.980 57.946
+L112.041 57.885
+" />
+<path d="M112.041 57.885
+L112.101 57.764
+" />
+<path d="M112.101 57.764
+L112.101 57.643
+" />
+<path d="M112.101 57.643
+L112.041 57.522
+" />
+<path d="M112.041 57.522
+L111.980 57.462
+" />
+<path d="M111.980 57.462
+L111.859 57.401
+" />
+<path d="M111.859 57.401
+L111.617 57.341
+" />
+<path d="M111.617 57.341
+L111.496 57.280
+" />
+<path d="M111.496 57.280
+L111.436 57.220
+" />
+<path d="M111.436 57.220
+L111.375 57.099
+" />
+<path d="M111.375 57.099
+L111.375 56.978
+" />
+<path d="M111.375 56.978
+L111.436 56.857
+" />
+<path d="M111.436 56.857
+L111.496 56.797
+" />
+<path d="M111.496 56.797
+L111.617 56.736
+" />
+<path d="M111.617 56.736
+L111.920 56.736
+" />
+<path d="M111.920 56.736
+L112.101 56.797
+" />
+<path d="M114.157 58.006
+L114.157 57.341
+" />
+<path d="M114.157 57.341
+L114.097 57.220
+" />
+<path d="M114.097 57.220
+L113.976 57.159
+" />
+<path d="M113.976 57.159
+L113.734 57.159
+" />
+<path d="M113.734 57.159
+L113.613 57.220
+" />
+<path d="M114.157 57.946
+L114.036 58.006
+" />
+<path d="M114.036 58.006
+L113.734 58.006
+" />
+<path d="M113.734 58.006
+L113.613 57.946
+" />
+<path d="M113.613 57.946
+L113.553 57.825
+" />
+<path d="M113.553 57.825
+L113.553 57.704
+" />
+<path d="M113.553 57.704
+L113.613 57.583
+" />
+<path d="M113.613 57.583
+L113.734 57.522
+" />
+<path d="M113.734 57.522
+L114.036 57.522
+" />
+<path d="M114.036 57.522
+L114.157 57.462
+" />
+<path d="M114.762 57.159
+L114.762 58.006
+" />
+<path d="M114.762 57.280
+L114.822 57.220
+" />
+<path d="M114.822 57.220
+L114.943 57.159
+" />
+<path d="M114.943 57.159
+L115.125 57.159
+" />
+<path d="M115.125 57.159
+L115.246 57.220
+" />
+<path d="M115.246 57.220
+L115.306 57.341
+" />
+<path d="M115.306 57.341
+L115.306 58.006
+" />
+<path d="M116.455 58.006
+L116.455 56.736
+" />
+<path d="M116.455 57.946
+L116.334 58.006
+" />
+<path d="M116.334 58.006
+L116.092 58.006
+" />
+<path d="M116.092 58.006
+L115.971 57.946
+" />
+<path d="M115.971 57.946
+L115.911 57.885
+" />
+<path d="M115.911 57.885
+L115.851 57.764
+" />
+<path d="M115.851 57.764
+L115.851 57.401
+" />
+<path d="M115.851 57.401
+L115.911 57.280
+" />
+<path d="M115.911 57.280
+L115.971 57.220
+" />
+<path d="M115.971 57.220
+L116.092 57.159
+" />
+<path d="M116.092 57.159
+L116.334 57.159
+" />
+<path d="M116.334 57.159
+L116.455 57.220
+" />
+<path d="M117.846 57.159
+L118.330 57.159
+" />
+<path d="M118.028 56.736
+L118.028 57.825
+" />
+<path d="M118.028 57.825
+L118.088 57.946
+" />
+<path d="M118.088 57.946
+L118.209 58.006
+" />
+<path d="M118.209 58.006
+L118.330 58.006
+" />
+<path d="M118.753 58.006
+L118.753 56.736
+" />
+<path d="M119.298 58.006
+L119.298 57.341
+" />
+<path d="M119.298 57.341
+L119.237 57.220
+" />
+<path d="M119.237 57.220
+L119.116 57.159
+" />
+<path d="M119.116 57.159
+L118.935 57.159
+" />
+<path d="M118.935 57.159
+L118.814 57.220
+" />
+<path d="M118.814 57.220
+L118.753 57.280
+" />
+<path d="M120.386 57.946
+L120.265 58.006
+" />
+<path d="M120.265 58.006
+L120.023 58.006
+" />
+<path d="M120.023 58.006
+L119.902 57.946
+" />
+<path d="M119.902 57.946
+L119.842 57.825
+" />
+<path d="M119.842 57.825
+L119.842 57.341
+" />
+<path d="M119.842 57.341
+L119.902 57.220
+" />
+<path d="M119.902 57.220
+L120.023 57.159
+" />
+<path d="M120.023 57.159
+L120.265 57.159
+" />
+<path d="M120.265 57.159
+L120.386 57.220
+" />
+<path d="M120.386 57.220
+L120.447 57.341
+" />
+<path d="M120.447 57.341
+L120.447 57.462
+" />
+<path d="M120.447 57.462
+L119.842 57.583
+" />
+<path d="M122.503 57.946
+L122.382 58.006
+" />
+<path d="M122.382 58.006
+L122.140 58.006
+" />
+<path d="M122.140 58.006
+L122.019 57.946
+" />
+<path d="M122.019 57.946
+L121.958 57.885
+" />
+<path d="M121.958 57.885
+L121.898 57.764
+" />
+<path d="M121.898 57.764
+L121.898 57.401
+" />
+<path d="M121.898 57.401
+L121.958 57.280
+" />
+<path d="M121.958 57.280
+L122.019 57.220
+" />
+<path d="M122.019 57.220
+L122.140 57.159
+" />
+<path d="M122.140 57.159
+L122.382 57.159
+" />
+<path d="M122.382 57.159
+L122.503 57.220
+" />
+<path d="M123.047 58.006
+L123.047 56.736
+" />
+<path d="M123.591 58.006
+L123.591 57.341
+" />
+<path d="M123.591 57.341
+L123.531 57.220
+" />
+<path d="M123.531 57.220
+L123.410 57.159
+" />
+<path d="M123.410 57.159
+L123.229 57.159
+" />
+<path d="M123.229 57.159
+L123.108 57.220
+" />
+<path d="M123.108 57.220
+L123.047 57.280
+" />
+<path d="M124.740 58.006
+L124.740 57.341
+" />
+<path d="M124.740 57.341
+L124.680 57.220
+" />
+<path d="M124.680 57.220
+L124.559 57.159
+" />
+<path d="M124.559 57.159
+L124.317 57.159
+" />
+<path d="M124.317 57.159
+L124.196 57.220
+" />
+<path d="M124.740 57.946
+L124.619 58.006
+" />
+<path d="M124.619 58.006
+L124.317 58.006
+" />
+<path d="M124.317 58.006
+L124.196 57.946
+" />
+<path d="M124.196 57.946
+L124.136 57.825
+" />
+<path d="M124.136 57.825
+L124.136 57.704
+" />
+<path d="M124.136 57.704
+L124.196 57.583
+" />
+<path d="M124.196 57.583
+L124.317 57.522
+" />
+<path d="M124.317 57.522
+L124.619 57.522
+" />
+<path d="M124.619 57.522
+L124.740 57.462
+" />
+<path d="M125.345 58.006
+L125.345 57.159
+" />
+<path d="M125.345 57.401
+L125.406 57.280
+" />
+<path d="M125.406 57.280
+L125.466 57.220
+" />
+<path d="M125.466 57.220
+L125.587 57.159
+" />
+<path d="M125.587 57.159
+L125.708 57.159
+" />
+<path d="M126.676 57.159
+L126.676 58.188
+" />
+<path d="M126.676 58.188
+L126.615 58.308
+" />
+<path d="M126.615 58.308
+L126.555 58.369
+" />
+<path d="M126.555 58.369
+L126.434 58.429
+" />
+<path d="M126.434 58.429
+L126.252 58.429
+" />
+<path d="M126.252 58.429
+L126.131 58.369
+" />
+<path d="M126.676 57.946
+L126.555 58.006
+" />
+<path d="M126.555 58.006
+L126.313 58.006
+" />
+<path d="M126.313 58.006
+L126.192 57.946
+" />
+<path d="M126.192 57.946
+L126.131 57.885
+" />
+<path d="M126.131 57.885
+L126.071 57.764
+" />
+<path d="M126.071 57.764
+L126.071 57.401
+" />
+<path d="M126.071 57.401
+L126.131 57.280
+" />
+<path d="M126.131 57.280
+L126.192 57.220
+" />
+<path d="M126.192 57.220
+L126.313 57.159
+" />
+<path d="M126.313 57.159
+L126.555 57.159
+" />
+<path d="M126.555 57.159
+L126.676 57.220
+" />
+<path d="M127.764 57.946
+L127.643 58.006
+" />
+<path d="M127.643 58.006
+L127.401 58.006
+" />
+<path d="M127.401 58.006
+L127.280 57.946
+" />
+<path d="M127.280 57.946
+L127.220 57.825
+" />
+<path d="M127.220 57.825
+L127.220 57.341
+" />
+<path d="M127.220 57.341
+L127.280 57.220
+" />
+<path d="M127.280 57.220
+L127.401 57.159
+" />
+<path d="M127.401 57.159
+L127.643 57.159
+" />
+<path d="M127.643 57.159
+L127.764 57.220
+" />
+<path d="M127.764 57.220
+L127.825 57.341
+" />
+<path d="M127.825 57.341
+L127.825 57.462
+" />
+<path d="M127.825 57.462
+L127.220 57.583
+" />
+<path d="M128.369 58.006
+L128.369 57.159
+" />
+<path d="M128.369 57.401
+L128.429 57.280
+" />
+<path d="M128.429 57.280
+L128.490 57.220
+" />
+<path d="M128.490 57.220
+L128.611 57.159
+" />
+<path d="M128.611 57.159
+L128.732 57.159
+" />
+<path d="M130.667 57.946
+L130.546 58.006
+" />
+<path d="M130.546 58.006
+L130.304 58.006
+" />
+<path d="M130.304 58.006
+L130.183 57.946
+" />
+<path d="M130.183 57.946
+L130.123 57.885
+" />
+<path d="M130.123 57.885
+L130.062 57.764
+" />
+<path d="M130.062 57.764
+L130.062 57.401
+" />
+<path d="M130.062 57.401
+L130.123 57.280
+" />
+<path d="M130.123 57.280
+L130.183 57.220
+" />
+<path d="M130.183 57.220
+L130.304 57.159
+" />
+<path d="M130.304 57.159
+L130.546 57.159
+" />
+<path d="M130.546 57.159
+L130.667 57.220
+" />
+<path d="M131.211 58.006
+L131.211 56.736
+" />
+<path d="M131.756 58.006
+L131.756 57.341
+" />
+<path d="M131.756 57.341
+L131.695 57.220
+" />
+<path d="M131.695 57.220
+L131.574 57.159
+" />
+<path d="M131.574 57.159
+L131.393 57.159
+" />
+<path d="M131.393 57.159
+L131.272 57.220
+" />
+<path d="M131.272 57.220
+L131.211 57.280
+" />
+<path d="M132.905 58.006
+L132.905 57.341
+" />
+<path d="M132.905 57.341
+L132.844 57.220
+" />
+<path d="M132.844 57.220
+L132.723 57.159
+" />
+<path d="M132.723 57.159
+L132.481 57.159
+" />
+<path d="M132.481 57.159
+L132.360 57.220
+" />
+<path d="M132.905 57.946
+L132.784 58.006
+" />
+<path d="M132.784 58.006
+L132.481 58.006
+" />
+<path d="M132.481 58.006
+L132.360 57.946
+" />
+<path d="M132.360 57.946
+L132.300 57.825
+" />
+<path d="M132.300 57.825
+L132.300 57.704
+" />
+<path d="M132.300 57.704
+L132.360 57.583
+" />
+<path d="M132.360 57.583
+L132.481 57.522
+" />
+<path d="M132.481 57.522
+L132.784 57.522
+" />
+<path d="M132.784 57.522
+L132.905 57.462
+" />
+<path d="M133.509 58.006
+L133.509 57.159
+" />
+<path d="M133.509 57.401
+L133.570 57.280
+" />
+<path d="M133.570 57.280
+L133.630 57.220
+" />
+<path d="M133.630 57.220
+L133.751 57.159
+" />
+<path d="M133.751 57.159
+L133.872 57.159
+" />
+<path d="M134.840 57.159
+L134.840 58.188
+" />
+<path d="M134.840 58.188
+L134.779 58.308
+" />
+<path d="M134.779 58.308
+L134.719 58.369
+" />
+<path d="M134.719 58.369
+L134.598 58.429
+" />
+<path d="M134.598 58.429
+L134.416 58.429
+" />
+<path d="M134.416 58.429
+L134.295 58.369
+" />
+<path d="M134.840 57.946
+L134.719 58.006
+" />
+<path d="M134.719 58.006
+L134.477 58.006
+" />
+<path d="M134.477 58.006
+L134.356 57.946
+" />
+<path d="M134.356 57.946
+L134.295 57.885
+" />
+<path d="M134.295 57.885
+L134.235 57.764
+" />
+<path d="M134.235 57.764
+L134.235 57.401
+" />
+<path d="M134.235 57.401
+L134.295 57.280
+" />
+<path d="M134.295 57.280
+L134.356 57.220
+" />
+<path d="M134.356 57.220
+L134.477 57.159
+" />
+<path d="M134.477 57.159
+L134.719 57.159
+" />
+<path d="M134.719 57.159
+L134.840 57.220
+" />
+<path d="M135.928 57.946
+L135.807 58.006
+" />
+<path d="M135.807 58.006
+L135.565 58.006
+" />
+<path d="M135.565 58.006
+L135.444 57.946
+" />
+<path d="M135.444 57.946
+L135.384 57.825
+" />
+<path d="M135.384 57.825
+L135.384 57.341
+" />
+<path d="M135.384 57.341
+L135.444 57.220
+" />
+<path d="M135.444 57.220
+L135.565 57.159
+" />
+<path d="M135.565 57.159
+L135.807 57.159
+" />
+<path d="M135.807 57.159
+L135.928 57.220
+" />
+<path d="M135.928 57.220
+L135.989 57.341
+" />
+<path d="M135.989 57.341
+L135.989 57.462
+" />
+<path d="M135.989 57.462
+L135.384 57.583
+" />
+<path d="M136.473 57.946
+L136.594 58.006
+" />
+<path d="M136.594 58.006
+L136.835 58.006
+" />
+<path d="M136.835 58.006
+L136.956 57.946
+" />
+<path d="M136.956 57.946
+L137.017 57.825
+" />
+<path d="M137.017 57.825
+L137.017 57.764
+" />
+<path d="M137.017 57.764
+L136.956 57.643
+" />
+<path d="M136.956 57.643
+L136.835 57.583
+" />
+<path d="M136.835 57.583
+L136.654 57.583
+" />
+<path d="M136.654 57.583
+L136.533 57.522
+" />
+<path d="M136.533 57.522
+L136.473 57.401
+" />
+<path d="M136.473 57.401
+L136.473 57.341
+" />
+<path d="M136.473 57.341
+L136.533 57.220
+" />
+<path d="M136.533 57.220
+L136.654 57.159
+" />
+<path d="M136.654 57.159
+L136.835 57.159
+" />
+<path d="M136.835 57.159
+L136.956 57.220
+" />
+<path d="M138.347 57.159
+L138.831 57.159
+" />
+<path d="M138.529 56.736
+L138.529 57.825
+" />
+<path d="M138.529 57.825
+L138.589 57.946
+" />
+<path d="M138.589 57.946
+L138.710 58.006
+" />
+<path d="M138.710 58.006
+L138.831 58.006
+" />
+<path d="M139.254 58.006
+L139.254 56.736
+" />
+<path d="M139.799 58.006
+L139.799 57.341
+" />
+<path d="M139.799 57.341
+L139.738 57.220
+" />
+<path d="M139.738 57.220
+L139.617 57.159
+" />
+<path d="M139.617 57.159
+L139.436 57.159
+" />
+<path d="M139.436 57.159
+L139.315 57.220
+" />
+<path d="M139.315 57.220
+L139.254 57.280
+" />
+<path d="M140.887 57.946
+L140.766 58.006
+" />
+<path d="M140.766 58.006
+L140.524 58.006
+" />
+<path d="M140.524 58.006
+L140.403 57.946
+" />
+<path d="M140.403 57.946
+L140.343 57.825
+" />
+<path d="M140.343 57.825
+L140.343 57.341
+" />
+<path d="M140.343 57.341
+L140.403 57.220
+" />
+<path d="M140.403 57.220
+L140.524 57.159
+" />
+<path d="M140.524 57.159
+L140.766 57.159
+" />
+<path d="M140.766 57.159
+L140.887 57.220
+" />
+<path d="M140.887 57.220
+L140.948 57.341
+" />
+<path d="M140.948 57.341
+L140.948 57.462
+" />
+<path d="M140.948 57.462
+L140.343 57.583
+" />
+<path d="M143.004 57.946
+L142.883 58.006
+" />
+<path d="M142.883 58.006
+L142.641 58.006
+" />
+<path d="M142.641 58.006
+L142.520 57.946
+" />
+<path d="M142.520 57.946
+L142.460 57.885
+" />
+<path d="M142.460 57.885
+L142.399 57.764
+" />
+<path d="M142.399 57.764
+L142.399 57.401
+" />
+<path d="M142.399 57.401
+L142.460 57.280
+" />
+<path d="M142.460 57.280
+L142.520 57.220
+" />
+<path d="M142.520 57.220
+L142.641 57.159
+" />
+<path d="M142.641 57.159
+L142.883 57.159
+" />
+<path d="M142.883 57.159
+L143.004 57.220
+" />
+<path d="M144.032 57.946
+L143.911 58.006
+" />
+<path d="M143.911 58.006
+L143.669 58.006
+" />
+<path d="M143.669 58.006
+L143.548 57.946
+" />
+<path d="M143.548 57.946
+L143.488 57.825
+" />
+<path d="M143.488 57.825
+L143.488 57.341
+" />
+<path d="M143.488 57.341
+L143.548 57.220
+" />
+<path d="M143.548 57.220
+L143.669 57.159
+" />
+<path d="M143.669 57.159
+L143.911 57.159
+" />
+<path d="M143.911 57.159
+L144.032 57.220
+" />
+<path d="M144.032 57.220
+L144.093 57.341
+" />
+<path d="M144.093 57.341
+L144.093 57.462
+" />
+<path d="M144.093 57.462
+L143.488 57.583
+" />
+<path d="M144.818 58.006
+L144.697 57.946
+" />
+<path d="M144.697 57.946
+L144.637 57.825
+" />
+<path d="M144.637 57.825
+L144.637 56.736
+" />
+<path d="M145.484 58.006
+L145.363 57.946
+" />
+<path d="M145.363 57.946
+L145.302 57.825
+" />
+<path d="M145.302 57.825
+L145.302 56.736
+" />
+<path d="M147.479 58.006
+L147.479 57.341
+" />
+<path d="M147.479 57.341
+L147.419 57.220
+" />
+<path d="M147.419 57.220
+L147.298 57.159
+" />
+<path d="M147.298 57.159
+L147.056 57.159
+" />
+<path d="M147.056 57.159
+L146.935 57.220
+" />
+<path d="M147.479 57.946
+L147.358 58.006
+" />
+<path d="M147.358 58.006
+L147.056 58.006
+" />
+<path d="M147.056 58.006
+L146.935 57.946
+" />
+<path d="M146.935 57.946
+L146.874 57.825
+" />
+<path d="M146.874 57.825
+L146.874 57.704
+" />
+<path d="M146.874 57.704
+L146.935 57.583
+" />
+<path d="M146.935 57.583
+L147.056 57.522
+" />
+<path d="M147.056 57.522
+L147.358 57.522
+" />
+<path d="M147.358 57.522
+L147.479 57.462
+" />
+<path d="M148.265 58.006
+L148.144 57.946
+" />
+<path d="M148.144 57.946
+L148.084 57.825
+" />
+<path d="M148.084 57.825
+L148.084 56.736
+" />
+<path d="M148.931 58.006
+L148.810 57.946
+" />
+<path d="M148.810 57.946
+L148.749 57.885
+" />
+<path d="M148.749 57.885
+L148.689 57.764
+" />
+<path d="M148.689 57.764
+L148.689 57.401
+" />
+<path d="M148.689 57.401
+L148.749 57.280
+" />
+<path d="M148.749 57.280
+L148.810 57.220
+" />
+<path d="M148.810 57.220
+L148.931 57.159
+" />
+<path d="M148.931 57.159
+L149.112 57.159
+" />
+<path d="M149.112 57.159
+L149.233 57.220
+" />
+<path d="M149.233 57.220
+L149.293 57.280
+" />
+<path d="M149.293 57.280
+L149.354 57.401
+" />
+<path d="M149.354 57.401
+L149.354 57.764
+" />
+<path d="M149.354 57.764
+L149.293 57.885
+" />
+<path d="M149.293 57.885
+L149.233 57.946
+" />
+<path d="M149.233 57.946
+L149.112 58.006
+" />
+<path d="M149.112 58.006
+L148.931 58.006
+" />
+<path d="M149.898 57.159
+L149.898 58.006
+" />
+<path d="M149.898 57.280
+L149.959 57.220
+" />
+<path d="M149.959 57.220
+L150.080 57.159
+" />
+<path d="M150.080 57.159
+L150.261 57.159
+" />
+<path d="M150.261 57.159
+L150.382 57.220
+" />
+<path d="M150.382 57.220
+L150.442 57.341
+" />
+<path d="M150.442 57.341
+L150.442 58.006
+" />
+<path d="M151.531 57.946
+L151.410 58.006
+" />
+<path d="M151.410 58.006
+L151.168 58.006
+" />
+<path d="M151.168 58.006
+L151.047 57.946
+" />
+<path d="M151.047 57.946
+L150.987 57.825
+" />
+<path d="M150.987 57.825
+L150.987 57.341
+" />
+<path d="M150.987 57.341
+L151.047 57.220
+" />
+<path d="M151.047 57.220
+L151.168 57.159
+" />
+<path d="M151.168 57.159
+L151.410 57.159
+" />
+<path d="M151.410 57.159
+L151.531 57.220
+" />
+<path d="M151.531 57.220
+L151.591 57.341
+" />
+<path d="M151.591 57.341
+L151.591 57.462
+" />
+<path d="M151.591 57.462
+L150.987 57.583
+" />
+<path d="M152.136 57.885
+L152.196 57.946
+" />
+<path d="M152.196 57.946
+L152.136 58.006
+" />
+<path d="M152.136 58.006
+L152.075 57.946
+" />
+<path d="M152.075 57.946
+L152.136 57.885
+" />
+<path d="M152.136 57.885
+L152.136 58.006
+" />
+</g></g>
+<g style="fill:none; 
+stroke:#0000C2; stroke-width:0.152; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<text x="63.500" y="54.360"
+textLength="74.467" font-size="1.693" lengthAdjust="spacingAndGlyphs"
+text-anchor="start" opacity="0" stroke-opacity="0">After Microchip AN1149 (Figures 5 to 7): input through D1, cell through Q1</text>
+<g class="stroked-text"><desc>After Microchip AN1149 (Figures 5 to 7): input through D1, cell through Q1</desc>
+<path d="M63.842 53.833
+L64.446 53.833
+" />
+<path d="M63.721 54.196
+L64.144 52.926
+" />
+<path d="M64.144 52.926
+L64.567 54.196
+" />
+<path d="M64.809 53.349
+L65.293 53.349
+" />
+<path d="M64.991 54.196
+L64.991 53.108
+" />
+<path d="M64.991 53.108
+L65.051 52.987
+" />
+<path d="M65.051 52.987
+L65.172 52.926
+" />
+<path d="M65.172 52.926
+L65.293 52.926
+" />
+<path d="M65.535 53.349
+L66.019 53.349
+" />
+<path d="M65.716 52.926
+L65.716 54.015
+" />
+<path d="M65.716 54.015
+L65.777 54.136
+" />
+<path d="M65.777 54.136
+L65.898 54.196
+" />
+<path d="M65.898 54.196
+L66.019 54.196
+" />
+<path d="M66.926 54.136
+L66.805 54.196
+" />
+<path d="M66.805 54.196
+L66.563 54.196
+" />
+<path d="M66.563 54.196
+L66.442 54.136
+" />
+<path d="M66.442 54.136
+L66.382 54.015
+" />
+<path d="M66.382 54.015
+L66.382 53.531
+" />
+<path d="M66.382 53.531
+L66.442 53.410
+" />
+<path d="M66.442 53.410
+L66.563 53.349
+" />
+<path d="M66.563 53.349
+L66.805 53.349
+" />
+<path d="M66.805 53.349
+L66.926 53.410
+" />
+<path d="M66.926 53.410
+L66.986 53.531
+" />
+<path d="M66.986 53.531
+L66.986 53.652
+" />
+<path d="M66.986 53.652
+L66.382 53.773
+" />
+<path d="M67.531 54.196
+L67.531 53.349
+" />
+<path d="M67.531 53.591
+L67.591 53.470
+" />
+<path d="M67.591 53.470
+L67.652 53.410
+" />
+<path d="M67.652 53.410
+L67.773 53.349
+" />
+<path d="M67.773 53.349
+L67.894 53.349
+" />
+<path d="M69.284 54.196
+L69.284 52.926
+" />
+<path d="M69.284 52.926
+L69.708 53.833
+" />
+<path d="M69.708 53.833
+L70.131 52.926
+" />
+<path d="M70.131 52.926
+L70.131 54.196
+" />
+<path d="M70.736 54.196
+L70.736 53.349
+" />
+<path d="M70.736 52.926
+L70.675 52.987
+" />
+<path d="M70.675 52.987
+L70.736 53.047
+" />
+<path d="M70.736 53.047
+L70.796 52.987
+" />
+<path d="M70.796 52.987
+L70.736 52.926
+" />
+<path d="M70.736 52.926
+L70.736 53.047
+" />
+<path d="M71.885 54.136
+L71.764 54.196
+" />
+<path d="M71.764 54.196
+L71.522 54.196
+" />
+<path d="M71.522 54.196
+L71.401 54.136
+" />
+<path d="M71.401 54.136
+L71.341 54.075
+" />
+<path d="M71.341 54.075
+L71.280 53.954
+" />
+<path d="M71.280 53.954
+L71.280 53.591
+" />
+<path d="M71.280 53.591
+L71.341 53.470
+" />
+<path d="M71.341 53.470
+L71.401 53.410
+" />
+<path d="M71.401 53.410
+L71.522 53.349
+" />
+<path d="M71.522 53.349
+L71.764 53.349
+" />
+<path d="M71.764 53.349
+L71.885 53.410
+" />
+<path d="M72.429 54.196
+L72.429 53.349
+" />
+<path d="M72.429 53.591
+L72.490 53.470
+" />
+<path d="M72.490 53.470
+L72.550 53.410
+" />
+<path d="M72.550 53.410
+L72.671 53.349
+" />
+<path d="M72.671 53.349
+L72.792 53.349
+" />
+<path d="M73.397 54.196
+L73.276 54.136
+" />
+<path d="M73.276 54.136
+L73.215 54.075
+" />
+<path d="M73.215 54.075
+L73.155 53.954
+" />
+<path d="M73.155 53.954
+L73.155 53.591
+" />
+<path d="M73.155 53.591
+L73.215 53.470
+" />
+<path d="M73.215 53.470
+L73.276 53.410
+" />
+<path d="M73.276 53.410
+L73.397 53.349
+" />
+<path d="M73.397 53.349
+L73.578 53.349
+" />
+<path d="M73.578 53.349
+L73.699 53.410
+" />
+<path d="M73.699 53.410
+L73.760 53.470
+" />
+<path d="M73.760 53.470
+L73.820 53.591
+" />
+<path d="M73.820 53.591
+L73.820 53.954
+" />
+<path d="M73.820 53.954
+L73.760 54.075
+" />
+<path d="M73.760 54.075
+L73.699 54.136
+" />
+<path d="M73.699 54.136
+L73.578 54.196
+" />
+<path d="M73.578 54.196
+L73.397 54.196
+" />
+<path d="M74.909 54.136
+L74.788 54.196
+" />
+<path d="M74.788 54.196
+L74.546 54.196
+" />
+<path d="M74.546 54.196
+L74.425 54.136
+" />
+<path d="M74.425 54.136
+L74.364 54.075
+" />
+<path d="M74.364 54.075
+L74.304 53.954
+" />
+<path d="M74.304 53.954
+L74.304 53.591
+" />
+<path d="M74.304 53.591
+L74.364 53.470
+" />
+<path d="M74.364 53.470
+L74.425 53.410
+" />
+<path d="M74.425 53.410
+L74.546 53.349
+" />
+<path d="M74.546 53.349
+L74.788 53.349
+" />
+<path d="M74.788 53.349
+L74.909 53.410
+" />
+<path d="M75.453 54.196
+L75.453 52.926
+" />
+<path d="M75.997 54.196
+L75.997 53.531
+" />
+<path d="M75.997 53.531
+L75.937 53.410
+" />
+<path d="M75.937 53.410
+L75.816 53.349
+" />
+<path d="M75.816 53.349
+L75.635 53.349
+" />
+<path d="M75.635 53.349
+L75.514 53.410
+" />
+<path d="M75.514 53.410
+L75.453 53.470
+" />
+<path d="M76.602 54.196
+L76.602 53.349
+" />
+<path d="M76.602 52.926
+L76.542 52.987
+" />
+<path d="M76.542 52.987
+L76.602 53.047
+" />
+<path d="M76.602 53.047
+L76.663 52.987
+" />
+<path d="M76.663 52.987
+L76.602 52.926
+" />
+<path d="M76.602 52.926
+L76.602 53.047
+" />
+<path d="M77.207 53.349
+L77.207 54.619
+" />
+<path d="M77.207 53.410
+L77.328 53.349
+" />
+<path d="M77.328 53.349
+L77.570 53.349
+" />
+<path d="M77.570 53.349
+L77.691 53.410
+" />
+<path d="M77.691 53.410
+L77.751 53.470
+" />
+<path d="M77.751 53.470
+L77.812 53.591
+" />
+<path d="M77.812 53.591
+L77.812 53.954
+" />
+<path d="M77.812 53.954
+L77.751 54.075
+" />
+<path d="M77.751 54.075
+L77.691 54.136
+" />
+<path d="M77.691 54.136
+L77.570 54.196
+" />
+<path d="M77.570 54.196
+L77.328 54.196
+" />
+<path d="M77.328 54.196
+L77.207 54.136
+" />
+<path d="M79.263 53.833
+L79.868 53.833
+" />
+<path d="M79.142 54.196
+L79.565 52.926
+" />
+<path d="M79.565 52.926
+L79.989 54.196
+" />
+<path d="M80.412 54.196
+L80.412 52.926
+" />
+<path d="M80.412 52.926
+L81.138 54.196
+" />
+<path d="M81.138 54.196
+L81.138 52.926
+" />
+<path d="M82.408 54.196
+L81.682 54.196
+" />
+<path d="M82.045 54.196
+L82.045 52.926
+" />
+<path d="M82.045 52.926
+L81.924 53.108
+" />
+<path d="M81.924 53.108
+L81.803 53.228
+" />
+<path d="M81.803 53.228
+L81.682 53.289
+" />
+<path d="M83.617 54.196
+L82.892 54.196
+" />
+<path d="M83.254 54.196
+L83.254 52.926
+" />
+<path d="M83.254 52.926
+L83.134 53.108
+" />
+<path d="M83.134 53.108
+L83.013 53.228
+" />
+<path d="M83.013 53.228
+L82.892 53.289
+" />
+<path d="M84.706 53.349
+L84.706 54.196
+" />
+<path d="M84.403 52.866
+L84.101 53.773
+" />
+<path d="M84.101 53.773
+L84.887 53.773
+" />
+<path d="M85.432 54.196
+L85.673 54.196
+" />
+<path d="M85.673 54.196
+L85.794 54.136
+" />
+<path d="M85.794 54.136
+L85.855 54.075
+" />
+<path d="M85.855 54.075
+L85.976 53.894
+" />
+<path d="M85.976 53.894
+L86.036 53.652
+" />
+<path d="M86.036 53.652
+L86.036 53.168
+" />
+<path d="M86.036 53.168
+L85.976 53.047
+" />
+<path d="M85.976 53.047
+L85.915 52.987
+" />
+<path d="M85.915 52.987
+L85.794 52.926
+" />
+<path d="M85.794 52.926
+L85.553 52.926
+" />
+<path d="M85.553 52.926
+L85.432 52.987
+" />
+<path d="M85.432 52.987
+L85.371 53.047
+" />
+<path d="M85.371 53.047
+L85.311 53.168
+" />
+<path d="M85.311 53.168
+L85.311 53.470
+" />
+<path d="M85.311 53.470
+L85.371 53.591
+" />
+<path d="M85.371 53.591
+L85.432 53.652
+" />
+<path d="M85.432 53.652
+L85.553 53.712
+" />
+<path d="M85.553 53.712
+L85.794 53.712
+" />
+<path d="M85.794 53.712
+L85.915 53.652
+" />
+<path d="M85.915 53.652
+L85.976 53.591
+" />
+<path d="M85.976 53.591
+L86.036 53.470
+" />
+<path d="M87.911 54.680
+L87.851 54.619
+" />
+<path d="M87.851 54.619
+L87.730 54.438
+" />
+<path d="M87.730 54.438
+L87.669 54.317
+" />
+<path d="M87.669 54.317
+L87.609 54.136
+" />
+<path d="M87.609 54.136
+L87.548 53.833
+" />
+<path d="M87.548 53.833
+L87.548 53.591
+" />
+<path d="M87.548 53.591
+L87.609 53.289
+" />
+<path d="M87.609 53.289
+L87.669 53.108
+" />
+<path d="M87.669 53.108
+L87.730 52.987
+" />
+<path d="M87.730 52.987
+L87.851 52.805
+" />
+<path d="M87.851 52.805
+L87.911 52.745
+" />
+<path d="M88.818 53.531
+L88.395 53.531
+" />
+<path d="M88.395 54.196
+L88.395 52.926
+" />
+<path d="M88.395 52.926
+L89.000 52.926
+" />
+<path d="M89.483 54.196
+L89.483 53.349
+" />
+<path d="M89.483 52.926
+L89.423 52.987
+" />
+<path d="M89.423 52.987
+L89.483 53.047
+" />
+<path d="M89.483 53.047
+L89.544 52.987
+" />
+<path d="M89.544 52.987
+L89.483 52.926
+" />
+<path d="M89.483 52.926
+L89.483 53.047
+" />
+<path d="M90.633 53.349
+L90.633 54.378
+" />
+<path d="M90.633 54.378
+L90.572 54.498
+" />
+<path d="M90.572 54.498
+L90.512 54.559
+" />
+<path d="M90.512 54.559
+L90.391 54.619
+" />
+<path d="M90.391 54.619
+L90.209 54.619
+" />
+<path d="M90.209 54.619
+L90.088 54.559
+" />
+<path d="M90.633 54.136
+L90.512 54.196
+" />
+<path d="M90.512 54.196
+L90.270 54.196
+" />
+<path d="M90.270 54.196
+L90.149 54.136
+" />
+<path d="M90.149 54.136
+L90.088 54.075
+" />
+<path d="M90.088 54.075
+L90.028 53.954
+" />
+<path d="M90.028 53.954
+L90.028 53.591
+" />
+<path d="M90.028 53.591
+L90.088 53.470
+" />
+<path d="M90.088 53.470
+L90.149 53.410
+" />
+<path d="M90.149 53.410
+L90.270 53.349
+" />
+<path d="M90.270 53.349
+L90.512 53.349
+" />
+<path d="M90.512 53.349
+L90.633 53.410
+" />
+<path d="M91.782 53.349
+L91.782 54.196
+" />
+<path d="M91.237 53.349
+L91.237 54.015
+" />
+<path d="M91.237 54.015
+L91.298 54.136
+" />
+<path d="M91.298 54.136
+L91.419 54.196
+" />
+<path d="M91.419 54.196
+L91.600 54.196
+" />
+<path d="M91.600 54.196
+L91.721 54.136
+" />
+<path d="M91.721 54.136
+L91.782 54.075
+" />
+<path d="M92.386 54.196
+L92.386 53.349
+" />
+<path d="M92.386 53.591
+L92.447 53.470
+" />
+<path d="M92.447 53.470
+L92.507 53.410
+" />
+<path d="M92.507 53.410
+L92.628 53.349
+" />
+<path d="M92.628 53.349
+L92.749 53.349
+" />
+<path d="M93.656 54.136
+L93.535 54.196
+" />
+<path d="M93.535 54.196
+L93.293 54.196
+" />
+<path d="M93.293 54.196
+L93.172 54.136
+" />
+<path d="M93.172 54.136
+L93.112 54.015
+" />
+<path d="M93.112 54.015
+L93.112 53.531
+" />
+<path d="M93.112 53.531
+L93.172 53.410
+" />
+<path d="M93.172 53.410
+L93.293 53.349
+" />
+<path d="M93.293 53.349
+L93.535 53.349
+" />
+<path d="M93.535 53.349
+L93.656 53.410
+" />
+<path d="M93.656 53.410
+L93.717 53.531
+" />
+<path d="M93.717 53.531
+L93.717 53.652
+" />
+<path d="M93.717 53.652
+L93.112 53.773
+" />
+<path d="M94.201 54.136
+L94.322 54.196
+" />
+<path d="M94.322 54.196
+L94.563 54.196
+" />
+<path d="M94.563 54.196
+L94.684 54.136
+" />
+<path d="M94.684 54.136
+L94.745 54.015
+" />
+<path d="M94.745 54.015
+L94.745 53.954
+" />
+<path d="M94.745 53.954
+L94.684 53.833
+" />
+<path d="M94.684 53.833
+L94.563 53.773
+" />
+<path d="M94.563 53.773
+L94.382 53.773
+" />
+<path d="M94.382 53.773
+L94.261 53.712
+" />
+<path d="M94.261 53.712
+L94.201 53.591
+" />
+<path d="M94.201 53.591
+L94.201 53.531
+" />
+<path d="M94.201 53.531
+L94.261 53.410
+" />
+<path d="M94.261 53.410
+L94.382 53.349
+" />
+<path d="M94.382 53.349
+L94.563 53.349
+" />
+<path d="M94.563 53.349
+L94.684 53.410
+" />
+<path d="M96.862 52.926
+L96.257 52.926
+" />
+<path d="M96.257 52.926
+L96.196 53.531
+" />
+<path d="M96.196 53.531
+L96.257 53.470
+" />
+<path d="M96.257 53.470
+L96.378 53.410
+" />
+<path d="M96.378 53.410
+L96.680 53.410
+" />
+<path d="M96.680 53.410
+L96.801 53.470
+" />
+<path d="M96.801 53.470
+L96.862 53.531
+" />
+<path d="M96.862 53.531
+L96.922 53.652
+" />
+<path d="M96.922 53.652
+L96.922 53.954
+" />
+<path d="M96.922 53.954
+L96.862 54.075
+" />
+<path d="M96.862 54.075
+L96.801 54.136
+" />
+<path d="M96.801 54.136
+L96.680 54.196
+" />
+<path d="M96.680 54.196
+L96.378 54.196
+" />
+<path d="M96.378 54.196
+L96.257 54.136
+" />
+<path d="M96.257 54.136
+L96.196 54.075
+" />
+<path d="M98.252 53.349
+L98.736 53.349
+" />
+<path d="M98.434 52.926
+L98.434 54.015
+" />
+<path d="M98.434 54.015
+L98.494 54.136
+" />
+<path d="M98.494 54.136
+L98.615 54.196
+" />
+<path d="M98.615 54.196
+L98.736 54.196
+" />
+<path d="M99.341 54.196
+L99.220 54.136
+" />
+<path d="M99.220 54.136
+L99.160 54.075
+" />
+<path d="M99.160 54.075
+L99.099 53.954
+" />
+<path d="M99.099 53.954
+L99.099 53.591
+" />
+<path d="M99.099 53.591
+L99.160 53.470
+" />
+<path d="M99.160 53.470
+L99.220 53.410
+" />
+<path d="M99.220 53.410
+L99.341 53.349
+" />
+<path d="M99.341 53.349
+L99.522 53.349
+" />
+<path d="M99.522 53.349
+L99.643 53.410
+" />
+<path d="M99.643 53.410
+L99.704 53.470
+" />
+<path d="M99.704 53.470
+L99.764 53.591
+" />
+<path d="M99.764 53.591
+L99.764 53.954
+" />
+<path d="M99.764 53.954
+L99.704 54.075
+" />
+<path d="M99.704 54.075
+L99.643 54.136
+" />
+<path d="M99.643 54.136
+L99.522 54.196
+" />
+<path d="M99.522 54.196
+L99.341 54.196
+" />
+<path d="M101.155 52.926
+L102.002 52.926
+" />
+<path d="M102.002 52.926
+L101.458 54.196
+" />
+<path d="M102.365 54.680
+L102.425 54.619
+" />
+<path d="M102.425 54.619
+L102.546 54.438
+" />
+<path d="M102.546 54.438
+L102.607 54.317
+" />
+<path d="M102.607 54.317
+L102.667 54.136
+" />
+<path d="M102.667 54.136
+L102.728 53.833
+" />
+<path d="M102.728 53.833
+L102.728 53.591
+" />
+<path d="M102.728 53.591
+L102.667 53.289
+" />
+<path d="M102.667 53.289
+L102.607 53.108
+" />
+<path d="M102.607 53.108
+L102.546 52.987
+" />
+<path d="M102.546 52.987
+L102.425 52.805
+" />
+<path d="M102.425 52.805
+L102.365 52.745
+" />
+<path d="M103.332 54.075
+L103.393 54.136
+" />
+<path d="M103.393 54.136
+L103.332 54.196
+" />
+<path d="M103.332 54.196
+L103.272 54.136
+" />
+<path d="M103.272 54.136
+L103.332 54.075
+" />
+<path d="M103.332 54.075
+L103.332 54.196
+" />
+<path d="M103.332 53.410
+L103.393 53.470
+" />
+<path d="M103.393 53.470
+L103.332 53.531
+" />
+<path d="M103.332 53.531
+L103.272 53.470
+" />
+<path d="M103.272 53.470
+L103.332 53.410
+" />
+<path d="M103.332 53.410
+L103.332 53.531
+" />
+<path d="M104.905 54.196
+L104.905 53.349
+" />
+<path d="M104.905 52.926
+L104.844 52.987
+" />
+<path d="M104.844 52.987
+L104.905 53.047
+" />
+<path d="M104.905 53.047
+L104.965 52.987
+" />
+<path d="M104.965 52.987
+L104.905 52.926
+" />
+<path d="M104.905 52.926
+L104.905 53.047
+" />
+<path d="M105.510 53.349
+L105.510 54.196
+" />
+<path d="M105.510 53.470
+L105.570 53.410
+" />
+<path d="M105.570 53.410
+L105.691 53.349
+" />
+<path d="M105.691 53.349
+L105.872 53.349
+" />
+<path d="M105.872 53.349
+L105.993 53.410
+" />
+<path d="M105.993 53.410
+L106.054 53.531
+" />
+<path d="M106.054 53.531
+L106.054 54.196
+" />
+<path d="M106.659 53.349
+L106.659 54.619
+" />
+<path d="M106.659 53.410
+L106.780 53.349
+" />
+<path d="M106.780 53.349
+L107.021 53.349
+" />
+<path d="M107.021 53.349
+L107.142 53.410
+" />
+<path d="M107.142 53.410
+L107.203 53.470
+" />
+<path d="M107.203 53.470
+L107.263 53.591
+" />
+<path d="M107.263 53.591
+L107.263 53.954
+" />
+<path d="M107.263 53.954
+L107.203 54.075
+" />
+<path d="M107.203 54.075
+L107.142 54.136
+" />
+<path d="M107.142 54.136
+L107.021 54.196
+" />
+<path d="M107.021 54.196
+L106.780 54.196
+" />
+<path d="M106.780 54.196
+L106.659 54.136
+" />
+<path d="M108.352 53.349
+L108.352 54.196
+" />
+<path d="M107.808 53.349
+L107.808 54.015
+" />
+<path d="M107.808 54.015
+L107.868 54.136
+" />
+<path d="M107.868 54.136
+L107.989 54.196
+" />
+<path d="M107.989 54.196
+L108.170 54.196
+" />
+<path d="M108.170 54.196
+L108.291 54.136
+" />
+<path d="M108.291 54.136
+L108.352 54.075
+" />
+<path d="M108.775 53.349
+L109.259 53.349
+" />
+<path d="M108.957 52.926
+L108.957 54.015
+" />
+<path d="M108.957 54.015
+L109.017 54.136
+" />
+<path d="M109.017 54.136
+L109.138 54.196
+" />
+<path d="M109.138 54.196
+L109.259 54.196
+" />
+<path d="M110.468 53.349
+L110.952 53.349
+" />
+<path d="M110.650 52.926
+L110.650 54.015
+" />
+<path d="M110.650 54.015
+L110.710 54.136
+" />
+<path d="M110.710 54.136
+L110.831 54.196
+" />
+<path d="M110.831 54.196
+L110.952 54.196
+" />
+<path d="M111.376 54.196
+L111.376 52.926
+" />
+<path d="M111.920 54.196
+L111.920 53.531
+" />
+<path d="M111.920 53.531
+L111.859 53.410
+" />
+<path d="M111.859 53.410
+L111.738 53.349
+" />
+<path d="M111.738 53.349
+L111.557 53.349
+" />
+<path d="M111.557 53.349
+L111.436 53.410
+" />
+<path d="M111.436 53.410
+L111.376 53.470
+" />
+<path d="M112.525 54.196
+L112.525 53.349
+" />
+<path d="M112.525 53.591
+L112.585 53.470
+" />
+<path d="M112.585 53.470
+L112.646 53.410
+" />
+<path d="M112.646 53.410
+L112.766 53.349
+" />
+<path d="M112.766 53.349
+L112.887 53.349
+" />
+<path d="M113.492 54.196
+L113.371 54.136
+" />
+<path d="M113.371 54.136
+L113.311 54.075
+" />
+<path d="M113.311 54.075
+L113.250 53.954
+" />
+<path d="M113.250 53.954
+L113.250 53.591
+" />
+<path d="M113.250 53.591
+L113.311 53.470
+" />
+<path d="M113.311 53.470
+L113.371 53.410
+" />
+<path d="M113.371 53.410
+L113.492 53.349
+" />
+<path d="M113.492 53.349
+L113.674 53.349
+" />
+<path d="M113.674 53.349
+L113.795 53.410
+" />
+<path d="M113.795 53.410
+L113.855 53.470
+" />
+<path d="M113.855 53.470
+L113.916 53.591
+" />
+<path d="M113.916 53.591
+L113.916 53.954
+" />
+<path d="M113.916 53.954
+L113.855 54.075
+" />
+<path d="M113.855 54.075
+L113.795 54.136
+" />
+<path d="M113.795 54.136
+L113.674 54.196
+" />
+<path d="M113.674 54.196
+L113.492 54.196
+" />
+<path d="M115.004 53.349
+L115.004 54.196
+" />
+<path d="M114.460 53.349
+L114.460 54.015
+" />
+<path d="M114.460 54.015
+L114.520 54.136
+" />
+<path d="M114.520 54.136
+L114.641 54.196
+" />
+<path d="M114.641 54.196
+L114.823 54.196
+" />
+<path d="M114.823 54.196
+L114.944 54.136
+" />
+<path d="M114.944 54.136
+L115.004 54.075
+" />
+<path d="M116.153 53.349
+L116.153 54.378
+" />
+<path d="M116.153 54.378
+L116.093 54.498
+" />
+<path d="M116.093 54.498
+L116.032 54.559
+" />
+<path d="M116.032 54.559
+L115.911 54.619
+" />
+<path d="M115.911 54.619
+L115.730 54.619
+" />
+<path d="M115.730 54.619
+L115.609 54.559
+" />
+<path d="M116.153 54.136
+L116.032 54.196
+" />
+<path d="M116.032 54.196
+L115.790 54.196
+" />
+<path d="M115.790 54.196
+L115.669 54.136
+" />
+<path d="M115.669 54.136
+L115.609 54.075
+" />
+<path d="M115.609 54.075
+L115.548 53.954
+" />
+<path d="M115.548 53.954
+L115.548 53.591
+" />
+<path d="M115.548 53.591
+L115.609 53.470
+" />
+<path d="M115.609 53.470
+L115.669 53.410
+" />
+<path d="M115.669 53.410
+L115.790 53.349
+" />
+<path d="M115.790 53.349
+L116.032 53.349
+" />
+<path d="M116.032 53.349
+L116.153 53.410
+" />
+<path d="M116.758 54.196
+L116.758 52.926
+" />
+<path d="M117.302 54.196
+L117.302 53.531
+" />
+<path d="M117.302 53.531
+L117.242 53.410
+" />
+<path d="M117.242 53.410
+L117.121 53.349
+" />
+<path d="M117.121 53.349
+L116.939 53.349
+" />
+<path d="M116.939 53.349
+L116.818 53.410
+" />
+<path d="M116.818 53.410
+L116.758 53.470
+" />
+<path d="M118.874 54.196
+L118.874 52.926
+" />
+<path d="M118.874 52.926
+L119.177 52.926
+" />
+<path d="M119.177 52.926
+L119.358 52.987
+" />
+<path d="M119.358 52.987
+L119.479 53.108
+" />
+<path d="M119.479 53.108
+L119.540 53.228
+" />
+<path d="M119.540 53.228
+L119.600 53.470
+" />
+<path d="M119.600 53.470
+L119.600 53.652
+" />
+<path d="M119.600 53.652
+L119.540 53.894
+" />
+<path d="M119.540 53.894
+L119.479 54.015
+" />
+<path d="M119.479 54.015
+L119.358 54.136
+" />
+<path d="M119.358 54.136
+L119.177 54.196
+" />
+<path d="M119.177 54.196
+L118.874 54.196
+" />
+<path d="M120.810 54.196
+L120.084 54.196
+" />
+<path d="M120.447 54.196
+L120.447 52.926
+" />
+<path d="M120.447 52.926
+L120.326 53.108
+" />
+<path d="M120.326 53.108
+L120.205 53.228
+" />
+<path d="M120.205 53.228
+L120.084 53.289
+" />
+<path d="M121.414 54.136
+L121.414 54.196
+" />
+<path d="M121.414 54.196
+L121.354 54.317
+" />
+<path d="M121.354 54.317
+L121.293 54.378
+" />
+<path d="M123.471 54.136
+L123.350 54.196
+" />
+<path d="M123.350 54.196
+L123.108 54.196
+" />
+<path d="M123.108 54.196
+L122.987 54.136
+" />
+<path d="M122.987 54.136
+L122.926 54.075
+" />
+<path d="M122.926 54.075
+L122.866 53.954
+" />
+<path d="M122.866 53.954
+L122.866 53.591
+" />
+<path d="M122.866 53.591
+L122.926 53.470
+" />
+<path d="M122.926 53.470
+L122.987 53.410
+" />
+<path d="M122.987 53.410
+L123.108 53.349
+" />
+<path d="M123.108 53.349
+L123.350 53.349
+" />
+<path d="M123.350 53.349
+L123.471 53.410
+" />
+<path d="M124.499 54.136
+L124.378 54.196
+" />
+<path d="M124.378 54.196
+L124.136 54.196
+" />
+<path d="M124.136 54.196
+L124.015 54.136
+" />
+<path d="M124.015 54.136
+L123.954 54.015
+" />
+<path d="M123.954 54.015
+L123.954 53.531
+" />
+<path d="M123.954 53.531
+L124.015 53.410
+" />
+<path d="M124.015 53.410
+L124.136 53.349
+" />
+<path d="M124.136 53.349
+L124.378 53.349
+" />
+<path d="M124.378 53.349
+L124.499 53.410
+" />
+<path d="M124.499 53.410
+L124.559 53.531
+" />
+<path d="M124.559 53.531
+L124.559 53.652
+" />
+<path d="M124.559 53.652
+L123.954 53.773
+" />
+<path d="M125.285 54.196
+L125.164 54.136
+" />
+<path d="M125.164 54.136
+L125.103 54.015
+" />
+<path d="M125.103 54.015
+L125.103 52.926
+" />
+<path d="M125.950 54.196
+L125.829 54.136
+" />
+<path d="M125.829 54.136
+L125.769 54.015
+" />
+<path d="M125.769 54.015
+L125.769 52.926
+" />
+<path d="M127.220 53.349
+L127.704 53.349
+" />
+<path d="M127.401 52.926
+L127.401 54.015
+" />
+<path d="M127.401 54.015
+L127.462 54.136
+" />
+<path d="M127.462 54.136
+L127.583 54.196
+" />
+<path d="M127.583 54.196
+L127.704 54.196
+" />
+<path d="M128.127 54.196
+L128.127 52.926
+" />
+<path d="M128.671 54.196
+L128.671 53.531
+" />
+<path d="M128.671 53.531
+L128.611 53.410
+" />
+<path d="M128.611 53.410
+L128.490 53.349
+" />
+<path d="M128.490 53.349
+L128.309 53.349
+" />
+<path d="M128.309 53.349
+L128.188 53.410
+" />
+<path d="M128.188 53.410
+L128.127 53.470
+" />
+<path d="M129.276 54.196
+L129.276 53.349
+" />
+<path d="M129.276 53.591
+L129.337 53.470
+" />
+<path d="M129.337 53.470
+L129.397 53.410
+" />
+<path d="M129.397 53.410
+L129.518 53.349
+" />
+<path d="M129.518 53.349
+L129.639 53.349
+" />
+<path d="M130.244 54.196
+L130.123 54.136
+" />
+<path d="M130.123 54.136
+L130.062 54.075
+" />
+<path d="M130.062 54.075
+L130.002 53.954
+" />
+<path d="M130.002 53.954
+L130.002 53.591
+" />
+<path d="M130.002 53.591
+L130.062 53.470
+" />
+<path d="M130.062 53.470
+L130.123 53.410
+" />
+<path d="M130.123 53.410
+L130.244 53.349
+" />
+<path d="M130.244 53.349
+L130.425 53.349
+" />
+<path d="M130.425 53.349
+L130.546 53.410
+" />
+<path d="M130.546 53.410
+L130.607 53.470
+" />
+<path d="M130.607 53.470
+L130.667 53.591
+" />
+<path d="M130.667 53.591
+L130.667 53.954
+" />
+<path d="M130.667 53.954
+L130.607 54.075
+" />
+<path d="M130.607 54.075
+L130.546 54.136
+" />
+<path d="M130.546 54.136
+L130.425 54.196
+" />
+<path d="M130.425 54.196
+L130.244 54.196
+" />
+<path d="M131.756 53.349
+L131.756 54.196
+" />
+<path d="M131.211 53.349
+L131.211 54.015
+" />
+<path d="M131.211 54.015
+L131.272 54.136
+" />
+<path d="M131.272 54.136
+L131.393 54.196
+" />
+<path d="M131.393 54.196
+L131.574 54.196
+" />
+<path d="M131.574 54.196
+L131.695 54.136
+" />
+<path d="M131.695 54.136
+L131.756 54.075
+" />
+<path d="M132.905 53.349
+L132.905 54.378
+" />
+<path d="M132.905 54.378
+L132.844 54.498
+" />
+<path d="M132.844 54.498
+L132.784 54.559
+" />
+<path d="M132.784 54.559
+L132.663 54.619
+" />
+<path d="M132.663 54.619
+L132.481 54.619
+" />
+<path d="M132.481 54.619
+L132.360 54.559
+" />
+<path d="M132.905 54.136
+L132.784 54.196
+" />
+<path d="M132.784 54.196
+L132.542 54.196
+" />
+<path d="M132.542 54.196
+L132.421 54.136
+" />
+<path d="M132.421 54.136
+L132.360 54.075
+" />
+<path d="M132.360 54.075
+L132.300 53.954
+" />
+<path d="M132.300 53.954
+L132.300 53.591
+" />
+<path d="M132.300 53.591
+L132.360 53.470
+" />
+<path d="M132.360 53.470
+L132.421 53.410
+" />
+<path d="M132.421 53.410
+L132.542 53.349
+" />
+<path d="M132.542 53.349
+L132.784 53.349
+" />
+<path d="M132.784 53.349
+L132.905 53.410
+" />
+<path d="M133.509 54.196
+L133.509 52.926
+" />
+<path d="M134.054 54.196
+L134.054 53.531
+" />
+<path d="M134.054 53.531
+L133.993 53.410
+" />
+<path d="M133.993 53.410
+L133.872 53.349
+" />
+<path d="M133.872 53.349
+L133.691 53.349
+" />
+<path d="M133.691 53.349
+L133.570 53.410
+" />
+<path d="M133.570 53.410
+L133.509 53.470
+" />
+<path d="M136.473 54.317
+L136.352 54.257
+" />
+<path d="M136.352 54.257
+L136.231 54.136
+" />
+<path d="M136.231 54.136
+L136.049 53.954
+" />
+<path d="M136.049 53.954
+L135.928 53.894
+" />
+<path d="M135.928 53.894
+L135.807 53.894
+" />
+<path d="M135.868 54.196
+L135.747 54.136
+" />
+<path d="M135.747 54.136
+L135.626 54.015
+" />
+<path d="M135.626 54.015
+L135.566 53.773
+" />
+<path d="M135.566 53.773
+L135.566 53.349
+" />
+<path d="M135.566 53.349
+L135.626 53.108
+" />
+<path d="M135.626 53.108
+L135.747 52.987
+" />
+<path d="M135.747 52.987
+L135.868 52.926
+" />
+<path d="M135.868 52.926
+L136.110 52.926
+" />
+<path d="M136.110 52.926
+L136.231 52.987
+" />
+<path d="M136.231 52.987
+L136.352 53.108
+" />
+<path d="M136.352 53.108
+L136.412 53.349
+" />
+<path d="M136.412 53.349
+L136.412 53.773
+" />
+<path d="M136.412 53.773
+L136.352 54.015
+" />
+<path d="M136.352 54.015
+L136.231 54.136
+" />
+<path d="M136.231 54.136
+L136.110 54.196
+" />
+<path d="M136.110 54.196
+L135.868 54.196
+" />
+<path d="M137.622 54.196
+L136.896 54.196
+" />
+<path d="M137.259 54.196
+L137.259 52.926
+" />
+<path d="M137.259 52.926
+L137.138 53.108
+" />
+<path d="M137.138 53.108
+L137.017 53.228
+" />
+<path d="M137.017 53.228
+L136.896 53.289
+" />
+</g></g> 
+</svg>

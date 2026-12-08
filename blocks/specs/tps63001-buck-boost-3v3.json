@@ -1,0 +1,402 @@
+{
+  "id": "tps63001-buck-boost-3v3",
+  "title": "3.3 V buck-boost from a Li-ion cell or USB (TPS63001)",
+  "description": "TPS63001 fixed 3.3 V buck-boost converter with the 2.2 uH inductor, input and output capacitors and the VINA filter of the datasheet's typical application. Holds 3.3 V from 1.8 to 5.5 V in: a single Li-ion cell from full to empty, or 5 V through a load-sharing diode. Up to 1200 mA in step-down and 800 mA in boost mode (input above 2.4 V). Power-save mode on for light loads.",
+  "keywords": [
+    "TPS63001",
+    "TPS63000",
+    "buck-boost",
+    "3.3V",
+    "Li-ion",
+    "LiPo",
+    "DC-DC",
+    "switching regulator",
+    "Texas Instruments",
+    "VSON-10"
+  ],
+  "category": "Power",
+  "status": "reviewed",
+  "reviewedBy": "Claude (AI assistant): every value, pin and claim checked against the cited pages of the listed source revisions",
+  "reviewedAt": "2026-12-08",
+  "license": "Apache-2.0",
+  "seo": {
+    "title": "TPS63001 3.3 V buck-boost reference schematic for KiCad",
+    "description": "KiCad schematic for the TPS63001 buck-boost: 3.3 V from 1.8 to 5.5 V in, 2.2 uH inductor and capacitors from TI's datasheet, with its layout rules. Free download."
+  },
+  "sources": [
+    {
+      "id": "ds",
+      "title": "TPS6300x High-Efficient Single Inductor Buck-Boost Converter With 1.8-A Switches, SLVS520C (March 2006, revised October 2015)",
+      "url": "https://www.ti.com/lit/ds/symlink/tps63001.pdf",
+      "publisher": "Texas Instruments",
+      "note": "Values are quoted as facts, with page numbers; the circuit is drawn here, not copied."
+    }
+  ],
+  "power": {
+    "+3V3": "power:+3V3",
+    "GND": "power:GND"
+  },
+  "parts": [
+    {
+      "ref": "U1",
+      "symbol": "Regulator_Switching:TPS63001",
+      "value": "TPS63001",
+      "footprint": "Package_SON:Texas_DRC0010J_ThermalVias",
+      "at": [
+        127,
+        101.6
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "SW_L2",
+        "3": "GND",
+        "4": "SW_L1",
+        "5": "VSYS",
+        "6": "VINA",
+        "7": "GND",
+        "8": "VINA",
+        "9": "GND",
+        "10": "+3V3",
+        "11": "GND"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 3,
+        "where": "Pin Functions; typical application, p. 1 and Figure 2, p. 10"
+      },
+      "note": "Fixed 3.3 V: FB (10) goes straight to VOUT (p. 10, p. 11). EN (6) on the filtered VINA node: always on, as in Figure 2. PS/SYNC (7) to GND: power-save mode on (p. 3; the efficiency curves on p. 12 are with it on), where Figure 2 ties it high for fixed-frequency operation. The exposed pad (11) is PGND (p. 3)."
+    },
+    {
+      "ref": "L1",
+      "symbol": "Device:L",
+      "value": "2.2uH",
+      "footprint": "Inductor_SMD:L_Taiyo-Yuden_NR-30xx",
+      "at": [
+        127,
+        78.74
+      ],
+      "rotate": 90,
+      "pins": {
+        "1": "SW_L1",
+        "2": "SW_L2"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 10,
+        "where": "Table 1, L1; typical application p. 1; inductor series Table 2, p. 11"
+      },
+      "note": "2.2 uH, low DC resistance, saturation current above the peak of Equation 4 plus 20% (p. 12). The footprint fits Taiyo Yuden's NR3015 series from Table 2; TDK VLF4012-2R2 is the inductor of Table 1."
+    },
+    {
+      "ref": "C1",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "at": [
+        78.74,
+        106.68
+      ],
+      "pins": {
+        "1": "VSYS",
+        "2": "GND"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 10,
+        "where": "Table 1, C1: 10 uF 6.3 V, 0603, X7R; at least 4.7 uF, p. 12"
+      },
+      "note": "X7R, 6.3 V or more, close to VIN and PGND."
+    },
+    {
+      "ref": "R3",
+      "symbol": "Device:R",
+      "value": "100",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "at": [
+        91.44,
+        93.98
+      ],
+      "rotate": 90,
+      "pins": {
+        "1": "VSYS",
+        "2": "VINA"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 10,
+        "where": "Table 1, R3: 100 ohm; Figure 2"
+      },
+      "note": "With C4, filters the control stage's supply (VINA) from the power stage's."
+    },
+    {
+      "ref": "C4",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "at": [
+        104.14,
+        106.68
+      ],
+      "pins": {
+        "1": "VINA",
+        "2": "GND"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 1,
+        "where": "Typical Application Schematic, C4 0.1 uF; Table 1 (as C3), p. 10"
+      },
+      "note": "X7R."
+    },
+    {
+      "ref": "C2",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "at": [
+        157.48,
+        106.68
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 10,
+        "where": "Table 1, C2: 2 x 10 uF 6.3 V, 0603, X7R; 15 uF nominal recommended, p. 12"
+      },
+      "note": "X7R, 6.3 V or more."
+    },
+    {
+      "ref": "C3",
+      "symbol": "Device:C",
+      "value": "10uF",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "at": [
+        170.18,
+        106.68
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 10,
+        "where": "Table 1, C2: 2 x 10 uF 6.3 V, 0603, X7R"
+      },
+      "note": "The second of the two output capacitors."
+    }
+  ],
+  "notes": [
+    {
+      "at": [
+        63.5,
+        50.8
+      ],
+      "text": "3.3 V buck-boost (TPS63001)",
+      "heading": true
+    },
+    {
+      "at": [
+        63.5,
+        54.61
+      ],
+      "text": "Typical application (datasheet p. 1, Figure 2 and Table 1, p. 10): 1.8 to 5.5 V in, 3.3 V out"
+    },
+    {
+      "at": [
+        63.5,
+        58.42
+      ],
+      "text": "Up to 1200 mA in step-down (3.6 to 5.5 V in) and 800 mA in boost (above 2.4 V in), p. 1"
+    },
+    {
+      "at": [
+        63.5,
+        62.23
+      ],
+      "text": "PS/SYNC low: power-save mode for light loads. Tie it high (to VINA) for fixed frequency (p. 3)."
+    }
+  ],
+  "checklist": [
+    {
+      "severity": "required",
+      "text": "Input 1.8 to 5.5 V on VIN and VINA, 1.9 V or more to start; the absolute maximum is 7 V. A 5 V USB input stays inside it only with no overshoot to speak of: on a hot-plugged USB input, clamp it or feed this block through a diode (the load-sharing block does both).",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 4,
+        "where": "6.3 Recommended Operating Conditions; 6.1 Absolute Maximum Ratings; start-up voltage, p. 5 (the USB advice is a convention)"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Choose the inductor's saturation current at least 20% above the peak current of Equation 4 at the lowest input voltage in boost mode: IPEAK = IOUT / (eff x (1 - D)) + VIN x D / (2 f L), with D = (VOUT - VIN) / VOUT. For 800 mA out from 2.5 V, with 90% efficiency and f = 1.25 MHz (the lowest oscillator frequency, p. 5; the equation's note says 2.5 MHz typical), that is about 1.3 A, so 1.6 A or more. An inductor rated above the 2.0 A maximum switch current limit covers every case. Prefer low DC resistance; small chip inductors lose efficiency in their core.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 12,
+        "where": "8.2.2.2 Inductor Selection, Equations 3 and 4 and the 20% margin; p. 11; switch current limit, p. 5 (the example is calculated here)"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "At least 4.7 uF of ceramic input capacitance close to VIN and PGND, and about 15 uF nominal on the output close to VOUT and PGND (here 2 x 10 uF); more output capacitance only lowers ripple. A 10 uF 0603 capacitor keeps only part of its capacitance at 3.3 V of bias: check the part's curve, or use 0805.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 12,
+        "where": "8.2.2.3 Capacitor Selection (the DC-bias note is a convention)"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "On the fixed-voltage TPS63001, FB must go straight to VOUT; the R1/R2 divider of Figure 2 is only for the adjustable TPS63000.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 11,
+        "where": "8.2.2.1 Programming the Output Voltage; Table 1, p. 10"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "EN is high (1.2 V or more) to run and low (0.4 V or less) to shut down; in shutdown the load is disconnected from the input, so the output can fall below the input. To switch the 3.3 V rail from a microcontroller, drive EN instead of tying it to VINA.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 8,
+        "where": "7.3.1 Device Enable; VIH and VIL, p. 5"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "PS/SYNC low enables power-save mode, which keeps the efficiency up at light load (a tracker asleep most of the time). High forces fixed-frequency operation (lower ripple, less efficient at light load), and a 1.25 to 1.8 MHz clock on it synchronises the converter.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 3,
+        "where": "Pin Functions, PS/SYNC; synchronization range, p. 5; efficiency curves with power save on, p. 12"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "Thermal: 48.7 C/W junction to ambient with the exposed pad soldered, so about 820 mW at most at 85 C ambient. Solder the pad and give it copper.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 16,
+        "where": "10.3 Thermal Considerations, Equation 5"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "Undervoltage lockout: the converter stops when VINA falls below 1.5 to 1.8 V and restarts when the input recovers. A Li-ion cell is far above that; protect the cell from deep discharge elsewhere.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 5,
+        "where": "VUVLO; 7.3.2 Undervoltage Lockout, p. 8 (the cell advice is a convention)"
+      }
+    }
+  ],
+  "layout": {
+    "routed": false,
+    "fabReferences": true,
+    "parts": {
+      "U1": {
+        "at": [
+          20,
+          20
+        ]
+      },
+      "L1": {
+        "at": [
+          20,
+          15.5
+        ]
+      },
+      "C1": {
+        "at": [
+          15.5,
+          19.5
+        ],
+        "rotate": 90
+      },
+      "C2": {
+        "at": [
+          24.5,
+          19.5
+        ],
+        "rotate": 90
+      },
+      "C3": {
+        "at": [
+          26.3,
+          19.5
+        ],
+        "rotate": 90
+      },
+      "R3": {
+        "at": [
+          16.5,
+          23.5
+        ]
+      },
+      "C4": {
+        "at": [
+          19.5,
+          23.8
+        ]
+      }
+    },
+    "tracks": [],
+    "vias": [],
+    "rules": [
+      {
+        "severity": "required",
+        "text": "Put C1, C2/C3 and L1 as close to the IC as they go, with wide, short traces for the main current path (VIN, L1, L2, VOUT) and for power ground.",
+        "basis": "datasheet",
+        "source": {
+          "doc": "ds",
+          "page": 16,
+          "where": "10.1 Layout Guidelines; Figure 20"
+        }
+      },
+      {
+        "severity": "required",
+        "text": "Keep the control ground (GND, pin 9, with C4's return) apart from the power ground (PGND and the capacitors' returns), with short traces of its own, and join the two at one point close to a ground pin of the IC.",
+        "basis": "datasheet",
+        "source": {
+          "doc": "ds",
+          "page": 16,
+          "where": "10.1 Layout Guidelines"
+        }
+      },
+      {
+        "severity": "recommended",
+        "text": "Solder the exposed pad and join it through its vias to a ground plane: it carries the heat.",
+        "basis": "datasheet",
+        "source": {
+          "doc": "ds",
+          "page": 16,
+          "where": "10.3 Thermal Considerations"
+        }
+      },
+      {
+        "severity": "info",
+        "text": "Placement only (nothing routed), after the arrangement of Figure 20. The block takes the board outline and ground plane of the project it goes into.",
+        "basis": "convention"
+      }
+    ]
+  }
+}

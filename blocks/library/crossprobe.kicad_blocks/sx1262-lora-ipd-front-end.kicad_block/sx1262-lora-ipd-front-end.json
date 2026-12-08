@@ -1,0 +1,5 @@
+{
+  "description": "Semtech SX1262 with the DC-DC core supply (15 uH, 470 nF), a TCXO powered and switched from DIO3 (220 ohm and 10 pF into XTA), the VR_PA to RFO feed, and Johanson's 0900FM15K0039 integrated passive in place of the discrete TX match, harmonic filter and RX balun. Its SW_RFO and SW_RFI ports go to an SPDT antenna switch driven from DIO2. 862 to 928 MHz only.",
+  "keywords": "SX1262 SX1261 LoRa LoRaWAN 868 MHz 915 MHz 0900FM15K0039 Johanson IPD TCXO RF switch sub-GHz Semtech asset tracker",
+  "fields": {}
+}

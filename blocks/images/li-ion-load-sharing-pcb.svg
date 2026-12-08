@@ -1,0 +1,298 @@
+<?xml version="1.0" standalone="no"?>
+ <svg
+ 
+  xmlns="http://www.w3.org/2000/svg"
+  xmlns:xlink="http://www.w3.org/1999/xlink"
+ 
+  version="1.1"
+  width="10.58mm" height="10.35mm" viewBox="0.048 0.198 10.58 10.35">
+<rect x="0.048" y="0.198" width="10.58" height="10.35" fill="#1b1d22" />
+<title>Li-ion load sharing: system powered from the input or the cell (P-FET + Schottky): PCB layout</title>
+  <desc>PCB layout of Li-ion load sharing: system powered from the input or the cell (P-FET + Schottky)</desc>
+<g style="fill:#000000; fill-opacity:1.000;stroke:#000000; stroke-opacity:1.000;
+stroke-linecap:round; stroke-linejoin:round;"
+ transform="translate(0 0) scale(1 1)">
+<path style="fill:#C83434; fill-opacity:1.000; stroke:none;fill-rule:evenodd;"
+d="M 4.678,2.473
+4.695,2.387
+4.744,2.314
+4.817,2.265
+4.903,2.248
+5.353,2.248
+5.439,2.265
+5.512,2.314
+5.561,2.387
+5.578,2.473
+5.578,3.223
+5.561,3.309
+5.512,3.382
+5.439,3.431
+5.353,3.448
+4.903,3.448
+4.817,3.431
+4.744,3.382
+4.695,3.309
+4.678,3.223
+Z" /> 
+<path style="fill:#C83434; fill-opacity:1.000; stroke:none;fill-rule:evenodd;"
+d="M 7.978,2.473
+7.995,2.387
+8.044,2.314
+8.117,2.265
+8.203,2.248
+8.653,2.248
+8.739,2.265
+8.812,2.314
+8.861,2.387
+8.878,2.473
+8.878,3.223
+8.861,3.309
+8.812,3.382
+8.739,3.431
+8.653,3.448
+8.203,3.448
+8.117,3.431
+8.044,3.382
+7.995,3.309
+7.978,3.223
+Z" /> 
+<path style="fill:#C83434; fill-opacity:1.000; stroke:none;fill-rule:evenodd;"
+d="M 5.103,6.248
+5.114,6.190
+5.147,6.142
+5.195,6.109
+5.253,6.098
+6.428,6.098
+6.485,6.109
+6.534,6.142
+6.566,6.190
+6.578,6.248
+6.578,6.548
+6.566,6.605
+6.534,6.654
+6.485,6.686
+6.428,6.698
+5.253,6.698
+5.195,6.686
+5.147,6.654
+5.114,6.605
+5.103,6.548
+Z" /> 
+<path style="fill:#C83434; fill-opacity:1.000; stroke:none;fill-rule:evenodd;"
+d="M 5.103,8.148
+5.114,8.090
+5.147,8.042
+5.195,8.009
+5.253,7.998
+6.428,7.998
+6.485,8.009
+6.534,8.042
+6.566,8.090
+6.578,8.148
+6.578,8.448
+6.566,8.505
+6.534,8.554
+6.485,8.586
+6.428,8.598
+5.253,8.598
+5.195,8.586
+5.147,8.554
+5.114,8.505
+5.103,8.448
+Z" /> 
+<path style="fill:#C83434; fill-opacity:1.000; stroke:none;fill-rule:evenodd;"
+d="M 6.978,7.198
+6.989,7.140
+7.022,7.092
+7.070,7.059
+7.128,7.048
+8.303,7.048
+8.360,7.059
+8.409,7.092
+8.441,7.140
+8.453,7.198
+8.453,7.498
+8.441,7.555
+8.409,7.604
+8.360,7.636
+8.303,7.648
+7.128,7.648
+7.070,7.636
+7.022,7.604
+6.989,7.555
+6.978,7.498
+Z" /> 
+<path style="fill:#C83434; fill-opacity:1.000; stroke:none;fill-rule:evenodd;"
+d="M 2.003,8.573
+1.926,8.558
+1.861,8.514
+1.818,8.449
+1.803,8.373
+1.803,7.973
+1.818,7.896
+1.861,7.831
+1.926,7.788
+2.003,7.773
+2.553,7.773
+2.629,7.788
+2.694,7.831
+2.738,7.896
+2.753,7.973
+2.753,8.373
+2.738,8.449
+2.694,8.514
+2.629,8.558
+2.553,8.573
+Z" /> 
+<path style="fill:#C83434; fill-opacity:1.000; stroke:none;fill-rule:evenodd;"
+d="M 2.003,6.923
+1.926,6.908
+1.861,6.864
+1.818,6.799
+1.803,6.723
+1.803,6.323
+1.818,6.246
+1.861,6.181
+1.926,6.138
+2.003,6.123
+2.553,6.123
+2.629,6.138
+2.694,6.181
+2.738,6.246
+2.753,6.323
+2.753,6.723
+2.738,6.799
+2.694,6.864
+2.629,6.908
+2.553,6.923
+Z" /> 
+</g>
+<g style="fill:none; 
+stroke:#F2EDA1; stroke-width:0.120; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<path d="M4.418 1.848
+L4.418 3.848
+" />
+<path d="M4.418 1.848
+L8.428 1.848
+" />
+<path d="M4.418 3.848
+L8.428 3.848
+" />
+<path d="M6.018 5.788
+L7.538 5.788
+" />
+<path d="M6.018 5.838
+L6.018 5.788
+" />
+<path d="M6.018 7.738
+L6.018 6.958
+" />
+<path d="M6.018 8.908
+L6.018 8.858
+" />
+<path d="M7.538 5.788
+L7.538 6.788
+" />
+<path d="M7.538 7.908
+L7.538 8.908
+" />
+<path d="M7.538 8.908
+L6.018 8.908
+" />
+<path style="fill:none; 
+stroke:#F2EDA1; stroke-width:0.120; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill:none"
+d="M 5.478,6.968
+5.718,7.298
+5.238,7.298
+Z" /> 
+<path style="fill:#F2EDA1; fill-opacity:1.000; stroke:none;fill-rule:evenodd;"
+d="M 5.718,7.298
+5.238,7.298
+5.478,6.968
+Z" /> 
+</g>
+<g style="fill:none; 
+stroke:#F2EDA1; stroke-width:0.120; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<path d="M1.755 7.585
+L1.755 7.111
+" />
+<path d="M2.800 7.585
+L2.800 7.111
+" />
+</g>
+<g style="fill:none; 
+stroke:#FF26E2; stroke-width:0.050; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;">
+<path d="M4.428 1.698
+L4.428 3.998
+" />
+<path d="M4.428 1.698
+L9.128 1.698
+" />
+<path d="M9.128 1.698
+L9.128 3.998
+" />
+<path d="M9.128 3.998
+L4.428 3.998
+" />
+<path d="M4.848 5.848
+L5.878 5.848
+" />
+<path d="M4.848 6.958
+L4.848 5.848
+" />
+<path d="M4.848 7.738
+L5.878 7.738
+" />
+<path d="M4.848 8.848
+L4.848 7.738
+" />
+<path d="M5.878 5.648
+L7.678 5.648
+" />
+<path d="M5.878 5.848
+L5.878 5.648
+" />
+<path d="M5.878 6.958
+L4.848 6.958
+" />
+<path d="M5.878 7.738
+L5.878 6.958
+" />
+<path d="M5.878 8.848
+L4.848 8.848
+" />
+<path d="M5.878 9.048
+L5.878 8.848
+" />
+<path d="M7.678 5.648
+L7.678 6.798
+" />
+<path d="M7.678 6.798
+L8.708 6.798
+" />
+<path d="M7.678 7.898
+L7.678 9.048
+" />
+<path d="M7.678 9.048
+L5.878 9.048
+" />
+<path d="M8.708 6.798
+L8.708 7.898
+" />
+<path d="M8.708 7.898
+L7.678 7.898
+" />
+<path style="fill:none; 
+stroke:#FF26E2; stroke-width:0.050; stroke-opacity:1; 
+stroke-linecap:round; stroke-linejoin:round;fill:none"
+d="M 1.548,5.868
+3.008,5.868
+3.008,8.828
+1.548,8.828
+Z" /> 
+</g> 
+</svg>
