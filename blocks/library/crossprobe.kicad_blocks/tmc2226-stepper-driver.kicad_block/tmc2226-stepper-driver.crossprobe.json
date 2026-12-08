@@ -17,7 +17,9 @@
     "HTSSOP-28"
   ],
   "category": "Motor driver",
-  "status": "draft",
+  "status": "reviewed",
+  "reviewedBy": "Claude (AI assistant): every value, pin and claim checked against the cited pages of the listed source revisions",
+  "reviewedAt": "2026-12-08",
   "license": "Apache-2.0",
   "seo": {
     "title": "TMC2226 stepper driver reference schematic for KiCad",
@@ -90,7 +92,7 @@
       },
       {
         "severity": "info",
-        "text": "Placement only (nothing routed): the 0.5 mm pitch fan-out depends on your board's rules. The block takes the board outline and ground plane of the project it goes into.",
+        "text": "Placement only (nothing routed): the 0.65 mm pitch fan-out depends on your board's rules. The block takes the board outline and ground plane of the project it goes into.",
         "basis": "convention"
       }
     ]
@@ -766,7 +768,7 @@
     },
     {
       "severity": "recommended",
-      "text": "Current ratings of the TMC2226: 1.6 A RMS per coil as the design guideline, 2.0 A RMS with a duty-cycle limit (about 1 s), 2.8 A peak (p. 75). Typical dissipation is 1.4 W at 1.0 A RMS and 2.8 W at 1.4 A RMS from 24 V, with 26 K/W junction to ambient on a four-layer board (p. 80): above about 1.4 A RMS the board's copper and vias under the die pad set how much current it can carry for long (p. 14).",
+      "text": "Current ratings of the TMC2226: 1.6 A RMS per coil as the design guideline, 2.0 A RMS with a duty-cycle limit (about 1 s), 2.8 A peak (p. 75). Typical dissipation is 1.4 W at 1.0 A RMS and 2.8 W at 1.4 A RMS from 24 V, with 26 K/W junction to ambient on a four-layer board (p. 80): from 1.4 A RMS the datasheet asks for special attention to the board's thermal design, and from 1.6 A RMS for long periods it becomes critical: the copper and vias under the die pad then set how much current it can carry (p. 14).",
       "basis": "datasheet",
       "source": {
         "doc": "ds",

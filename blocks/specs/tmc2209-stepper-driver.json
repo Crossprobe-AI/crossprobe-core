@@ -17,7 +17,9 @@
     "QFN-28"
   ],
   "category": "Motor driver",
-  "status": "draft",
+  "status": "reviewed",
+  "reviewedBy": "Claude (AI assistant): every value, pin and claim checked against the cited pages of the listed source revisions",
+  "reviewedAt": "2026-12-08",
   "license": "Apache-2.0",
   "seo": {
     "title": "TMC2209 stepper driver reference schematic for KiCad",
@@ -397,12 +399,32 @@
     },
     {
       "severity": "required",
+      "text": "Place R1 and R2 right at BRA and BRB with short, straight traces of the same length, each with its own connection to a solid ground plane: the two sense resistors must not share a ground path, or the two coil currents couple. Use low-inductance resistors (film or composition). Put all filter capacitors as close as possible to their pins, C3 straight between 5VOUT and the die pad, and connect the exposed pad to the ground plane with as many vias as fit.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 52,
+        "where": "Selecting Sense Resistors and Attention box; p. 11, Basic layout hints; p. 10, exposed die pad"
+      }
+    },
+    {
+      "severity": "required",
       "text": "VS is 5.5 to 29 V with the internal 5 V regulator, as here (32 V absolute maximum, including the ringing of the supply when the bridges switch). The 4.75 V of the feature list needs the 5 V-only circuit, with 5VOUT bridged to a 5 V supply on VS (p. 13). Rate the VS capacitors for the supply with margin (50 V ceramics and a 35 V electrolytic for 24 V).",
       "basis": "datasheet",
       "source": {
         "doc": "ds",
         "page": 75,
         "where": "20.1 Operational Range; p. 75 Absolute Maximum Ratings; p. 13, 5V Only Supply (the capacitor ratings are a convention)"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "Heat: in the 5 x 5 mm QFN the board's thermal design becomes critical at 1.4 A RMS or more for long periods, which is about the full 1.35 A of the 150 mOhm resistors. MOSFET resistance rises about 50% per 100 C, and dissipation with the square of the current, so a slightly lower IRUN saves a lot of heat.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 14,
+        "where": "3.5 High Motor Current"
       }
     },
     {

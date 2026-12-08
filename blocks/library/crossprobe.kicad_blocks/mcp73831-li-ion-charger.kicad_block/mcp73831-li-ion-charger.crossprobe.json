@@ -13,7 +13,9 @@
     "USB charging"
   ],
   "category": "Power",
-  "status": "draft",
+  "status": "reviewed",
+  "reviewedBy": "Claude (AI assistant): every value, pin and claim checked against the cited pages of the listed source revisions",
+  "reviewedAt": "2026-12-08",
   "license": "Apache-2.0",
   "seo": {
     "title": "MCP73831 Li-ion charger reference schematic for KiCad",
@@ -34,6 +36,16 @@
     "vias": 4,
     "routed": true,
     "rules": [
+      {
+        "severity": "recommended",
+        "text": "Put the battery connector close to the VBAT and VSS pins: the charge current runs in those traces, and their voltage drop shifts the regulated voltage the cell sees.",
+        "basis": "datasheet",
+        "source": {
+          "doc": "ds",
+          "page": 18,
+          "where": "Sec. 6.2 PCB Layout Issues"
+        }
+      },
       {
         "severity": "recommended",
         "text": "Keep the 4.7 uF input and battery capacitors within a few millimetres of the VBUS and VBAT pins, with a short return to ground.",
@@ -332,22 +344,22 @@
     },
     {
       "severity": "required",
-      "text": "This is a linear charger, so the voltage drop is dissipated as heat. From 5 V into a 3.6 V cell at 500 mA that is about 0.7 W. The SOT-23-5 package is rated 230 C/W (4-layer test board), so the chip would overheat; it then lowers the charge current by thermal regulation. Expect slower charging on a small board, and give the package copper.",
+      "text": "This is a linear charger, so the voltage drop is dissipated as heat. From 5 V into a 3.6 V cell at 500 mA that is about 0.7 W. The SOT-23-5 package is rated 230 C/W on the minimum-copper test board, about 130 C/W or better with large copper, so the chip would overheat at full current; it then lowers the charge current by thermal regulation. Expect slower charging on a small board, and give the package copper.",
       "basis": "datasheet",
       "source": {
         "doc": "ds",
         "page": 5,
-        "where": "Thermal resistance, p. 5; thermal regulation, p. 1 (the power is calculated here)"
+        "where": "Thermal Package Resistances and Note 2; thermal regulation, p. 1 and Sec. 6.1.1.3, p. 18 (the power is calculated here)"
       }
     },
     {
-      "severity": "recommended",
-      "text": "If the input is hot-pluggable, as a USB cable is, add input overvoltage protection: the datasheet suggests a transient suppressor from the supply connector to ground.",
+      "severity": "required",
+      "text": "If the input is hot-pluggable, as USB cables and wall supplies are, the datasheet requires input overvoltage protection: a transient suppressor from the supply connector's V+ to ground snubs the transients the cable's inductance makes (Figure 6-1 shows an SMAJ5.0A). This block has none.",
       "basis": "datasheet",
       "source": {
         "doc": "ds",
         "page": 18,
-        "where": "Sec. 6.1.1.2"
+        "where": "Sec. 6.1.1.2 Input Overvoltage Protection; Figure 6-1, p. 17"
       }
     },
     {

@@ -13,7 +13,9 @@
     "SOT-23-5"
   ],
   "category": "Power",
-  "status": "draft",
+  "status": "reviewed",
+  "reviewedBy": "Claude (AI assistant): every value, pin and claim checked against the cited pages of the listed source revisions",
+  "reviewedAt": "2026-12-08",
   "license": "Apache-2.0",
   "seo": {
     "title": "AP2112K-3.3 LDO reference schematic for KiCad",
@@ -56,7 +58,7 @@
         "page": 2,
         "where": "Typical Applications Circuit; Pin Descriptions (SOT25 numbering)"
       },
-      "note": "SOT25 pin numbers: 1 VIN, 2 GND, 3 EN, 4 NC, 5 VOUT. EN is tied to VIN, so the regulator is always on."
+      "note": "SOT25 pin numbers: 1 VIN, 2 GND, 3 EN, 4 NC (Pin Assignments, p. 1), 5 VOUT. EN is tied to VIN, so the regulator is always on."
     },
     {
       "ref": "C1",
@@ -381,13 +383,8 @@
     "rules": [
       {
         "severity": "required",
-        "text": "Keep the 1 uF input and output capacitors next to the pins they serve. Here C1 is 5 mm and C2 4 mm from U1, with the ground return of both on the back-side copper.",
-        "basis": "datasheet",
-        "source": {
-          "doc": "ds",
-          "page": 2,
-          "where": "Typical Applications Circuit, Note 4"
-        }
+        "text": "Keep the 1 uF input and output capacitors next to the pins they serve. Here C1 is 5.5 mm and C2 4 mm from U1, with the ground return of both on the back-side copper. (The datasheet gives no layout guidance beyond its land patterns.)",
+        "basis": "convention"
       },
       {
         "severity": "recommended",

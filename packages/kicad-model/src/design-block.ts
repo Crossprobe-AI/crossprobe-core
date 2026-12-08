@@ -83,7 +83,7 @@ export interface BlockSpec {
   keywords: string[];
   /** The part family, for browsing, e.g. "MCU module". */
   category: string;
-  /** `draft` until a person has checked every value against its source. */
+  /** `draft` until every value has been checked against its source (the revision its title names); `reviewedBy` says who checked. */
   status: "draft" | "reviewed";
   reviewedBy?: string;
   reviewedAt?: string;

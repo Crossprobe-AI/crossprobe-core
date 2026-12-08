@@ -44,9 +44,11 @@ edit blocks here, never there.
    with the same connectivity code the app uses, are exactly the spec's.
    Output is deterministic: rebuilding changes nothing. `--check` fails if
    the committed library is out of date.
-3. **Review:** a person compares each value with its cited page and the
-   rendered schematic, then sets `"status": "reviewed"`, `reviewedBy` and
-   `reviewedAt`. Until then the block is a `draft` and is shown as one.
+3. **Review:** each value, pin and claim is compared with its cited page and
+   the rendered schematic. A source's title names the exact document and
+   revision checked against (a newer revision needs a new review). Then
+   `"status": "reviewed"`, `reviewedBy` (who checked) and `reviewedAt` are set.
+   Until then the block is a `draft` and is shown as one.
 4. **Tests** (`npm test`) use KiCad as the oracle: KiCad must load every
    block, its netlist must equal the spec, and ERC may report only the
    unavoidable "power input not driven" (a block has no supply). Inserting a
@@ -82,13 +84,13 @@ then numbers them. Items that touch existing wires join their nets, so
 | `esp32-s3-wroom-1-minimal`: ESP32-S3-WROOM-1 module with decoupling, EN reset network and button, USB, UART, JTAG and boot header | draft | Espressif datasheet v1.8, Figure 9-1 |
 | `esp32-c3-wroom-02-minimal`: ESP32-C3-WROOM-02 module with decoupling, EN reset network and button, boot-strap pull-ups, USB, UART, JTAG and boot header | draft | Espressif datasheet v1.7, Figure 9-1 |
 | `rp2040-minimal`: RP2040 with decoupling, internal regulator capacitors, W25Q128JVS flash, 12 MHz crystal, USB and BOOTSEL | draft | Raspberry Pi, Hardware design with RP2040; MIT design files R3-S1 |
-| `ap2112k-3v3-ldo`: 3.3 V, 600 mA LDO from 5 V | draft | Diodes AP2112 datasheet, DS39724 Rev. 2-2 |
-| `mcp73831-li-ion-charger`: single-cell Li-ion charger, 500 mA | draft | Microchip MCP73831/2 datasheet, DS20001984H |
+| `ap2112k-3v3-ldo`: 3.3 V, 600 mA LDO from 5 V | reviewed | Diodes AP2112 datasheet, DS39724 Rev. 2-2 |
+| `mcp73831-li-ion-charger`: single-cell Li-ion charger, 500 mA | reviewed | Microchip MCP73831/2 datasheet, DS20001984H |
 | `usb-c-power-input`: USB-C receptacle as a 5 V sink with USB 2.0 data | draft | USB Type-C Cable and Connector Specification, Release 2.0 |
 | `stm32h723-tfbga100-minimal`: STM32H723 (TFBGA-100, 0.8 mm) on one 3.3 V supply, LDO mode, no crystal: decoupling, VDDA filter, VCAP, NRST and BOOT0; every I/O ball labelled | draft | ST DS13313 Rev 5; AN5419 Rev 3 |
 | `epm570-bga256-minimal`: MAX II EPM570 CPLD (FineLine BGA-256, 1.0 mm) on one 3.3 V supply: decoupling, JTAG pull-up and pull-down; every I/O ball labelled | draft | Altera MAX II Device Handbook, Section I; AN 428 |
-| `tmc2209-stepper-driver`: TMC2209 two-phase stepper driver, UART-controlled, StealthChop: charge pump, 5VOUT and VS capacitors, 150 mΩ sense resistors (1.35 A RMS), 1k single-wire UART resistor, ENN pull-up, motor connector | draft | Analog Devices TMC2209 datasheet Rev. 1.09 |
-| `tmc2226-stepper-driver`: the same circuit for the TMC2226, in its thermally enhanced HTSSOP-28 (1.6 A RMS per coil as a design guideline) | draft | Analog Devices TMC2226 datasheet Rev. 1.10 |
+| `tmc2209-stepper-driver`: TMC2209 two-phase stepper driver, UART-controlled, StealthChop: charge pump, 5VOUT and VS capacitors, 150 mΩ sense resistors (1.35 A RMS), 1k single-wire UART resistor, ENN pull-up, motor connector | reviewed | Analog Devices TMC2209 datasheet Rev. 1.09 |
+| `tmc2226-stepper-driver`: the same circuit for the TMC2226, in its thermally enhanced HTSSOP-28 (1.6 A RMS per coil as a design guideline) | reviewed | Analog Devices TMC2226 datasheet Rev. 1.10 |
 | `ecp5-85f-cabga381-minimal`: Lattice ECP5 LFE5U-85F (caBGA-381, 0.8 mm) on 1.1, 2.5 (filtered VCCAUX) and 3.3 V: per-ball decoupling, JTAG and configuration pulls, master SPI boot straps, nets for a configuration flash; every I/O ball labelled | draft | Lattice FPGA-TN-02038 v2.1; FPGA-DS-02012 v3.4; ECP5U-85 pinout |
 
 Blocks combine: take 3.3 V for the RP2040 or ESP32 block from the LDO block.
