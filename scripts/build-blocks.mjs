@@ -49,7 +49,7 @@ function writeWeb(webDir) {
     writeFileSync(join(webDir, `${id}.kicad_sch`), readFileSync(join(dir, `${id}.kicad_sch`)));
     if (existsSync(join(dir, `${id}.kicad_pcb`))) writeFileSync(join(webDir, `${id}.kicad_pcb`), readFileSync(join(dir, `${id}.kicad_pcb`)));
     writeFileSync(join(webDir, `${id}.crossprobe.json`), JSON.stringify(m));
-    index.push({ id, title: m.title, description: m.description, category: m.category, status: m.status, keywords: m.keywords, license: m.license, reviewedBy: m.reviewedBy, reviewedAt: m.reviewedAt, parts: m.parts.length, checklist: m.checklist.length });
+    index.push({ id, title: m.title, description: m.description, category: m.category, status: m.status, keywords: m.keywords, license: m.license, checkedBy: m.checkedBy, checkedAt: m.checkedAt, reviewedBy: m.reviewedBy, reviewedAt: m.reviewedAt, parts: m.parts.length, checklist: m.checklist.length });
   }
   writeFileSync(join(webDir, "index.json"), JSON.stringify(index));
   console.log(`web: ${ids.length} block(s) written to ${webDir}`);

@@ -7,7 +7,7 @@
 	(title_block
 		(title "3.3 V LDO from 5 V (AP2112K-3.3)")
 		(company "Crossprobe design block")
-		(comment 1 "Status: reviewed")
+		(comment 1 "Status: checked")
 	)
 	(lib_symbols
 		(symbol "Regulator_Linear:AP2112K-3.3"

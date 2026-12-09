@@ -7,7 +7,7 @@
 	(title_block
 		(title "GNSS receiver with active-antenna supply (u-blox MAX-M10S)")
 		(company "Crossprobe design block")
-		(comment 1 "Status: reviewed")
+		(comment 1 "Status: checked")
 	)
 	(lib_symbols
 		(symbol "RF_GPS:MAX-M10S"

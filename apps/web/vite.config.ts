@@ -61,7 +61,7 @@ function blocks(): Plugin {
                 .sort()
                 .map((id) => {
                   const m = JSON.parse(read(id, ".crossprobe.json") ?? "{}");
-                  return { id, title: m.title, description: m.description, category: m.category, status: m.status, keywords: m.keywords, license: m.license, reviewedBy: m.reviewedBy, reviewedAt: m.reviewedAt, parts: m.parts?.length ?? 0, checklist: m.checklist?.length ?? 0 };
+                  return { id, title: m.title, description: m.description, category: m.category, status: m.status, keywords: m.keywords, license: m.license, checkedBy: m.checkedBy, checkedAt: m.checkedAt, reviewedBy: m.reviewedBy, reviewedAt: m.reviewedAt, parts: m.parts?.length ?? 0, checklist: m.checklist?.length ?? 0 };
                 })
             : [];
           return send(200, JSON.stringify(index), "application/json");

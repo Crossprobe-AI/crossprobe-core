@@ -7,7 +7,7 @@
 	(title_block
 		(title "ESP32-C3-WROOM-02 minimal system")
 		(company "Crossprobe design block")
-		(comment 1 "Status: reviewed")
+		(comment 1 "Status: checked")
 	)
 	(lib_symbols
 		(symbol "RF_Module:ESP32-C3-WROOM-02"

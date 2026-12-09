@@ -83,8 +83,15 @@ export interface BlockSpec {
   keywords: string[];
   /** The part family, for browsing, e.g. "MCU module". */
   category: string;
-  /** `draft` until every value has been checked against its source (the revision its title names); `reviewedBy` says who checked. */
-  status: "draft" | "reviewed";
+  /**
+   * `draft` until every value has been checked against its source (the revision its title names).
+   * `checked` when an AI assistant has checked them (`checkedBy`, `checkedAt`); `reviewed` only when a
+   * person has (`reviewedBy`, `reviewedAt`). Only a reviewed block drops the reminder to compare its
+   * values with the datasheet.
+   */
+  status: "draft" | "checked" | "reviewed";
+  checkedBy?: string;
+  checkedAt?: string;
   reviewedBy?: string;
   reviewedAt?: string;
   /** SPDX identifier of the block's own license. */
@@ -728,6 +735,8 @@ export interface BlockManifest {
   keywords: string[];
   category: string;
   status: BlockSpec["status"];
+  checkedBy?: string;
+  checkedAt?: string;
   reviewedBy?: string;
   reviewedAt?: string;
   license: string;
@@ -777,6 +786,8 @@ export function blockManifest(spec: BlockSpec, symbols?: SymbolLibraryText, pcb?
     keywords: spec.keywords,
     category: spec.category,
     status: spec.status,
+    ...(spec.checkedBy ? { checkedBy: spec.checkedBy } : {}),
+    ...(spec.checkedAt ? { checkedAt: spec.checkedAt } : {}),
     ...(spec.reviewedBy ? { reviewedBy: spec.reviewedBy } : {}),
     ...(spec.reviewedAt ? { reviewedAt: spec.reviewedAt } : {}),
     license: spec.license,
@@ -817,6 +828,7 @@ export function checkSpecCitations(spec: BlockSpec): string[] {
     if (c.source && !docs.has(c.source.doc)) problems.push(`Checklist "${c.text.slice(0, 40)}…": unknown source document "${c.source.doc}"`);
   }
   if (spec.status === "reviewed" && (!spec.reviewedBy || !spec.reviewedAt)) problems.push("status is reviewed, but reviewedBy/reviewedAt are missing");
+  if (spec.status === "checked" && (!spec.checkedBy || !spec.checkedAt)) problems.push("status is checked, but checkedBy/checkedAt are missing");
   return problems;
 }
 

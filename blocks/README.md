@@ -44,11 +44,15 @@ edit blocks here, never there.
    with the same connectivity code the app uses, are exactly the spec's.
    Output is deterministic: rebuilding changes nothing. `--check` fails if
    the committed library is out of date.
-3. **Review:** each value, pin and claim is compared with its cited page and
-   the rendered schematic. A source's title names the exact document and
-   revision checked against (a newer revision needs a new review). Then
-   `"status": "reviewed"`, `reviewedBy` (who checked) and `reviewedAt` are set.
-   Until then the block is a `draft` and is shown as one.
+3. **Review:** a person compares each value, pin and claim with its cited
+   page and the rendered schematic. A source's title names the exact document
+   and revision checked against (a newer revision needs a new review). Then
+   `"status": "reviewed"`, `reviewedBy` (who reviewed) and `reviewedAt` are
+   set. When an AI assistant has done that check against the cited revisions,
+   the block is `"status": "checked"` instead, with `checkedBy` (naming the
+   assistant) and `checkedAt`: it is no longer shown as a draft, but it is not
+   reviewed, and the app still asks you to compare its values with the
+   datasheet. A block that has had neither is a `draft` and is shown as one.
 4. **Tests** (`npm test`) use KiCad as the oracle: KiCad must load every
    block, its netlist must equal the spec, and ERC may report only the
    unavoidable "power input not driven" (a block has no supply). Inserting a
@@ -81,20 +85,20 @@ then numbers them. Items that touch existing wires join their nets, so
 
 | Block | Status | Source |
 |---|---|---|
-| `esp32-s3-wroom-1-minimal`: ESP32-S3-WROOM-1 module with decoupling, EN reset network and button, USB, UART, JTAG and boot header | reviewed | Espressif ESP32-S3-WROOM-1 & WROOM-1U datasheet v1.8 |
-| `esp32-c3-wroom-02-minimal`: ESP32-C3-WROOM-02 module with decoupling, EN reset network and button, boot-strap pull-ups, USB, UART, JTAG and boot header | reviewed | Espressif ESP32-C3-WROOM-02 & WROOM-02U datasheet v1.7 |
+| `esp32-s3-wroom-1-minimal`: ESP32-S3-WROOM-1 module with decoupling, EN reset network and button, USB, UART, JTAG and boot header | checked | Espressif ESP32-S3-WROOM-1 & WROOM-1U datasheet v1.8 |
+| `esp32-c3-wroom-02-minimal`: ESP32-C3-WROOM-02 module with decoupling, EN reset network and button, boot-strap pull-ups, USB, UART, JTAG and boot header | checked | Espressif ESP32-C3-WROOM-02 & WROOM-02U datasheet v1.7 |
 | `rp2040-minimal`: RP2040 with decoupling, internal regulator capacitors, W25Q128JVS flash, 12 MHz crystal, USB and BOOTSEL | draft | Raspberry Pi, Hardware design with RP2040; MIT design files R3-S1 |
-| `ap2112k-3v3-ldo`: 3.3 V LDO from 5 V, rated 600 mA (about 300 mA from 5 V in SOT25 without extra copper) | reviewed | Diodes AP2112 datasheet, DS39724 Rev. 2-2 |
-| `mcp73831-li-ion-charger`: single-cell Li-ion charger, 500 mA (add an input transient suppressor for a hot-pluggable input) | reviewed | Microchip MCP73831/2 datasheet, DS20001984H |
-| `usb-c-power-input`: USB-C receptacle as a 5 V sink with USB 2.0 data | reviewed | USB Type-C Cable and Connector Specification, Release 2.0 (August 2019) |
+| `ap2112k-3v3-ldo`: 3.3 V LDO from 5 V, rated 600 mA (about 300 mA from 5 V in SOT25 without extra copper) | checked | Diodes AP2112 datasheet, DS39724 Rev. 2-2 |
+| `mcp73831-li-ion-charger`: single-cell Li-ion charger, 500 mA (add an input transient suppressor for a hot-pluggable input) | checked | Microchip MCP73831/2 datasheet, DS20001984H |
+| `usb-c-power-input`: USB-C receptacle as a 5 V sink with USB 2.0 data | checked | USB Type-C Cable and Connector Specification, Release 2.0 (August 2019) |
 | `stm32h723-tfbga100-minimal`: STM32H723 (TFBGA-100, 0.8 mm) on one 3.3 V supply, LDO mode, no crystal: decoupling, VDDA filter, VCAP, NRST and BOOT0; every I/O ball labelled | draft | ST DS13313 Rev 5; AN5419 Rev 3 |
 | `epm570-bga256-minimal`: MAX II EPM570 CPLD (FineLine BGA-256, 1.0 mm) on one 3.3 V supply: decoupling, JTAG pull-up and pull-down; every I/O ball labelled | draft | Altera MAX II Device Handbook, Section I; AN 428 |
-| `tmc2209-stepper-driver`: TMC2209 two-phase stepper driver, UART-controlled, StealthChop: charge pump, 5VOUT and VS capacitors, 150 mΩ sense resistors (1.35 A RMS), 1k single-wire UART resistor, ENN pull-up, motor connector | reviewed | Analog Devices TMC2209 datasheet Rev. 1.09 |
-| `tmc2226-stepper-driver`: the same circuit for the TMC2226, in its thermally enhanced HTSSOP-28 (1.6 A RMS per coil as a design guideline) | reviewed | Analog Devices TMC2226 datasheet Rev. 1.10 |
+| `tmc2209-stepper-driver`: TMC2209 two-phase stepper driver, UART-controlled, StealthChop: charge pump, 5VOUT and VS capacitors, 150 mΩ sense resistors (1.35 A RMS), 1k single-wire UART resistor, ENN pull-up, motor connector | checked | Analog Devices TMC2209 datasheet Rev. 1.09 |
+| `tmc2226-stepper-driver`: the same circuit for the TMC2226, in its thermally enhanced HTSSOP-28 (1.6 A RMS per coil as a design guideline) | checked | Analog Devices TMC2226 datasheet Rev. 1.10 |
 | `ecp5-85f-cabga381-minimal`: Lattice ECP5 LFE5U-85F (caBGA-381, 0.8 mm) on 1.1, 2.5 (filtered VCCAUX) and 3.3 V: per-ball decoupling, JTAG and configuration pulls, master SPI boot straps, nets for a configuration flash; every I/O ball labelled | draft | Lattice FPGA-TN-02038 v2.1; FPGA-DS-02012 v3.4; ECP5U-85 pinout |
 | `li-ion-load-sharing`: load sharing for a Li-ion charger: the system runs from USB through a Schottky diode while a P-MOSFET disconnects the cell, and from the cell when USB is gone | draft (no MOSFET datasheet checked) | Microchip AN1149, DS01149A |
-| `tps63001-buck-boost-3v3`: 3.3 V buck-boost from 1.8 to 5.5 V (a Li-ion cell, or 5 V through a diode): 1200 mA in step-down, 800 mA in boost | reviewed | TI TPS6300x datasheet, SLVS520C |
-| `max-m10s-gnss-active-antenna`: u-blox MAX-M10S GNSS on 3.3 V (VIO_SEL open), with the active-antenna supply from VCC_RF (10 Ω, 27 nH, 10 nF) and a U.FL connector | reviewed | u-blox MAX-M10S Integration manual, UBX-20053088 R05 |
+| `tps63001-buck-boost-3v3`: 3.3 V buck-boost from 1.8 to 5.5 V (a Li-ion cell, or 5 V through a diode): 1200 mA in step-down, 800 mA in boost | checked | TI TPS6300x datasheet, SLVS520C |
+| `max-m10s-gnss-active-antenna`: u-blox MAX-M10S GNSS on 3.3 V (VIO_SEL open), with the active-antenna supply from VCC_RF (10 Ω, 27 nH, 10 nF) and a U.FL connector | checked | u-blox MAX-M10S Integration manual, UBX-20053088 R05 |
 | `sx1262-lora-ipd-front-end`: SX1262 LoRa transceiver, 862 to 928 MHz, with Johanson's 0900FM15K0039 matching filter, DC-DC, TCXO on DIO3 and antenna-switch control on DIO2 | draft (VR_PA feed and decoupling values to fill in) | Semtech SX1261/2 datasheet Rev. 1.2; AN1200.40 Rev 1.1; Johanson 0900FM15K0039 datasheet Rev. 2.0; Johanson AN101 Rev. 1.1 |
 
 Blocks combine: take 3.3 V for the RP2040 or ESP32 block from the LDO block.

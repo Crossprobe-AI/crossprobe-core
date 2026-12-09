@@ -7,7 +7,7 @@
 	(title_block
 		(title "3.3 V buck-boost from a Li-ion cell or USB (TPS63001)")
 		(company "Crossprobe design block")
-		(comment 1 "Status: reviewed")
+		(comment 1 "Status: checked")
 	)
 	(lib_symbols
 		(symbol "Regulator_Switching:TPS63001"

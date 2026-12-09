@@ -502,7 +502,13 @@ export function App() {
       blockManifest(id).then(
         (m) =>
           open(() => fromBlock(id), undefined, `block=${id}`).then(() => {
-            setStatus(m.status === "draft" ? `New project from “${m.title}”. This block is a draft: check its values against the datasheet.` : `New project from “${m.title}”.`);
+            setStatus(
+              m.status === "draft"
+                ? `New project from “${m.title}”. This block is a draft: check its values against the datasheet.`
+                : m.status === "checked"
+                  ? `New project from “${m.title}”. This block was checked by an AI assistant, not reviewed by a person: check its values against the datasheet.`
+                  : `New project from “${m.title}”.`,
+            );
             setTimeout(() => setStatus(undefined), 12000);
           }),
         (e) => setError((e as Error).message),

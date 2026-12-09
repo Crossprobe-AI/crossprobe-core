@@ -7,7 +7,7 @@
 	(title_block
 		(title "Stepper motor driver (TMC2226, UART)")
 		(company "Crossprobe design block")
-		(comment 1 "Status: reviewed")
+		(comment 1 "Status: checked")
 	)
 	(lib_symbols
 		(symbol "Driver_Motor:TMC2226-SA"

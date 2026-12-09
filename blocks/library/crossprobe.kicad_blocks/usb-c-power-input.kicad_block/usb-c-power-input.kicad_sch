@@ -7,7 +7,7 @@
 	(title_block
 		(title "USB-C power input (5 V, USB 2.0)")
 		(company "Crossprobe design block")
-		(comment 1 "Status: reviewed")
+		(comment 1 "Status: checked")
 	)
 	(lib_symbols
 		(symbol "Connector:USB_C_Receptacle_USB2.0_16P"

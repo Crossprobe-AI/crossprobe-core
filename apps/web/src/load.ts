@@ -429,9 +429,11 @@ export interface BlockSummary {
   title: string;
   description: string;
   category: string;
-  status: "draft" | "reviewed";
+  status: "draft" | "checked" | "reviewed";
   keywords: string[];
   license: string;
+  checkedBy?: string;
+  checkedAt?: string;
   reviewedBy?: string;
   reviewedAt?: string;
   parts: number;

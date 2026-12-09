@@ -13,9 +13,7 @@
     "SOT-23-5"
   ],
   "category": "Power",
-  "status": "reviewed",
-  "reviewedBy": "Claude (AI assistant): every value, pin and claim checked against the cited pages of the listed source revisions",
-  "reviewedAt": "2026-12-08",
+  "status": "checked",
   "license": "Apache-2.0",
   "seo": {
     "title": "AP2112K-3.3 LDO reference schematic for KiCad",
