@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.0](https://github.com/Crossprobe-AI/crossprobe-core/compare/v0.5.0...v0.6.0) (2026-12-09)
+
+
+### Features
+
+* **design-spec, autoroute:** slash net names, plane vias for a current; routing deadlines on a work clock ([#239](https://github.com/Crossprobe-AI/crossprobe-core/issues/239)) ([a3da1a8](https://github.com/Crossprobe-AI/crossprobe-core/commit/a3da1a8b58962a2e65ad6d11a7e4c9a3ce6d378e))
+
+
+### Bug Fixes
+
+* **blocks:** checkedBy names only the checker ([#237](https://github.com/Crossprobe-AI/crossprobe-core/issues/237)) ([89e66ac](https://github.com/Crossprobe-AI/crossprobe-core/commit/89e66acb4cd4f68dbfaf65ad4b92f4660c1f0b82)), closes [#235](https://github.com/Crossprobe-AI/crossprobe-core/issues/235)
+
 ## [0.5.0](https://github.com/Crossprobe-AI/crossprobe-core/compare/v0.4.0...v0.5.0) (2026-12-09)
 
 
