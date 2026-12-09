@@ -536,10 +536,39 @@ function reachable(g: Grid, masks: Uint8Array[], via: Uint8Array | undefined, st
  * distance to the goal round every obstacle, so it heads straight for the way round.
  */
 /**
- * When routing must stop (a `Date.now()` time): a search still running then gives up as if it had
+ * When routing must stop (a routeClock time): a search still running then gives up as if it had
  * looked as far as it may. autorouteAll sets it for the length of its run.
  */
 let stopAt = Infinity;
+
+/** Grid cells the searches have expanded, all told: the work withWorkClock measures time in. */
+let workDone = 0;
+let clock: () => number = () => Date.now();
+
+/**
+ * The time routing deadlines are read against: `Date.now()`, or inside withWorkClock a time that
+ * moves only with the router's work. Every deadline the routing takes (autorouteAll's, a route
+ * edit's, stitching's, a design build's) is a time on this clock.
+ */
+export function routeClock(): number {
+  return clock();
+}
+
+/**
+ * Runs `run` with routeClock moving by the router's work, `cellsPerMs` expanded cells a millisecond,
+ * from the time it starts: a deadline then stops routing at the same place on any machine, as a test
+ * of a time-limited build needs. Routing is single-threaded, so nothing else moves the count.
+ */
+export function withWorkClock<T>(cellsPerMs: number, run: () => T): T {
+  const before = clock;
+  const start = Date.now(), from = workDone;
+  clock = () => start + (workDone - from) / cellsPerMs;
+  try {
+    return run();
+  } finally {
+    clock = before;
+  }
+}
 
 /**
  * What the router does, step by step, for a picture of it at work (an animation of Route all).
@@ -588,7 +617,7 @@ function search(
   /** A cost for entering each cell, per layer, on top of the distance (see crossings). */
   soft?: Float32Array[],
 ): Array<[number, number]> | undefined {
-  if (Date.now() > stopAt) return undefined;
+  if (clock() > stopAt) return undefined;
   // A goal that is itself shut (a pad inside a keep-out) is known without looking further.
   if (goal.layers.every((l) => masks[l]![goal.cell])) return undefined;
   if (maxExpanded !== undefined) {
@@ -603,7 +632,7 @@ function search(
   // routes are the same.
   if (!reachable(g, masks, via, start, goal)) return undefined;
   const quick = searchWith(g, masks, via, viaCost, start, goal, layerCost, undefined, QUICK, soft);
-  if (quick !== "capped" || Date.now() > stopAt) return quick === "capped" ? undefined : quick;
+  if (quick !== "capped" || clock() > stopAt) return quick === "capped" ? undefined : quick;
   const map = distanceToGoal(g, masks, via, viaCost, goal, layerCost, soft);
   const informed = searchWith(g, masks, via, viaCost, start, goal, layerCost, map, 8 * g.W * g.H * masks.length, soft);
   return informed === "capped" ? undefined : informed;
@@ -808,8 +837,9 @@ function searchWith(
         break;
       }
       if (++expanded > cap) return "capped";
+      workDone++;
       if (watched) trace!.expand?.(l, c);
-      if ((expanded & 4095) === 0 && Date.now() > stopAt) return "capped";
+      if ((expanded & 4095) === 0 && clock() > stopAt) return "capped";
       const base = gs[st]!;
       const i = c % W;
       const j = Math.floor(c / W);
@@ -1474,7 +1504,7 @@ export function autorouteConnection(board: Board, rules: DesignRules, c: { from:
  * ends are normally pads of the net. Returns the route, or which stretch found no way (from point
  * `failed` to the next).
  *
- * `deadline` (a `Date.now()` time): a search still running then gives up, and the stretch it was on
+ * `deadline` (a routeClock time): a search still running then gives up, and the stretch it was on
  * counts as failed, with `late` set. `width`: the track width, in place of the net class's; each run
  * carries it (a neck out of a pad too narrow for it keeps its own).
  */
@@ -1515,7 +1545,7 @@ function through(board: Board, rules: DesignRules, net: string, points: Array<{ 
     const toLayers = b.layer ? [b.layer] : k + 2 < points.length ? layers : undefined;
     const all = plus(items, made);
     const leg = routeWithVias(board, rules, { from: a.at, to: b.at, net, width: w, via: { size: cls.viaDiameter, drill: cls.viaDrill }, layers, fromLayers, toLayers }, all) ?? leavingPads(board, rules, net, a.at, b.at, layers, fromLayers, toLayers, all, w);
-    if (!leg) return Date.now() > deadline ? { failed: k, late: true } : { failed: k };
+    if (!leg) return clock() > deadline ? { failed: k, late: true } : { failed: k };
     // A stretch that goes on on the layer the last one ended on continues its run.
     for (const run of leg.runs) {
       const last = runs.at(-1);
@@ -1688,7 +1718,7 @@ export function routingLayers(board: Board, net: string): string[] {
  * reroute: a connection that failed may lift one of the routes made before it nearby, take the
  * room, and route the lifted one again; that is kept only if both succeed.
  *
- * `deadline` (a `Date.now()` time): no connection is started after it, and the rip-up round is cut
+ * `deadline` (a routeClock time): no connection is started after it, and the rip-up round is cut
  * short; what is not routed by then stays unrouted. The routes made are kept.
  */
 export function autorouteAll(board: Board, rules: DesignRules, connections: Array<{ from: Point; to: Point; net: string }>, deadline = Infinity): Array<MultiLayerRoute | undefined> {
@@ -1701,7 +1731,7 @@ export function autorouteAll(board: Board, rules: DesignRules, connections: Arra
     // pin the pair's two nets routed apart leave room for (a USB-C CC pin among the D+/D- pads, whose
     // duplicated pads then need vias to cross). Then the board is routed again with its pairs apart, and
     // whichever routes more is kept: routing pairs as pairs never routes less than before.
-    if (first.every(Boolean) || Date.now() > deadline || !pairConnections(board, connections).length) return first;
+    if (first.every(Boolean) || clock() > deadline || !pairConnections(board, connections).length) return first;
     const apart = routeAll(board, rules, connections, deadline, false);
     return apart.filter(Boolean).length > first.filter(Boolean).length ? apart : first;
   } finally {
@@ -1712,7 +1742,7 @@ export function autorouteAll(board: Board, rules: DesignRules, connections: Arra
 }
 
 function routeAll(board: Board, rules: DesignRules, connections: Array<{ from: Point; to: Point; net: string }>, deadline: number, pairs: boolean): Array<MultiLayerRoute | undefined> {
-  const late = () => Date.now() > deadline;
+  const late = () => clock() > deadline;
   const base = copperItems(board);
   const routes: Array<MultiLayerRoute | undefined> = [];
   const made = new Map<number, CopperItem[]>();
@@ -2032,7 +2062,7 @@ export function fenceVias(board: Board, rules: DesignRules, net: string, fenceNe
  * Pieces of a poured net that the pour doesn't reach (an SMD pad hemmed in by tracks on its own
  * layer, a cut-off fill island): for each, a short track from one of its pads to a via that lands
  * in the net's fill on another layer, as a designer stitches them. Refill the zones afterwards.
- * `deadline` (a `Date.now()` time): no piece is started after it, and the pieces left stay apart.
+ * `deadline` (a routeClock time): no piece is started after it, and the pieces left stay apart.
  */
 export function stitchToPours(board: Board, rules: DesignRules, net: string, deadline?: number): MultiLayerRoute[] {
   const fills = board.zones.filter((z) => !z.keepout && z.net === net).flatMap((z) => z.fills);
@@ -2055,7 +2085,7 @@ export function stitchToPours(board: Board, rules: DesignRules, net: string, dea
     !board.copperLayers.some((l) => trackConflicts(others, rules, { a: v, b: v, width: cls.viaDiameter, layer: l, net }).length);
   for (const isl of islands) {
     if (isl === main) continue;
-    if (Date.now() > (deadline ?? Infinity)) break;
+    if (clock() > (deadline ?? Infinity)) break;
     const pads = isl.flatMap((q) => (q.kind === "pad" ? board.footprints.flatMap((f) => f.pads).filter((p) => p.net === net && Math.hypot(p.at.x - q.at.x, p.at.y - q.at.y) < 1e-6) : []));
     const others = [...items, ...placed];
     let best: { points: Point[]; via: Point; layer: string; d: number } | undefined;
@@ -2207,8 +2237,11 @@ function exposedPadFor(fp: Board["footprints"][number], pad: Pad, layer: string)
  * A via beside a fine-pitch pin takes the way out of the pins on either side of it, so two kinds of
  * pin take a short track instead: one beside an exposed pad of its net in its own footprint goes
  * straight into that pad, and one next to a pin of its net that is fanned out already joins it.
+ * Each track is the net's width, but no wider than its pin. `perPad` vias (for a current, see
+ * viasForCurrent) go side by side at pads at least a via wide with no pin beside them, where there
+ * is room; other pads get one.
  */
-export function fanoutPours(board: Board, rules: DesignRules, net: string, every = false): MultiLayerRoute[] {
+export function fanoutPours(board: Board, rules: DesignRules, net: string, every = false, perPad = 1): MultiLayerRoute[] {
   const zones = board.zones.filter((z) => !z.keepout && z.net === net);
   if (!zones.length) return [];
   const cls = netClassOf(rules, net);
@@ -2228,9 +2261,12 @@ export function fanoutPours(board: Board, rules: DesignRules, net: string, every
       const others = [...items, ...placed];
       // A short straight track on the pin's layer, no wider than the pin, where it clears everything.
       const layer = pad.layers.find((l) => board.copperLayers.includes(l));
+      // As wide as the class asks, but no wider than the pin: a stub as wide as a current's class (2 mm
+      // for 4 A) clears nothing beside a small pad, and the via, not the stub, carries it into the plane.
       const width = Math.min(cls.trackWidth, pad.size.x, pad.size.y);
+      const stub = { ...cls, trackWidth: width };
       // Every track here keeps the hole clearance from other nets' holes too (a BGA's vias beside the row).
-      const holesOk = (a: Point, z: Point, w = cls.trackWidth) => trackClearsHoles(board, rules, a, z, w, net);
+      const holesOk = (a: Point, z: Point, w = width) => trackClearsHoles(board, rules, a, z, w, net);
       const join = (to: Point, done = true) => {
         if (!layer || !holesOk(pad.at, to, width) || inNoTrackArea(board, pad.at, to, width, layer) || trackConflicts(others, rules, { a: pad.at, b: to, width, layer, net }).length) return false;
         out.push({ runs: [{ layer, points: [pad.at, to], width }], vias: [] });
@@ -2281,23 +2317,23 @@ export function fanoutPours(board: Board, rules: DesignRules, net: string, every
         const box = copperBox(pad);
         const half = u.x ? (box.x1 - box.x0) / 2 : (box.y1 - box.y0) / 2;
         const v = { x: (pad.at.x + mate.at.x) / 2 + u.x * (half + r + 0.05), y: (pad.at.y + mate.at.y) / 2 + u.y * (half + r + 0.05) };
-        if (free(v, layer) && holesOk(pad.at, v) && !inNoTrackArea(board, pad.at, v, cls.trackWidth, layer) && !trackConflicts(others, rules, { a: pad.at, b: v, width: cls.trackWidth, layer, net }).length) b = { points: [pad.at, v], via: v, layer, d: 0 };
+        if (free(v, layer) && holesOk(pad.at, v) && !inNoTrackArea(board, pad.at, v, width, layer) && !trackConflicts(others, rules, { a: pad.at, b: v, width: width, layer, net }).length) b = { points: [pad.at, v], via: v, layer, d: 0 };
       }
-      b ??= viaBeside(board, pad, cls, rules, net, others, free, board.copperLayers, 1.5, 48, holesOk);
+      b ??= viaBeside(board, pad, stub, rules, net, others, free, board.copperLayers, 1.5, 48, holesOk);
       // Else, where the net's via doesn't fit between the others' ways out, the smallest the board's
       // rules allow, beside the pin all the same: as fine-pitch parts are fanned out (a 0.5 mm via
       // straight out from a pin at 0.65 mm pitch leaves 0.4 mm outputs on either side their way).
       let size: { size: number; drill: number } | undefined;
       const small = smallVia(rules, cls);
       if (!b && small) {
-        b = viaBeside(board, pad, cls, rules, net, others, freeFor(small), board.copperLayers, 1.5, 48, holesOk);
+        b = viaBeside(board, pad, stub, rules, net, others, freeFor(small), board.copperLayers, 1.5, 48, holesOk);
         if (b) size = small;
       }
       // Else further out, past the other pins' ways out (a supply pin between two wide outputs leaves
       // no room for a via between them), with the track to it kept out of them too.
       const clearOfLanes = (a: Point, z: Point) => {
         if (!holesOk(a, z)) return false;
-        const half = cls.trackWidth / 2, n = Math.max(2, Math.ceil(Math.hypot(z.x - a.x, z.y - a.y) / 0.05));
+        const half = width / 2, n = Math.max(2, Math.ceil(Math.hypot(z.x - a.x, z.y - a.y) / 0.05));
         const copper = copperBox(pad);
         for (let k = 0; k <= n; k++) {
           const q = { x: a.x + ((z.x - a.x) * k) / n, y: a.y + ((z.y - a.y) * k) / n };
@@ -2306,15 +2342,15 @@ export function fanoutPours(board: Board, rules: DesignRules, net: string, every
         }
         return true;
       };
-      b ??= viaBeside(board, pad, cls, rules, net, others, free, board.copperLayers, 3, 48, clearOfLanes);
+      b ??= viaBeside(board, pad, stub, rules, net, others, free, board.copperLayers, 3, 48, clearOfLanes);
       // Else along the pin's own way out (from anywhere across its width) until past the others' and then
       // aside, where a part in front of the pin (a sense resistor) takes the straight line from its middle.
       if (!b && layer) {
         const u = outward(fp, pad);
         const box = copperBox(pad);
         const half = u.x ? (box.x1 - box.x0) / 2 : (box.y1 - box.y0) / 2;
-        const side = Math.max(0, (u.x ? box.y1 - box.y0 : box.x1 - box.x0) / 2 - cls.trackWidth / 2);
-        const clear = (a: Point, z: Point) => clearOfLanes(a, z) && !trackConflicts(others, rules, { a, b: z, width: cls.trackWidth, layer, net }).length;
+        const side = Math.max(0, (u.x ? box.y1 - box.y0 : box.x1 - box.x0) / 2 - width / 2);
+        const clear = (a: Point, z: Point) => clearOfLanes(a, z) && !trackConflicts(others, rules, { a, b: z, width: width, layer, net }).length;
         for (const o of [0, 0.05, -0.05, 0.1, -0.1, 0.15, -0.15, 0.2, -0.2].filter((o) => Math.abs(o) <= side + 1e-9)) {
           const start = { x: pad.at.x + (u.x ? 0 : o), y: pad.at.y + (u.x ? o : 0) };
           for (let t = half; t <= half + 3 && t < (b?.d ?? Infinity); t += 0.1) {
@@ -2341,17 +2377,28 @@ export function fanoutPours(board: Board, rules: DesignRules, net: string, every
         const reach = (q: Pad) => Math.min(...board.footprints.flatMap((o) => (o === fp ? [] : o.pads.filter((p) => p.net === q.net).map((p) => Math.hypot(p.at.x - q.at.x, p.at.y - q.at.y)))));
         const near = lanes.filter((ln) => Math.hypot(ln.pad.at.x - pad.at.x, ln.pad.at.y - pad.at.y) < 1.5).sort((p, q) => reach(p.pad) - reach(q.pad));
         for (const give of near) {
-          b = viaBeside(board, pad, cls, rules, net, others, (v, l) => ok(v, l) && lanes.every((ln) => ln === give || !circleHitsBox(v, r, ln)), board.copperLayers, 1.5, 48, holesOk);
+          b = viaBeside(board, pad, stub, rules, net, others, (v, l) => ok(v, l) && lanes.every((ln) => ln === give || !circleHitsBox(v, r, ln)), board.copperLayers, 1.5, 48, holesOk);
           if (b) break;
         }
-        b ??= viaBeside(board, pad, cls, rules, net, others, ok, board.copperLayers, 1.5, 16, holesOk);
+        b ??= viaBeside(board, pad, stub, rules, net, others, ok, board.copperLayers, 1.5, 16, holesOk);
       }
       if (!b) continue;
-      out.push({ runs: [{ layer: b.layer, points: b.points }], vias: [b.via], ...(size ? { via: size } : {}) });
-      const vr = size ? size.size / 2 : r;
-      placed.push({ shapes: [{ kind: "seg", a: b.via, b: b.via, r: vr }], layers: new Set(board.copperLayers), item: { kind: "via", net, description: `Via [${net}]` }, box: { x0: b.via.x - vr, y0: b.via.y - vr, x1: b.via.x + vr, y1: b.via.y + vr } });
-      placed.push(itemOf(net, b.layer, b.points, cls.trackWidth));
+      const add = (b: { points: Point[]; via: Point; layer: string }, size?: { size: number; drill: number }) => {
+        out.push({ runs: [{ layer: b.layer, points: b.points, ...(width < cls.trackWidth - 1e-9 ? { width } : {}) }], vias: [b.via], ...(size ? { via: size } : {}) });
+        const vr = size ? size.size / 2 : r;
+        placed.push({ shapes: [{ kind: "seg", a: b.via, b: b.via, r: vr }], layers: new Set(board.copperLayers), item: { kind: "via", net, description: `Via [${net}]` }, box: { x0: b.via.x - vr, y0: b.via.y - vr, x1: b.via.x + vr, y1: b.via.y + vr } });
+        placed.push(itemOf(net, b.layer, b.points, width));
+      };
+      add(b, size);
       fanned.add(pad);
+      // More vias for a current (perPad), side by side, where the pad is at least a via wide and has no
+      // pin beside it (a bulk capacitor, a wide supply pad): never round a fine-pitch pin's neighbours.
+      const wideAlone = Math.min(pad.size.x, pad.size.y) >= cls.viaDiameter - 1e-9 && !fp.pads.some((q) => q !== pad && Math.hypot(q.at.x - pad.at.x, q.at.y - pad.at.y) < 1);
+      for (let k = 1; k < perPad && wideAlone && !size; k++) {
+        const more = viaBeside(board, pad, stub, rules, net, [...items, ...placed], free, board.copperLayers, 1.5, 48, holesOk);
+        if (!more) break;
+        add(more);
+      }
     }
   }
   return out;

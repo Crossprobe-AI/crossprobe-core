@@ -663,6 +663,17 @@ export function currentTrackWidth(amps: number, oz = 1): number {
   return Math.max(1, Math.ceil(mm / 0.05 - 1e-9)) * 5 / 100;
 }
 
+/**
+ * How many vias a current needs where it goes into a plane: IPC-2221's chart as for an outer
+ * track (10 °C rise), the barrel taken as a track as wide as the hole's circumference with 20 µm of
+ * plating (IPC-6012 class 2's least average). A 0.3 mm hole carries about 1.5 A, so 4 A takes 3.
+ */
+export function viasForCurrent(amps: number, drill: number): number {
+  const sqMils = ((Math.PI * drill) / 0.0254) * (0.02 / 0.0254);
+  const each = 0.048 * Math.pow(10, 0.44) * Math.pow(sqMils, 0.725);
+  return Math.max(1, Math.ceil(amps / each - 1e-9));
+}
+
 /** The copper weights a spec may ask for, oz. */
 export const COPPER_WEIGHTS = { least: 0.5, most: 4 };
 
@@ -813,6 +824,65 @@ export function specTrackWidths(b: Pick<DesignBoard, "trackWidths" | "currents" 
     .map(([net, amps]) => ({ nets: [net], width: Math.max(currentTrackWidth(amps, b.copper?.outer ?? 1), ...given.filter((t) => t.nets.some((p) => wild(p).test(net) || wild(p).test(net.replace(/^\//, "")))).map((t) => t.width)) }))
     .filter((t) => t.width > least + 1e-9);
   return [...derived, ...given];
+}
+
+/** A net name without the leading "/" (the root sheet's path) with which KiCad, and the read tools, print local nets. */
+const bareNet = (n: string) => (typeof n === "string" && n.length > 1 && n.startsWith("/") ? n.slice(1) : n);
+
+/**
+ * The spec with the board's net names written as the parts' pins write them: a leading "/" (how
+ * KiCad and the read tools print a local net, e.g. "/AZ_A1") is dropped from the names in "pour",
+ * "planes", "stitch", "trackWidths", "currents", "voltages", "netClasses" and "lengthMatch". Both
+ * spellings then name the same net. Anything not well formed is left for checkDesignSpec to report.
+ */
+export function bareBoardNets(spec: DesignSpec): DesignSpec {
+  const b = spec?.board;
+  if (!b || typeof b !== "object") return spec;
+  const keys = (m: unknown) => (m && typeof m === "object" && !Array.isArray(m) ? Object.fromEntries(Object.entries(m).map(([k, v]) => [bareNet(k), v])) : m);
+  const list = (nets: unknown) => (Array.isArray(nets) ? nets.map(bareNet) : nets);
+  const board: DesignBoard = {
+    ...b,
+    ...(typeof b.pour === "string" ? { pour: bareNet(b.pour) } : {}),
+    ...(Array.isArray(b.planes) ? { planes: b.planes.map((p) => (p && typeof p === "object" ? { ...p, net: bareNet(p.net) } : p)) } : {}),
+    ...(Array.isArray(b.stitch) ? { stitch: b.stitch.map((s) => (s && typeof s === "object" ? { ...s, net: bareNet(s.net) } : s)) } : {}),
+    ...(Array.isArray(b.trackWidths) ? { trackWidths: b.trackWidths.map((t) => (t && typeof t === "object" ? { ...t, nets: list(t.nets) as string[] } : t)) } : {}),
+    ...(b.currents !== undefined ? { currents: keys(b.currents) as Record<string, number> } : {}),
+    ...(b.voltages !== undefined ? { voltages: keys(b.voltages) as Record<string, number> } : {}),
+    ...(Array.isArray(b.netClasses)
+      ? {
+          netClasses: b.netClasses.map((c) =>
+            c && typeof c === "object" ? { ...c, nets: list(c.nets) as string[], ...(c.viaFence && typeof c.viaFence === "object" && typeof c.viaFence.net === "string" ? { viaFence: { ...c.viaFence, net: bareNet(c.viaFence.net) } } : {}) } : c,
+          ),
+        }
+      : {}),
+    ...(Array.isArray(b.lengthMatch) ? { lengthMatch: b.lengthMatch.map((g) => (g && typeof g === "object" ? { ...g, nets: list(g.nets) as string[] } : g)) } : {}),
+  };
+  return { ...spec, board };
+}
+
+/**
+ * Net names in the board's settings that match none of the parts' nets ("*" and "?" as wildcards),
+ * each with where it is written ("board.currents", …). A name that matches nothing is ignored by the
+ * build, so the build report lists them. Expects the names bare (bareBoardNets).
+ */
+export function unmatchedBoardNets(spec: DesignSpec): Array<{ where: string; name: string }> {
+  const b = spec?.board;
+  if (!b || !Array.isArray(spec.parts)) return [];
+  const nets = new Set(spec.parts.flatMap((p) => Object.values(p?.pins ?? {})).filter((n): n is string => typeof n === "string"));
+  const wild = (p: string) => new RegExp(`^${p.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".")}$`);
+  const matches = (name: string) => (/[*?]/.test(name) ? [...nets].some((n) => wild(name).test(n)) : nets.has(name));
+  const named: Array<{ where: string; name: string }> = [
+    ...(typeof b.pour === "string" ? [{ where: "board.pour", name: b.pour }] : []),
+    ...(b.planes ?? []).map((p) => ({ where: "board.planes", name: p?.net })),
+    ...(b.stitch ?? []).map((s) => ({ where: "board.stitch", name: s?.net })),
+    ...(b.trackWidths ?? []).flatMap((t) => (Array.isArray(t?.nets) ? t.nets : []).map((name) => ({ where: "board.trackWidths", name }))),
+    ...Object.keys(b.currents && typeof b.currents === "object" ? b.currents : {}).map((name) => ({ where: "board.currents", name })),
+    ...Object.keys(b.voltages && typeof b.voltages === "object" ? b.voltages : {}).map((name) => ({ where: "board.voltages", name })),
+    ...(b.netClasses ?? []).flatMap((c) => (Array.isArray(c?.nets) ? c.nets : []).map((name) => ({ where: "board.netClasses", name }))),
+    ...(b.lengthMatch ?? []).flatMap((g) => (Array.isArray(g?.nets) ? g.nets : []).map((name) => ({ where: "board.lengthMatch", name }))),
+  ].filter((x): x is { where: string; name: string } => typeof x.name === "string" && !!x.name);
+  const seen = new Set<string>();
+  return named.filter((x) => !matches(x.name) && !seen.has(`${x.where}\0${x.name}`) && seen.add(`${x.where}\0${x.name}`));
 }
 
 /**

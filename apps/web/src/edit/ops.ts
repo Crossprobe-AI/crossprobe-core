@@ -188,6 +188,7 @@ import {
   projectDesignRules,
   parseDru,
   areaClearances,
+  routeClock,
   type DruRule,
   type DesignRules,
   type Board,
@@ -346,7 +347,7 @@ export type EditOp =
   /** A zone's outline corners (KiCad's point editor: drag, add or remove a corner). */
   | { op: "setZoneOutline"; file: string; uuid: string; points: Point[]; label?: string }
   /** Route connections with the grid router, one after another (each sees the ones before); unroutable ones are skipped. */
-  /** `deadline` (a `Date.now()` time): connections not started by then are left unrouted. */
+  /** `deadline` (a routeClock time): connections not started by then are left unrouted. */
   /** Without `connections`: what is unconnected when it runs, nets with a copper pour excepted (after a fan-out, say). */
   | { op: "autoroute"; file: string; connections?: Array<{ from: Point; to: Point; net: string }>; deadline?: number }
   /**
@@ -356,7 +357,7 @@ export type EditOp =
   | { op: "fanoutBga"; file: string; references?: string[]; unused?: boolean }
   /**
    * One route of a net through points chosen by hand, each optionally on a layer (routeThrough);
-   * fails if a stretch finds no way, or none by `deadline` (a `Date.now()` time).
+   * fails if a stretch finds no way, or none by `deadline` (a routeClock time).
    */
   | { op: "routeThrough"; file: string; net: string; points: Array<{ at: Point; layer?: string }>; deadline?: number; width?: number }
   /** A footprint's pad on the board: size, shape, drill, net (KiCad's pad properties). */
@@ -433,10 +434,12 @@ export type EditOp =
   /**
    * Vias from pads the pours don't reach down to a pour of their net on another layer; follow with
    * refillZones. `fanout`: before routing, fine-pitch parts' pads of poured nets; `every`: nets (power
-   * planes) whose every SMD pad then gets one. `nets`: only these poured nets (all when left out).
-   * `deadline` (a `Date.now()` time): stitching stops by then, and what is left stays apart.
+   * planes) whose every SMD pad then gets one. `vias`: with `fanout`, how many vias a net's pads get
+   * side by side where there is room (for a current, see viasForCurrent; default 1). `nets`: only
+   * these poured nets (all when left out). `deadline` (a routeClock time): stitching stops by then,
+   * and what is left stays apart.
    */
-  | { op: "stitchPours"; file: string; fanout?: boolean; every?: string[]; nets?: string[]; deadline?: number }
+  | { op: "stitchPours"; file: string; fanout?: boolean; every?: string[]; vias?: Record<string, number>; nets?: string[]; deadline?: number }
   /**
    * Stitching vias for `net` on a grid `pitch` mm apart, over `area` (board coordinates; default
    * the net's pours), where its pours on two layers or more overlap (stitchVias); follow with
@@ -1302,12 +1305,12 @@ function applyBoardOp(root: List, op: EditOp, doc: Document, read: (file: string
       const span: [string, string] = [board.copperLayers[0]!, board.copperLayers[board.copperLayers.length - 1]!];
       let first = true;
       for (const net of new Set(board.zones.filter((z) => !z.keepout && z.net && (!op.nets || op.nets.includes(z.net))).map((z) => z.net))) {
-        if (Date.now() > (op.deadline ?? Infinity)) break;
+        if (routeClock() > (op.deadline ?? Infinity)) break;
         // Each net on the board as the nets before it left it: its vias and stubs keep clear of theirs.
         if (!first) board = parseBoard(serialize(doc));
         first = false;
         const cls = netClassOf(rules, net);
-        for (const st of op.fanout ? fanoutPours(board, rules, net, op.every?.includes(net)) : stitchToPours(board, rules, net, op.deadline)) {
+        for (const st of op.fanout ? fanoutPours(board, rules, net, op.every?.includes(net), op.vias?.[net]) : stitchToPours(board, rules, net, op.deadline)) {
           for (const run of st.runs) for (let k = 1; k < run.points.length; k++) addTrack(root, { start: run.points[k - 1]!, end: run.points[k]!, width: run.width ?? cls.trackWidth, layer: run.layer, net });
           for (const v of st.vias) addVia(root, { at: v, size: st.via?.size ?? cls.viaDiameter, drill: st.via?.drill ?? cls.viaDrill, layers: span, net });
         }
