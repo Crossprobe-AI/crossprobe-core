@@ -58,6 +58,15 @@ describe("design block specs", () => {
     expect(specs.length).toBeGreaterThan(0);
     for (const spec of specs) expect(checkSpecCitations(spec), spec.id).toEqual([]);
   });
+
+  it("carry their status, and who checked or reviewed them, into the committed manifest", () => {
+    // The app and the public pages read the manifest, not the spec; this needs no KiCad.
+    for (const spec of specs) {
+      const m = JSON.parse(readFileSync(join(blockDir(spec), `${spec.id}.crossprobe.json`), "utf8")) as Partial<BlockSpec>;
+      const pick = (s: Partial<BlockSpec>) => ({ status: s.status, checkedBy: s.checkedBy, checkedAt: s.checkedAt, reviewedBy: s.reviewedBy, reviewedAt: s.reviewedAt });
+      expect(pick(m), `${spec.id}: run node scripts/build-blocks.mjs`).toEqual(pick(spec));
+    }
+  });
 });
 
 describe.skipIf(!existsSync(SYMBOLS))("design block library", () => {
