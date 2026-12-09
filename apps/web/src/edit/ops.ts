@@ -433,10 +433,12 @@ export type EditOp =
   /**
    * Vias from pads the pours don't reach down to a pour of their net on another layer; follow with
    * refillZones. `fanout`: before routing, fine-pitch parts' pads of poured nets; `every`: nets (power
-   * planes) whose every SMD pad then gets one. `nets`: only these poured nets (all when left out).
-   * `deadline` (a `Date.now()` time): stitching stops by then, and what is left stays apart.
+   * planes) whose every SMD pad then gets one. `vias`: with `fanout`, how many vias a net's pads get
+   * side by side where there is room (for a current, see viasForCurrent; default 1). `nets`: only
+   * these poured nets (all when left out). `deadline` (a `Date.now()` time): stitching stops by then,
+   * and what is left stays apart.
    */
-  | { op: "stitchPours"; file: string; fanout?: boolean; every?: string[]; nets?: string[]; deadline?: number }
+  | { op: "stitchPours"; file: string; fanout?: boolean; every?: string[]; vias?: Record<string, number>; nets?: string[]; deadline?: number }
   /**
    * Stitching vias for `net` on a grid `pitch` mm apart, over `area` (board coordinates; default
    * the net's pours), where its pours on two layers or more overlap (stitchVias); follow with
@@ -1307,7 +1309,7 @@ function applyBoardOp(root: List, op: EditOp, doc: Document, read: (file: string
         if (!first) board = parseBoard(serialize(doc));
         first = false;
         const cls = netClassOf(rules, net);
-        for (const st of op.fanout ? fanoutPours(board, rules, net, op.every?.includes(net)) : stitchToPours(board, rules, net, op.deadline)) {
+        for (const st of op.fanout ? fanoutPours(board, rules, net, op.every?.includes(net), op.vias?.[net]) : stitchToPours(board, rules, net, op.deadline)) {
           for (const run of st.runs) for (let k = 1; k < run.points.length; k++) addTrack(root, { start: run.points[k - 1]!, end: run.points[k]!, width: run.width ?? cls.trackWidth, layer: run.layer, net });
           for (const v of st.vias) addVia(root, { at: v, size: st.via?.size ?? cls.viaDiameter, drill: st.via?.drill ?? cls.viaDrill, layers: span, net });
         }
