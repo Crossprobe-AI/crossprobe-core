@@ -1,7 +1,7 @@
 {
   "id": "usb-c-power-input",
   "title": "USB-C power input (5 V, USB 2.0)",
-  "description": "A USB-C receptacle for a device that takes 5 V from a USB-C source and uses USB 2.0 data: the two 5.1 kΩ pull-downs on CC1 and CC2, the VBUS, ground and data pins bussed as the Type-C specification requires, and the unused SBU pins left open.",
+  "description": "A USB-C receptacle for a device that takes 5 V from a USB-C source and uses USB 2.0 data: the two 5.1 kΩ pull-downs on CC1 and CC2, the VBUS and ground pins bussed as the Type-C specification requires, the two D+ and the two D- pins joined as it suggests, and the unused SBU pins left open.",
   "keywords": [
     "USB-C",
     "USB Type-C",
@@ -14,7 +14,7 @@
     "sink"
   ],
   "category": "Connector",
-  "status": "draft",
+  "status": "checked",
   "license": "Apache-2.0",
   "seo": {
     "title": "USB-C power input reference schematic for KiCad",
@@ -52,7 +52,7 @@
       },
       {
         "severity": "info",
-        "text": "The VBUS bar is a 0.4 mm track for the pads' sake only. Size VBUS copper for the current you draw (0.5 A at 5 V for a default USB device, up to 3 A advertised).",
+        "text": "The VBUS bar is a 0.4 mm track for the pads' sake only. Size VBUS copper for the current you draw: default USB power (500 mA) with this block as it is, up to 3 A if you add CC current detection and the source advertises it.",
         "basis": "convention"
       }
     ]
@@ -272,8 +272,8 @@
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 156,
-        "where": "Sink functional model, Figure 4-9"
+        "page": 154,
+        "where": "Source functional model, Figure 4-7 (Rd indicates a Sink); Sink functional model, Figure 4-9, p. 156"
       }
     },
     {
@@ -298,7 +298,7 @@
     },
     {
       "severity": "required",
-      "text": "For USB 2.0 the receptacle has two D+ pins (A6, B6) and two D- pins (A7, B7), because the plug can go in either way. Connect the two D+ pins together and the two D- pins together, as close to the receptacle as possible. The shorting trace should be no longer than 3.5 mm.",
+      "text": "For USB 2.0 the receptacle has two D+ pins (A6, B6) and two D- pins (A7, B7), because the plug can go in either way, and the device must support the pair on either side. The specification's example, used here, shorts the two D+ pins together and the two D- pins together on the board, as close to the receptacle as possible; the shorting trace should be no longer than 3.5 mm.",
       "basis": "datasheet",
       "source": {
         "doc": "ds",
@@ -308,7 +308,7 @@
     },
     {
       "severity": "required",
-      "text": "Leave SBU1 and SBU2 not connected unless you need them for a specific purpose, such as audio adapter accessory mode.",
+      "text": "Leave SBU1 and SBU2 not connected unless you need them for a specified purpose, such as audio adapter accessory mode.",
       "basis": "datasheet",
       "source": {
         "doc": "ds",
@@ -328,12 +328,12 @@
     },
     {
       "severity": "info",
-      "text": "This block is a sink with Rd only. It does not negotiate: no USB Power Delivery, no 9 V, 12 V or 20 V, and no 1.5 A or 3 A. For those you need a PD controller on CC, and the choice of Rd tolerance and extra circuitry changes.",
+      "text": "This block is a sink with Rd only and does not watch CC, so it may draw default USB power only (500 mA from a USB 2.0 port). Using the 1.5 A or 3 A a source advertises on CC (USB Type-C Current) needs no USB Power Delivery, but the sink must measure the CC voltage (with Rd of +/-10% or better) and stay within the level it detects. 9 V, 12 V or 20 V need a USB PD controller.",
       "basis": "datasheet",
       "source": {
         "doc": "ds",
-        "page": 236,
-        "where": "Table 4-25"
+        "page": 156,
+        "where": "Figure 4-9, items 4 and 5; USB Type-C Current levels, p. 34; Table 4-25, p. 236"
       }
     },
     {

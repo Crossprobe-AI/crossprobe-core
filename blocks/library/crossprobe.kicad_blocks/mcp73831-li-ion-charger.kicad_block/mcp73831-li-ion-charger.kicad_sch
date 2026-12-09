@@ -7,7 +7,7 @@
 	(title_block
 		(title "Li-ion charger, 500 mA (MCP73831)")
 		(company "Crossprobe design block")
-		(comment 1 "Status: draft")
+		(comment 1 "Status: checked")
 	)
 	(lib_symbols
 		(symbol "Battery_Management:MCP73831-2-OT"

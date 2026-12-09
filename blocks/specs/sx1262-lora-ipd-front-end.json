@@ -1,0 +1,710 @@
+{
+  "id": "sx1262-lora-ipd-front-end",
+  "title": "LoRa transceiver with integrated matching filter, 868/915 MHz (SX1262 + Johanson 0900FM15K0039)",
+  "description": "Semtech SX1262 with the DC-DC core supply (15 uH, 470 nF), a TCXO powered and switched from DIO3 (220 ohm and 10 pF into XTA), the VR_PA to RFO feed, and Johanson's 0900FM15K0039 integrated passive in place of the discrete TX match, harmonic filter and RX balun. Its SW_RFO and SW_RFI ports go to an SPDT antenna switch driven from DIO2. 862 to 928 MHz only.",
+  "keywords": [
+    "SX1262",
+    "SX1261",
+    "LoRa",
+    "LoRaWAN",
+    "868 MHz",
+    "915 MHz",
+    "0900FM15K0039",
+    "Johanson",
+    "IPD",
+    "TCXO",
+    "RF switch",
+    "sub-GHz",
+    "Semtech",
+    "asset tracker"
+  ],
+  "category": "RF / LoRa",
+  "status": "draft",
+  "license": "Apache-2.0",
+  "seo": {
+    "title": "SX1262 LoRa front end with Johanson IPD, KiCad schematic",
+    "description": "KiCad schematic for the Semtech SX1262 with Johanson's 0900FM15K0039 matching filter, TCXO on DIO3, DC-DC and RF switch control on DIO2, with cited values. Free download."
+  },
+  "sources": [
+    {
+      "id": "ds",
+      "title": "SX1261/2 Long Range, Low Power, sub-GHz RF Transceiver, Data Sheet Rev. 1.2 (DS.SX1261-2.W.APP, June 2019)",
+      "url": "https://www.semtech.com/products/wireless-rf/lora-connect/sx1262",
+      "publisher": "Semtech",
+      "note": "Values are quoted as facts, with page numbers; the circuit is drawn here, not copied."
+    },
+    {
+      "id": "an",
+      "title": "SX1261/2 Reference Design Explanation, Application Note AN1200.40 Rev 1.1 (May 2018)",
+      "url": "https://www.semtech.com/products/wireless-rf/lora-connect/sx1262",
+      "publisher": "Semtech",
+      "note": "Reference designs E428V03A and E449V01A (Figures 5 and 10). The RF match values are not printed in it."
+    },
+    {
+      "id": "ipd",
+      "title": "0900FM15K0039001E 862-928 MHz Impedance-matched Filter for Semtech SX126x, datasheet Revision 2.0 (2023)",
+      "url": "https://www.johansontechnology.com/part/0900FM15K0039001E/",
+      "publisher": "Johanson Technology",
+      "note": "Legacy P/N 0900FM15K0039. The copy checked is Revision 2.0 (8 pages, 2023); Johanson's part page serves the current revision, which may be newer."
+    },
+    {
+      "id": "jan",
+      "title": "Integrated Passive Device for Semtech SX1261 / SX1262 / LLCC68 For 863 - 928MHz Operation, Application Note AN101 Revision 1.1 (2022)",
+      "url": "https://johansontechnology.com/docs/4476/Johanson_AN101.pdf",
+      "publisher": "Johanson Technology",
+      "note": "Written for the 0900FM15K0039. It prints the connections (Figure 4) but not the values of L, C1 and C2 on VR_PA."
+    }
+  ],
+  "power": {
+    "+3V3": "power:+3V3",
+    "GND": "power:GND"
+  },
+  "parts": [
+    {
+      "ref": "U1",
+      "symbol": "RF:SX1262IMLTRT",
+      "value": "SX1262",
+      "footprint": "Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm_ThermalVias",
+      "at": [
+        127,
+        101.6
+      ],
+      "pins": {
+        "1": "+3V3",
+        "10": "+3V3",
+        "11": "+3V3",
+        "2": "GND",
+        "5": "GND",
+        "8": "GND",
+        "20": "GND",
+        "25": "GND",
+        "3": "XTA",
+        "6": "TCXO_VCC",
+        "7": "VREG",
+        "9": "DCC_SW",
+        "12": "DIO2",
+        "13": "LORA_DIO1",
+        "14": "LORA_BUSY",
+        "15": "LORA_NRESET",
+        "16": "LORA_MISO",
+        "17": "LORA_MOSI",
+        "18": "LORA_SCK",
+        "19": "LORA_NSS",
+        "21": "RFI_P",
+        "22": "RFI_N",
+        "23": "RFO",
+        "24": "VR_PA"
+      },
+      "otherPins": "no_connect",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 12,
+        "where": "Table 2-1, pinout; VDD_IN to VBAT on the SX1262; Figure 14-2, p. 101"
+      },
+      "note": "VDD_IN (1) to VBAT (10) as the SX1262 needs (p. 12); VBAT_IO (11) on the same 3.3 V. XTB (4) left open with a TCXO (p. 24). DC-DC for the core, PA regulator from VBAT (Option C, p. 34)."
+    },
+    {
+      "ref": "L1",
+      "symbol": "Device:L",
+      "value": "TBD",
+      "footprint": "Inductor_SMD:L_0402_1005Metric",
+      "at": [
+        185.42,
+        109.22
+      ],
+      "pins": {
+        "1": "VR_PA",
+        "2": "RFO"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 26,
+        "where": "4.4 Transmitter: the connection between VR_PA and RFO is external; L1 in Figure 14-2, p. 101; AN1200.40 Figure 10, p. 13; with the IPD, L between VR_PA and RFO in Johanson AN101 Figure 4, p. 4"
+      },
+      "note": "Feeds the PA from VR_PA. The IPD has no VR_PA pin (its datasheet p. 3), so this stays. Value not published in the datasheet (Rev. 1.2), AN1200.40 or Johanson's AN101 Rev. 1.1: it is in Semtech's per-region reference BOM, available on request (AN1200.40 p. 5)."
+    },
+    {
+      "ref": "C1",
+      "symbol": "Device:C",
+      "value": "TBD",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        165.1,
+        111.76
+      ],
+      "pins": {
+        "1": "VR_PA",
+        "2": "GND"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 101,
+        "where": "Figure 14-2, C1 on VR_PA; AN1200.40 Figure 10, p. 13"
+      },
+      "note": "Value not published in the datasheet (Rev. 1.2), AN1200.40 or Johanson's AN101 Rev. 1.1: it is in Semtech's per-region reference BOM, available on request (AN1200.40 p. 5)."
+    },
+    {
+      "ref": "C2",
+      "symbol": "Device:C",
+      "value": "TBD",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        175.26,
+        111.76
+      ],
+      "pins": {
+        "1": "VR_PA",
+        "2": "GND"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 101,
+        "where": "Figure 14-2, C2 on VR_PA; AN1200.40 Figure 10, p. 13"
+      },
+      "note": "Value not published in the datasheet (Rev. 1.2), AN1200.40 or Johanson's AN101 Rev. 1.1: it is in Semtech's per-region reference BOM, available on request (AN1200.40 p. 5)."
+    },
+    {
+      "ref": "C3",
+      "symbol": "Device:C",
+      "value": "TBD",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        205.74,
+        83.82
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 101,
+        "where": "Figure 14-2, C16 on VDD_IN; AN1200.40 Figure 10, p. 13"
+      },
+      "note": "C16 in Semtech's figures. Value not published in the datasheet (Rev. 1.2), AN1200.40 or Johanson's AN101 Rev. 1.1: it is in Semtech's per-region reference BOM, available on request (AN1200.40 p. 5)."
+    },
+    {
+      "ref": "C4",
+      "symbol": "Device:C",
+      "value": "470nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        165.1,
+        83.82
+      ],
+      "pins": {
+        "1": "VREG",
+        "2": "GND"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 101,
+        "where": "Figure 14-2, C17 470 nF on VREG; AN1200.40 Figure 10, p. 13"
+      },
+      "note": "C17 in Semtech's figures."
+    },
+    {
+      "ref": "L2",
+      "symbol": "Device:L",
+      "value": "15uH",
+      "footprint": "Inductor_SMD:L_0805_2012Metric",
+      "at": [
+        182.88,
+        76.2
+      ],
+      "rotate": 90,
+      "pins": {
+        "1": "VREG",
+        "2": "DCC_SW"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 35,
+        "where": "5.1.5 and Table 5-3, recommended 15 uH inductors; L7 between VREG and DCC_SW in Figure 14-2, p. 101"
+      },
+      "note": "DC-DC inductor (L7 in Semtech's figures): shielded, DCR 2 ohm max, Idc 100 mA min, self-resonance 20 MHz min. The 0805 footprint fits TDK MLZ2012M150W (120 mA) from Table 5-3."
+    },
+    {
+      "ref": "C5",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        215.9,
+        83.82
+      ],
+      "pins": {
+        "1": "+3V3",
+        "2": "GND"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 101,
+        "where": "Figure 14-2, C18 100 nF on VBAT and VBAT_IO; AN1200.40 Figure 10, p. 13"
+      },
+      "note": "C18 in Semtech's figures."
+    },
+    {
+      "ref": "Y1",
+      "symbol": "Oscillator:TG2520SMN-xx.xxxxxxMhz-xxxxNM",
+      "value": "32MHz TCXO",
+      "footprint": "Oscillator:Oscillator_SMD_SeikoEpson_TG2520SMN-xxx-xxxxxx-4Pin_2.5x2.0mm",
+      "at": [
+        71.12,
+        144.78
+      ],
+      "pins": {
+        "4": "TCXO_VCC",
+        "2": "GND",
+        "3": "TCXO_OUT"
+      },
+      "otherPins": "no_connect",
+      "basis": "convention",
+      "note": "Any 32 MHz clipped-sine TCXO that runs from the DIO3 voltage you program (1.6 to 3.3 V) and draws 4 mA at most (datasheet p. 24). Epson's TG2520SMN is one example; check its supply range against tcxoVoltage."
+    },
+    {
+      "ref": "C6",
+      "symbol": "Device:C",
+      "value": "100nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        58.42,
+        144.78
+      ],
+      "pins": {
+        "1": "TCXO_VCC",
+        "2": "GND"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 24,
+        "where": "Figure 4-2, TCXO Control Block: 100 nF on the TCXO supply"
+      }
+    },
+    {
+      "ref": "C7",
+      "symbol": "Device:C",
+      "value": "10pF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        99.06,
+        144.78
+      ],
+      "rotate": 90,
+      "pins": {
+        "1": "TCXO_OUT",
+        "2": "TCXO_DC"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 24,
+        "where": "4.1.4: 220 ohm resistor and 10 pF DC-cut capacitor; Figure 4-2"
+      },
+      "note": "C0G."
+    },
+    {
+      "ref": "R1",
+      "symbol": "Device:R",
+      "value": "220",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "at": [
+        121.92,
+        144.78
+      ],
+      "rotate": 90,
+      "pins": {
+        "1": "TCXO_DC",
+        "2": "XTA"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 24,
+        "where": "4.1.4: 220 ohm resistor and 10 pF DC-cut capacitor into XTA; order as in AN1200.40 Figure 10 (C27, R5), p. 13"
+      }
+    },
+    {
+      "ref": "U2",
+      "symbol": "Filter:0900FM15K0039",
+      "value": "0900FM15K0039",
+      "footprint": "RF_Converter:Balun_Johanson_0900FM15K0039",
+      "at": [
+        215.9,
+        111.76
+      ],
+      "pins": {
+        "1": "RFO",
+        "3": "RFI_N",
+        "4": "RFI_P",
+        "6": "SW_RFI",
+        "8": "SW_RFO",
+        "2": "GND",
+        "5": "GND",
+        "7": "GND",
+        "9": "GND",
+        "10": "GND"
+      },
+      "basis": "datasheet",
+      "source": {
+        "doc": "ipd",
+        "page": 3,
+        "where": "Terminal Configuration; transceiver side matched to SX1261/SX1262/LLCC68, antenna side 50 ohm, p. 1; connections (RFO 1, RFI_N 3, RFI_P 4, SW_RFI 6, SW_RFO 8, the rest ground) as in Johanson AN101 Figure 4, p. 4"
+      },
+      "note": "Replaces the TX match and harmonic filter (L2-L4, C3-C7), the RX balun (L6, C11-C13) and the extra pi filter (C9, L5, C10) of Semtech's reference design (Johanson AN101 Figure 3, p. 3). SW_RFO and SW_RFI are 50 ohm, to the TX and RX throws of the antenna switch."
+    },
+    {
+      "ref": "R2",
+      "symbol": "Device:R",
+      "value": "100",
+      "footprint": "Resistor_SMD:R_0402_1005Metric",
+      "at": [
+        203.2,
+        137.16
+      ],
+      "rotate": 90,
+      "pins": {
+        "1": "DIO2",
+        "2": "RF_SW_CTRL"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "jan",
+        "page": 4,
+        "where": "Figure 4, R4 100R from DIO2 to the switch's CTRL; R3 in AN1200.40 Figure 10, p. 13"
+      },
+      "note": "R4 in Johanson AN101 Figure 4 (R3 in AN1200.40 Figure 10)."
+    },
+    {
+      "ref": "C8",
+      "symbol": "Device:C",
+      "value": "1nF",
+      "footprint": "Capacitor_SMD:C_0402_1005Metric",
+      "at": [
+        228.6,
+        144.78
+      ],
+      "pins": {
+        "1": "RF_SW_CTRL",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "jan",
+        "page": 4,
+        "where": "Figure 4, C14 1 nF from CTRL to ground; C15 in AN1200.40 Figure 10, p. 13"
+      },
+      "note": "C14 in Johanson AN101 Figure 4 (C15 in AN1200.40 Figure 10)."
+    }
+  ],
+  "join": [
+    [
+      "U1.10",
+      "U1.1",
+      "U1.11"
+    ],
+    [
+      "Y1.3",
+      "C7.1"
+    ],
+    [
+      "C7.2",
+      "R1.1"
+    ]
+  ],
+  "notes": [
+    {
+      "at": [
+        63.5,
+        50.8
+      ],
+      "text": "LoRa with integrated matching filter, 862-928 MHz (SX1262 + 0900FM15K0039)",
+      "heading": true
+    },
+    {
+      "at": [
+        63.5,
+        54.61
+      ],
+      "text": "Power: DC-DC for the core (L2 15 uH, C4 470 nF), PA from VBAT; VDD_IN to VBAT (datasheet Rev. 1.2, p. 12, p. 34, Figure 14-2)"
+    },
+    {
+      "at": [
+        63.5,
+        58.42
+      ],
+      "text": "TCXO on DIO3 through 10 pF and 220 ohm into XTA, XTB open (p. 24). DIO2 drives the antenna switch, high in TX (p. 81)."
+    },
+    {
+      "at": [
+        63.5,
+        62.23
+      ],
+      "text": "L1, C1, C2, C3 (TBD): values from Semtech's reference BOM for the band (not in Rev. 1.2, AN1200.40 or AN101)."
+    }
+  ],
+  "checklist": [
+    {
+      "severity": "required",
+      "text": "Fill in L1 (VR_PA to RFO), C1 and C2 (VR_PA) and C3 (VDD_IN): their values are not printed in the datasheet, AN1200.40 or Johanson's AN101 (its Figure 4 shows L, C1 and C2 without values), only in Semtech's reference-design BOM for the band (on request), or Johanson's reference design package. L1 is needed with the IPD too: the PA's supply from VR_PA reaches RFO only outside the chip, and the IPD has no VR_PA pin. (The 47 nH the datasheet names is the inductor before VDD_IN of the SX1261's DC-DC option, not a VR_PA choke; on the SX1262 VDD_IN goes to VBAT.)",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 26,
+        "where": "4.4 Transmitter; 47 nH before pin 1, p. 32, and Options B and D, pp. 34-35; VDD_IN, p. 12; IPD terminals, Johanson p. 3; AN1200.40 p. 5; Johanson AN101 Figure 4, p. 4"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Supply 1.8 to 3.7 V on VBAT and VBAT_IO (3.9 V absolute maximum). The PA runs from VBAT through a regulator with about 200 mV drop-out: +22 dBm needs VBAT of 3.3 V or more, +20 dBm holds down to 2.7 V. The reference design draws about 118 mA at +22 dBm and 3.3 V.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 14,
+        "where": "Tables 3-2 and 3-3; VR_PA drop-out, p. 30; Figure 5-3, p. 34; AN1200.40 p. 13"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "DC-DC inductor L2: 15 uH, shielded, DCR 2 ohm max, DC current 100 mA min, self-resonance 20 MHz min (Table 5-3 lists parts; its MLZ2012N150L is rated only 90 mA). Select the DC-DC with SetRegulatorMode in STDBY_RC; for LDO only, leave L2 out.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 35,
+        "where": "5.1.5 Consideration on the DC-DC Inductor Selection, Table 5-3; SetRegulatorMode, p. 32; Option D, p. 35"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "TCXO: clipped-sine output, 1.2 V peak-to-peak at most, into XTA through 10 pF and 220 ohm, XTB open. DIO3 powers it at 1.6 to 3.3 V as set by SetDIO3AsTcxoCtrl (1.5 mA nominal, 4 mA max), and VBAT must stay 200 mV above that voltage. Choose a TCXO for that voltage and set tcxoVoltage and the start-up delay to match it.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 24,
+        "where": "4.1.4 TCXO Control Block; VTCXO and ATCXO, p. 18; SetDIO3AsTcxoCtrl, pp. 81-82"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "Semtech's reference design also has a ferrite bead (FB1) in the TCXO's supply from DIO3; this block leaves it out. Add one if the TCXO's supply needs more filtering.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 13,
+        "where": "Figure 10, FB1"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "With a TCXO, XOSC_START_ERR is flagged at power-on and at a cold wake-up: expected, clear it. Run a full calibration after SetDIO3AsTcxoCtrl. A crystal (with a copper void around it) is enough only for packets shorter than about 400 ms; longer packets need the TCXO.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 82,
+        "where": "13.3.6 SetDIO3AsTCXOCtrl; calibration, p. 57; AN1200.40 2.2 and 2.3, pp. 9-13"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "Antenna switch: SetDIO2AsRfSwitchCtrl makes DIO2 high in TX and low in every other mode. Wire the switch so that high selects SW_RFO and low SW_RFI; a switch with complementary control inputs needs the second one too (Semtech's PE4259 takes it from ANT_SW through 100 ohm and 1 nF).",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 81,
+        "where": "13.3.5 SetDIO2AsRfSwitchCtrl; AN1200.40 Figure 10, p. 13"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "Over-current protection: SetPaConfig sets it to 140 mA on the SX1262 (60 mA after power-on). Set it again after SetPaConfig if you change it.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ds",
+        "page": 32,
+        "where": "Table 5-2: OCP Configuration"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "No pi filter is needed after the antenna switch: Johanson marks Semtech's extra pi filter (C9, L5, C10) as integrated into the 0900FM15K0039 too, and its reference circuit has only a DC-blocking capacitor (C8) between the switch and the antenna. (Its measurements were taken on Semtech's board with the on-board pi filter fitted, for comparison with the discrete design.)",
+      "basis": "guideline",
+      "source": {
+        "doc": "jan",
+        "page": 3,
+        "where": "text and Figure 3; Figure 4, p. 4; measurements, p. 8"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "Layout: 50 ohm lines from SW_RFO and SW_RFI. Keep the IPD as close to the transceiver's RF pins as Johanson's reference layout does (that distance is part of the match), and place its ground vias (0.2 mm) as that layout shows: they set the IPD's harmonic filtering.",
+      "basis": "guideline",
+      "source": {
+        "doc": "jan",
+        "page": 7,
+        "where": "Johanson 0900FM15K0039 Reference PCB Layout, Figure 6"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "The IPD covers 862 to 928 MHz only (the 868 and 915 MHz bands): insertion loss 1.1 dB typical in TX, 1.5 dB in RX, 2 W maximum. For other bands use Semtech's discrete match.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "ipd",
+        "page": 1,
+        "where": "General Specifications; Maximum Ratings, p. 2"
+      }
+    }
+  ],
+  "ercExpected": [
+    {
+      "type": "isolated_pin_label",
+      "why": "The SPI, BUSY, DIO1 and NRESET labels, SW_RFO, SW_RFI and RF_SW_CTRL are each on one pin until the board connects them to the host and the antenna switch."
+    },
+    {
+      "type": "pin_not_driven",
+      "why": "NSS, SCK, MOSI and NRESET are inputs driven by the host, which the board connects to their labels."
+    }
+  ],
+  "layout": {
+    "routed": false,
+    "fabReferences": true,
+    "parts": {
+      "U1": {
+        "at": [
+          20,
+          20
+        ]
+      },
+      "U2": {
+        "at": [
+          20.6,
+          14.8
+        ]
+      },
+      "L1": {
+        "at": [
+          17.6,
+          15.6
+        ],
+        "rotate": 90
+      },
+      "C1": {
+        "at": [
+          16.2,
+          15.6
+        ],
+        "rotate": 90
+      },
+      "C2": {
+        "at": [
+          14.8,
+          15.6
+        ],
+        "rotate": 90
+      },
+      "Y1": {
+        "at": [
+          13.2,
+          20.6
+        ]
+      },
+      "C6": {
+        "at": [
+          13.2,
+          18.2
+        ]
+      },
+      "C7": {
+        "at": [
+          16.2,
+          23.2
+        ]
+      },
+      "R1": {
+        "at": [
+          16.2,
+          21.4
+        ]
+      },
+      "L2": {
+        "at": [
+          19.0,
+          25.4
+        ]
+      },
+      "C4": {
+        "at": [
+          16.4,
+          25.4
+        ],
+        "rotate": 90
+      },
+      "C5": {
+        "at": [
+          21.6,
+          25.4
+        ],
+        "rotate": 90
+      },
+      "C3": {
+        "at": [
+          23.0,
+          25.4
+        ],
+        "rotate": 90
+      },
+      "R2": {
+        "at": [
+          24.4,
+          22.6
+        ],
+        "rotate": 90
+      },
+      "C8": {
+        "at": [
+          25.8,
+          22.6
+        ],
+        "rotate": 90
+      }
+    },
+    "tracks": [],
+    "vias": [],
+    "rules": [
+      {
+        "severity": "required",
+        "text": "Place the IPD's ground vias as in Johanson's reference layout: they decide its harmonic attenuation. Design the RFO, RFI and switch lines for 50 ohm on your stack-up.",
+        "basis": "datasheet",
+        "source": {
+          "doc": "ipd",
+          "page": 4,
+          "where": "PCB Reference Design Layout and its notes"
+        }
+      },
+      {
+        "severity": "recommended",
+        "text": "Four layers as in Semtech's SX1262 designs: components and RF routing on top, layer 2 the ground reference for all RF circuits, layer 3 control routing, bottom solid ground. Solder the exposed pad to ground and spread its heat: the datasheet refers to Semtech's AN1200.37 for heat dissipation techniques.",
+        "basis": "guideline",
+        "source": {
+          "doc": "an",
+          "page": 10,
+          "where": "2.2.2 E428V03A PCB (four layers); heat dissipation, datasheet pp. 23 and 101"
+        }
+      },
+      {
+        "severity": "info",
+        "text": "Placement only (nothing routed): the IPD sits at the RF pins (21-23), L1 and the VR_PA capacitors at pin 24, the TCXO network at XTA (pin 3), the DC-DC parts at VREG and DCC_SW. The block takes the board outline and ground planes of the project it goes into.",
+        "basis": "convention"
+      }
+    ]
+  }
+}

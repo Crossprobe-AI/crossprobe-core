@@ -7,7 +7,7 @@
 	(title_block
 		(title "ESP32-C3-WROOM-02 minimal system")
 		(company "Crossprobe design block")
-		(comment 1 "Status: draft")
+		(comment 1 "Status: checked")
 	)
 	(lib_symbols
 		(symbol "RF_Module:ESP32-C3-WROOM-02"
@@ -5017,7 +5017,7 @@
 		)
 		(uuid "62068be5-729d-4635-818c-c278d1172fa8")
 	)
-	(text "10uF + 0.1uF on VDD33 (Fig. 9-1, p. 34)"
+	(text "10uF + 0.1uF on VDD33 (Fig. 9-1, p. 33)"
 		(exclude_from_sim no)
 		(at 30.48 29.21 0)
 		(effects
@@ -5028,7 +5028,7 @@
 		)
 		(uuid "5c9438a5-cbfb-4be7-84f4-412dd39b226f")
 	)
-	(text "Supply 3.0-3.6 V, at least 0.5 A (p. 22)"
+	(text "Supply 3.0-3.6 V, at least 0.5 A (p. 21)"
 		(exclude_from_sim no)
 		(at 30.48 33.02 0)
 		(effects
@@ -5050,7 +5050,7 @@
 		)
 		(uuid "58093837-e1fe-4997-a993-ae0910648fa9")
 	)
-	(text "RC delay, usually 10k and 1uF (p. 34)"
+	(text "RC delay, usually 10k and 1uF (p. 33)"
 		(exclude_from_sim no)
 		(at 30.48 67.31 0)
 		(effects
@@ -5083,7 +5083,7 @@
 		)
 		(uuid "079d99a8-eca2-4218-8fe1-a4fa64de8f4a")
 	)
-	(text "IO2, IO8 pulled up (p. 13)"
+	(text "IO2, IO8 pulled up (Fig. 9-1; p. 13)"
 		(exclude_from_sim no)
 		(at 78.74 67.31 0)
 		(effects
@@ -5105,7 +5105,7 @@
 		)
 		(uuid "23c26290-668b-4980-aa5e-7e752f17c565")
 	)
-	(text "IO18 = D-, IO19 = D+, 0R in series (p. 34)"
+	(text "IO18 = D-, IO19 = D+, 0R in series (p. 33)"
 		(exclude_from_sim no)
 		(at 30.48 115.57 0)
 		(effects
@@ -5127,7 +5127,7 @@
 		)
 		(uuid "4fad5f52-1587-4af2-9427-ee128e0d4bb2")
 	)
-	(text "JP4, JP1 and JP2 (Fig. 9-1, p. 34)"
+	(text "JP4, JP1 and JP2 (Fig. 9-1, p. 33)"
 		(exclude_from_sim no)
 		(at 165.1 39.37 0)
 		(effects

@@ -1,0 +1,5 @@
+{
+  "description": "Power path for a board that charges its single Li-ion cell while it runs, after Microchip AN1149: a Schottky diode feeds the system from the input, and a P-channel MOSFET whose gate sits on the input connects the cell to the system only when the input is gone. The charger then charges the cell alone and can end its charge. Goes with the MCP73831 charger block (the same VBUS and VBAT nets).",
+  "keywords": "load sharing power path Li-ion LiPo battery P-MOSFET Schottky AN1149 MCP73831 Microchip AO3401A",
+  "fields": {}
+}

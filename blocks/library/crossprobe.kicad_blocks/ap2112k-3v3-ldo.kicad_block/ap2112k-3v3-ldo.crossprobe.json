@@ -1,7 +1,7 @@
 {
   "id": "ap2112k-3v3-ldo",
   "title": "3.3 V LDO from 5 V (AP2112K-3.3)",
-  "description": "AP2112K-3.3 low-dropout regulator with the 1 µF input and output capacitors from the datasheet's typical application, enabled permanently from the input. Turns a 5 V rail into 3.3 V at up to 600 mA.",
+  "description": "AP2112K-3.3 low-dropout regulator with the 1 µF input and output capacitors from the datasheet's typical application, enabled permanently from the input. Turns a 5 V rail into 3.3 V. The regulator is rated for 600 mA, but from 5 V the SOT25 package's heat limits it to about 300 mA without extra copper (see the checklist).",
   "keywords": [
     "AP2112K",
     "AP2112K-3.3",
@@ -13,11 +13,11 @@
     "SOT-23-5"
   ],
   "category": "Power",
-  "status": "draft",
+  "status": "checked",
   "license": "Apache-2.0",
   "seo": {
     "title": "AP2112K-3.3 LDO reference schematic for KiCad",
-    "description": "KiCad schematic for the AP2112K-3.3 LDO: 5 V in, 3.3 V out at up to 600 mA, with the 1 µF capacitors from Diodes' datasheet. Free download."
+    "description": "KiCad schematic for the AP2112K-3.3 LDO: 5 V in, 3.3 V out (rated 600 mA, about 300 mA from 5 V in SOT25), with the 1 µF capacitors from Diodes' datasheet. Free download."
   },
   "sources": [
     {
@@ -36,13 +36,8 @@
     "rules": [
       {
         "severity": "required",
-        "text": "Keep the 1 uF input and output capacitors next to the pins they serve. Here C1 is 5 mm and C2 4 mm from U1, with the ground return of both on the back-side copper.",
-        "basis": "datasheet",
-        "source": {
-          "doc": "ds",
-          "page": 2,
-          "where": "Typical Applications Circuit, Note 4"
-        }
+        "text": "Keep the 1 uF input and output capacitors next to the pins they serve. Here C1 is 5.5 mm and C2 4 mm from U1, with the ground return of both on the back-side copper. (The datasheet gives no layout guidance beyond its land patterns.)",
+        "basis": "convention"
       },
       {
         "severity": "recommended",
@@ -143,7 +138,7 @@
         "page": 2,
         "where": "Typical Applications Circuit; Pin Descriptions (SOT25 numbering)"
       },
-      "note": "SOT25 pin numbers: 1 VIN, 2 GND, 3 EN, 4 NC, 5 VOUT. EN is tied to VIN, so the regulator is always on."
+      "note": "SOT25 pin numbers: 1 VIN, 2 GND, 3 EN, 4 NC (Pin Assignments, p. 1), 5 VOUT. EN is tied to VIN, so the regulator is always on."
     },
     {
       "ref": "C1",
@@ -205,7 +200,7 @@
     },
     {
       "severity": "required",
-      "text": "Check the heat before you rely on 600 mA. From 5 V to 3.3 V the regulator dissipates 1.7 V times the load current: 0.51 W at 300 mA. The datasheet gives 184 C/W junction to ambient for SOT25 with no heatsink, so 0.51 W is about a 94 C rise. Give the package copper, or use a switching regulator for more than a few hundred mA.",
+      "text": "Check the heat before you rely on 600 mA. From 5 V to 3.3 V the regulator dissipates 1.7 V times the load current: 0.51 W at 300 mA and 1.02 W at 600 mA. The datasheet gives 184 C/W junction to ambient for SOT25 with no heatsink, so that is a rise of about 94 C at 300 mA and 188 C at 600 mA: 600 mA from 5 V is not possible in SOT25 without much more copper. Give the package copper, or use a switching regulator for more than a few hundred mA.",
       "basis": "datasheet",
       "source": {
         "doc": "ds",

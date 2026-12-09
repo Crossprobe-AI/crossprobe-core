@@ -54,7 +54,7 @@ describe.skipIf(!existsSync(SYMBOLS))("design block manifests", () => {
 });
 
 describe("design block specs", () => {
-  it("cite only documents they list, and reviewed blocks say who reviewed them", () => {
+  it("cite only documents they list, and checked and reviewed blocks say who checked them", () => {
     expect(specs.length).toBeGreaterThan(0);
     for (const spec of specs) expect(checkSpecCitations(spec), spec.id).toEqual([]);
   });

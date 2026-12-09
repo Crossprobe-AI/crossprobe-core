@@ -7,7 +7,7 @@
 	(title_block
 		(title "Stepper motor driver (TMC2209, UART)")
 		(company "Crossprobe design block")
-		(comment 1 "Status: draft")
+		(comment 1 "Status: checked")
 	)
 	(lib_symbols
 		(symbol "Driver_Motor:TMC2209-LA"
@@ -4472,6 +4472,15 @@
 				)
 			)
 		)
+		(property "Power" "1W"
+			(at 165.1 124.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 		(pin "1"
 			(uuid "d4b82fea-f2ae-4a51-a74f-c4144159f1af")
 		)
@@ -4622,6 +4631,15 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "Power" "1W"
+			(at 177.8 124.46 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"
@@ -5048,7 +5066,7 @@
 		)
 		(uuid "376da1f1-7638-411a-95f1-1348d4a4b3a3")
 	)
-	(text "Sense resistors 150 mOhm: 1.35 A RMS per coil (p. 52). VS 5.5 to 29 V (p. 75); logic 3.3 V on VCC_IO."
+	(text "Sense resistors 150 mOhm, 1 W: 1.35 A RMS per coil (p. 52). VS 5.5 to 29 V (p. 75); logic 3.3 V on VCC_IO."
 		(exclude_from_sim no)
 		(at 63.5 22.86 0)
 		(effects

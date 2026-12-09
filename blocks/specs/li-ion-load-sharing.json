@@ -1,0 +1,254 @@
+{
+  "id": "li-ion-load-sharing",
+  "title": "Li-ion load sharing: system powered from the input or the cell (P-FET + Schottky)",
+  "description": "Power path for a board that charges its single Li-ion cell while it runs, after Microchip AN1149: a Schottky diode feeds the system from the input, and a P-channel MOSFET whose gate sits on the input connects the cell to the system only when the input is gone. The charger then charges the cell alone and can end its charge. Goes with the MCP73831 charger block (the same VBUS and VBAT nets).",
+  "keywords": [
+    "load sharing",
+    "power path",
+    "Li-ion",
+    "LiPo",
+    "battery",
+    "P-MOSFET",
+    "Schottky",
+    "AN1149",
+    "MCP73831",
+    "Microchip",
+    "AO3401A"
+  ],
+  "category": "Power",
+  "status": "draft",
+  "license": "Apache-2.0",
+  "seo": {
+    "title": "Li-ion load sharing (power path) reference schematic for KiCad",
+    "description": "KiCad schematic for single-cell Li-ion load sharing after Microchip AN1149: Schottky from the input, P-MOSFET from the cell, 100 kOhm gate pull-down. Free download."
+  },
+  "sources": [
+    {
+      "id": "an",
+      "title": "AN1149, Design A Load Sharing System Power Path Management with Microchip's Stand-Alone Li-Ion Battery Charger, DS01149A (2007)",
+      "url": "https://ww1.microchip.com/downloads/en/AppNotes/01149a.pdf",
+      "publisher": "Microchip Technology",
+      "note": "Values are quoted as facts, with page numbers; the circuit is drawn here, not copied. The application note names no MOSFET or diode part: AO3401A and the diode's rating are this block's choice. AN1149 pairs the circuit with the dual-input MCP73837; pairing it with the MCP73831 block is this block's choice."
+    }
+  ],
+  "power": {
+    "VBUS": "power:VBUS",
+    "GND": "power:GND"
+  },
+  "parts": [
+    {
+      "ref": "D1",
+      "symbol": "Device:D_Schottky",
+      "value": "Schottky 1A",
+      "footprint": "Diode_SMD:D_SOD-123",
+      "at": [
+        101.6,
+        76.2
+      ],
+      "rotate": 180,
+      "pins": {
+        "1": "VSYS",
+        "2": "VBUS"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 5,
+        "where": "Select The Diode; Figure 5, p. 4"
+      },
+      "note": "Feeds the system from the input and blocks current back into it. Rate its average forward current above the system's maximum load (p. 5); a Schottky keeps the drop low. 1 A suits loads up to about 500 mA with margin."
+    },
+    {
+      "ref": "Q1",
+      "symbol": "Transistor_FET:AO3401A",
+      "value": "AO3401A",
+      "footprint": "Package_TO_SOT_SMD:SOT-23",
+      "at": [
+        101.6,
+        96.52
+      ],
+      "rotate": 90,
+      "pins": {
+        "1": "VBUS",
+        "2": "VSYS",
+        "3": "VBAT"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 5,
+        "where": "Select The MOSFET; Figures 6 and 7"
+      },
+      "note": "Drain to the cell, source to the system, gate to the input. With the input present its gate is high and it is off; without it R1 pulls the gate low and it connects the cell. Its body diode points from the cell to the system, so it never lets the input charge the cell past the charger. AO3401A is this block's choice of a logic-level P-FET (SOT-23, -30 V); any P-FET meeting the checklist fits."
+    },
+    {
+      "ref": "R1",
+      "symbol": "Device:R",
+      "value": "10k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "at": [
+        88.9,
+        106.68
+      ],
+      "pins": {
+        "1": "VBUS",
+        "2": "GND"
+      },
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 4,
+        "where": "Select The Pull Down Resistor: any reasonable value, not too small; 100 kOhm (about 50 uA from 5 V) in the note's design"
+      },
+      "note": "Pulls Q1's gate to ground when the input is removed. Here the gate shares VBUS with the charger's 4.7 uF input capacitor, so R1 also has to discharge it: 100 kOhm, the note's value, would take about 0.5 s (calculated), with the load on Q1's body diode meanwhile. 10 kOhm makes it about 50 ms and draws 0.5 mA from 5 V, and keeps D1's reverse leakage from holding the gate up (see the checklist)."
+    }
+  ],
+  "notes": [
+    {
+      "at": [
+        63.5,
+        50.8
+      ],
+      "text": "Li-ion load sharing (power path)",
+      "heading": true
+    },
+    {
+      "at": [
+        63.5,
+        54.61
+      ],
+      "text": "After Microchip AN1149 (Figures 5 to 7): input through D1, cell through Q1"
+    },
+    {
+      "at": [
+        63.5,
+        58.42
+      ],
+      "text": "Input present: Q1 off, the system runs from VBUS and the charger charges the cell alone."
+    },
+    {
+      "at": [
+        63.5,
+        62.23
+      ],
+      "text": "Input removed: R1 pulls Q1's gate low, Q1 connects VBAT to VSYS (p. 4)."
+    }
+  ],
+  "checklist": [
+    {
+      "severity": "required",
+      "text": "Don't connect the system load straight to the cell: a CC-CV charger ends its charge when the current falls to a fraction of the set current, and a load drawing from the cell can keep it from ever ending; the charger's current would also be shared with the load. This block powers the system from the input while the input is there.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 4,
+        "where": "Select The System Load Supply Circuit; Figure 4"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Choose Q1 with a gate threshold well under the lowest cell voltage, so it turns fully on from a nearly empty cell (about 3 V), and rated for the system's current with low on-resistance at that gate voltage.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 5,
+        "where": "Select The MOSFET, Note"
+      }
+    },
+    {
+      "severity": "required",
+      "text": "Rate D1's average forward current above the maximum system load. A Schottky diode has the lower forward drop, which the system sees as a lower supply voltage from the input.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 5,
+        "where": "Select The Diode, Note"
+      }
+    },
+    {
+      "severity": "recommended",
+      "text": "VSYS is the input less the diode's drop (with 5 V in, roughly 4.5 to 4.8 V), or the cell less Q1's small drop on battery (3.0 to 4.2 V). Follow it with a regulator that works over that whole range: a buck-boost for 3.3 V, or an LDO only if 3.3 V plus its dropout stays under the cell's lowest voltage.",
+      "basis": "convention"
+    },
+    {
+      "severity": "recommended",
+      "text": "R1 sets how fast Q1 turns on when the input goes away: the gate is on VBUS, so R1 discharges the charger's input capacitor too (4.7 uF with 10 kOhm: about 50 ms, calculated here). Until Q1 is on, the system runs from the cell through Q1's body diode, about 0.7 V lower. Keep the system's bulk capacitance on VSYS so it rides through the changeover, and do not raise R1 much without moving the gate off the charger's input capacitor.",
+      "basis": "convention"
+    },
+    {
+      "severity": "required",
+      "text": "On battery, D1's reverse leakage flows from VSYS into VBUS and back to ground through R1, lifting Q1's gate by the leakage times R1. Choose a Schottky whose reverse leakage at the highest board temperature keeps that well under 1 V (under about 100 uA with 10 kOhm): Schottky leakage rises steeply with temperature. AN1149 recommends a Schottky for its low drop and choosing the diode to keep leakage low.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 5,
+        "where": "Select The Diode (the gate-voltage arithmetic is calculated here)"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "Single packages combine a P-MOSFET and a Schottky diode to save space; the application note used one in SO-8.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 5,
+        "where": "Co-packaged MOSFET + Schottky Diode"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "The cell still needs its own protection circuit (overcharge, overdischarge, overcurrent): this block does not provide it.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 3,
+        "where": "Note on Li-Ion protection circuits"
+      }
+    }
+  ],
+  "ercExpected": [
+    {
+      "type": "isolated_pin_label",
+      "why": "VBAT carries a label on one pin (Q1's drain): the charger block's VBAT, or the cell, connects it on the board the block goes into."
+    }
+  ],
+  "layout": {
+    "routed": false,
+    "fabReferences": true,
+    "parts": {
+      "D1": {
+        "at": [
+          20,
+          17
+        ]
+      },
+      "Q1": {
+        "at": [
+          20,
+          21.5
+        ]
+      },
+      "R1": {
+        "at": [
+          15.5,
+          21.5
+        ],
+        "rotate": 90
+      }
+    },
+    "tracks": [],
+    "vias": [],
+    "rules": [
+      {
+        "severity": "recommended",
+        "text": "Run VSYS from D1's cathode and Q1's source as one wide trace or pour to the system's regulator: the whole system current flows in it from either source.",
+        "basis": "convention"
+      },
+      {
+        "severity": "info",
+        "text": "Placement only (nothing routed). The block takes the board outline and ground plane of the project it goes into; VBUS and VBAT join the charger block's nets of the same names.",
+        "basis": "convention"
+      }
+    ]
+  }
+}

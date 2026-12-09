@@ -1,7 +1,8 @@
 /**
  * Design-block picker for the Add block tool. Lists the library's blocks and,
  * for the chosen one, shows what a person needs before trusting it: whether
- * it has been reviewed, the documents it comes from and the checklist, with
+ * a person has reviewed it (or an AI assistant has only checked it), the
+ * documents it comes from and the checklist, with
  * page numbers. Then the block is placed with a click on the sheet, or in
  * free space below the existing content.
  */
@@ -99,7 +100,7 @@ export function BlockPicker({
         {shown.map((b) => (
           <button key={b.id} className={chosen === b.id ? "on" : ""} onClick={() => choose(b)} title={b.description}>
             <span className="part-name">{b.title}</span>
-            <span className={`badge ${b.status}`}>{b.status === "reviewed" ? "reviewed" : "draft"}</span>
+            {b.status !== "checked" && <span className={`badge ${b.status}`}>{b.status === "reviewed" ? "reviewed" : "draft"}</span>}
           </button>
         ))}
       </div>
@@ -120,6 +121,11 @@ export function BlockPicker({
           <p className="small">{manifest.description}</p>
           {manifest.status === "draft" ? (
             <p className="block-warn small">Draft: drawn from the sources below but not yet checked by a person. Compare the values with the datasheet before you rely on them.</p>
+          ) : manifest.status === "checked" ? (
+            <p className="block-warn small">
+              Checked against the cited revisions of the sources below by {manifest.checkedBy ?? "an AI assistant"}
+              {manifest.checkedAt ? ` on ${manifest.checkedAt}` : ""}, not by a person. Compare the values with the datasheet before you rely on them.
+            </p>
           ) : (
             <p className="muted small">
               Reviewed{manifest.reviewedBy ? ` by ${manifest.reviewedBy}` : ""}

@@ -1,0 +1,5 @@
+{
+  "description": "TPS63001 fixed 3.3 V buck-boost converter with a 2.2 uH inductor rated 1.6 A, input and output capacitors and the VINA filter of the datasheet's typical application. Holds 3.3 V from 1.8 to 5.5 V in: a single Li-ion cell from full to empty, or 5 V through a load-sharing diode. Up to 1200 mA in step-down and 800 mA in boost mode (input above 2.4 V). Power-save mode on for light loads.",
+  "keywords": "TPS63001 TPS63000 buck-boost 3.3V Li-ion LiPo DC-DC switching regulator Texas Instruments VSON-10",
+  "fields": {}
+}

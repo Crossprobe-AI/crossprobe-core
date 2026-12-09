@@ -1,0 +1,5 @@
+{
+  "description": "u-blox MAX-M10S GNSS module on a single 3.3 V supply (VCC and V_IO together, VIO_SEL open) with the antenna supply network of the integration manual: 10 ohm and 27 nH from VCC_RF onto the RF line, 10 nF to ground, and a U.FL connector for an active antenna. UART to the host. For a passive antenna, leave out the three bias parts.",
+  "keywords": "MAX-M10S u-blox GNSS GPS Galileo BeiDou active antenna antenna bias bias-T VCC_RF U.FL asset tracker",
+  "fields": {}
+}
