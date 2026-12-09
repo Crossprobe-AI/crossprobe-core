@@ -536,10 +536,39 @@ function reachable(g: Grid, masks: Uint8Array[], via: Uint8Array | undefined, st
  * distance to the goal round every obstacle, so it heads straight for the way round.
  */
 /**
- * When routing must stop (a `Date.now()` time): a search still running then gives up as if it had
+ * When routing must stop (a routeClock time): a search still running then gives up as if it had
  * looked as far as it may. autorouteAll sets it for the length of its run.
  */
 let stopAt = Infinity;
+
+/** Grid cells the searches have expanded, all told: the work withWorkClock measures time in. */
+let workDone = 0;
+let clock: () => number = () => Date.now();
+
+/**
+ * The time routing deadlines are read against: `Date.now()`, or inside withWorkClock a time that
+ * moves only with the router's work. Every deadline the routing takes (autorouteAll's, a route
+ * edit's, stitching's, a design build's) is a time on this clock.
+ */
+export function routeClock(): number {
+  return clock();
+}
+
+/**
+ * Runs `run` with routeClock moving by the router's work, `cellsPerMs` expanded cells a millisecond,
+ * from the time it starts: a deadline then stops routing at the same place on any machine, as a test
+ * of a time-limited build needs. Routing is single-threaded, so nothing else moves the count.
+ */
+export function withWorkClock<T>(cellsPerMs: number, run: () => T): T {
+  const before = clock;
+  const start = Date.now(), from = workDone;
+  clock = () => start + (workDone - from) / cellsPerMs;
+  try {
+    return run();
+  } finally {
+    clock = before;
+  }
+}
 
 /**
  * What the router does, step by step, for a picture of it at work (an animation of Route all).
@@ -588,7 +617,7 @@ function search(
   /** A cost for entering each cell, per layer, on top of the distance (see crossings). */
   soft?: Float32Array[],
 ): Array<[number, number]> | undefined {
-  if (Date.now() > stopAt) return undefined;
+  if (clock() > stopAt) return undefined;
   // A goal that is itself shut (a pad inside a keep-out) is known without looking further.
   if (goal.layers.every((l) => masks[l]![goal.cell])) return undefined;
   if (maxExpanded !== undefined) {
@@ -603,7 +632,7 @@ function search(
   // routes are the same.
   if (!reachable(g, masks, via, start, goal)) return undefined;
   const quick = searchWith(g, masks, via, viaCost, start, goal, layerCost, undefined, QUICK, soft);
-  if (quick !== "capped" || Date.now() > stopAt) return quick === "capped" ? undefined : quick;
+  if (quick !== "capped" || clock() > stopAt) return quick === "capped" ? undefined : quick;
   const map = distanceToGoal(g, masks, via, viaCost, goal, layerCost, soft);
   const informed = searchWith(g, masks, via, viaCost, start, goal, layerCost, map, 8 * g.W * g.H * masks.length, soft);
   return informed === "capped" ? undefined : informed;
@@ -808,8 +837,9 @@ function searchWith(
         break;
       }
       if (++expanded > cap) return "capped";
+      workDone++;
       if (watched) trace!.expand?.(l, c);
-      if ((expanded & 4095) === 0 && Date.now() > stopAt) return "capped";
+      if ((expanded & 4095) === 0 && clock() > stopAt) return "capped";
       const base = gs[st]!;
       const i = c % W;
       const j = Math.floor(c / W);
@@ -1474,7 +1504,7 @@ export function autorouteConnection(board: Board, rules: DesignRules, c: { from:
  * ends are normally pads of the net. Returns the route, or which stretch found no way (from point
  * `failed` to the next).
  *
- * `deadline` (a `Date.now()` time): a search still running then gives up, and the stretch it was on
+ * `deadline` (a routeClock time): a search still running then gives up, and the stretch it was on
  * counts as failed, with `late` set. `width`: the track width, in place of the net class's; each run
  * carries it (a neck out of a pad too narrow for it keeps its own).
  */
@@ -1515,7 +1545,7 @@ function through(board: Board, rules: DesignRules, net: string, points: Array<{ 
     const toLayers = b.layer ? [b.layer] : k + 2 < points.length ? layers : undefined;
     const all = plus(items, made);
     const leg = routeWithVias(board, rules, { from: a.at, to: b.at, net, width: w, via: { size: cls.viaDiameter, drill: cls.viaDrill }, layers, fromLayers, toLayers }, all) ?? leavingPads(board, rules, net, a.at, b.at, layers, fromLayers, toLayers, all, w);
-    if (!leg) return Date.now() > deadline ? { failed: k, late: true } : { failed: k };
+    if (!leg) return clock() > deadline ? { failed: k, late: true } : { failed: k };
     // A stretch that goes on on the layer the last one ended on continues its run.
     for (const run of leg.runs) {
       const last = runs.at(-1);
@@ -1688,7 +1718,7 @@ export function routingLayers(board: Board, net: string): string[] {
  * reroute: a connection that failed may lift one of the routes made before it nearby, take the
  * room, and route the lifted one again; that is kept only if both succeed.
  *
- * `deadline` (a `Date.now()` time): no connection is started after it, and the rip-up round is cut
+ * `deadline` (a routeClock time): no connection is started after it, and the rip-up round is cut
  * short; what is not routed by then stays unrouted. The routes made are kept.
  */
 export function autorouteAll(board: Board, rules: DesignRules, connections: Array<{ from: Point; to: Point; net: string }>, deadline = Infinity): Array<MultiLayerRoute | undefined> {
@@ -1701,7 +1731,7 @@ export function autorouteAll(board: Board, rules: DesignRules, connections: Arra
     // pin the pair's two nets routed apart leave room for (a USB-C CC pin among the D+/D- pads, whose
     // duplicated pads then need vias to cross). Then the board is routed again with its pairs apart, and
     // whichever routes more is kept: routing pairs as pairs never routes less than before.
-    if (first.every(Boolean) || Date.now() > deadline || !pairConnections(board, connections).length) return first;
+    if (first.every(Boolean) || clock() > deadline || !pairConnections(board, connections).length) return first;
     const apart = routeAll(board, rules, connections, deadline, false);
     return apart.filter(Boolean).length > first.filter(Boolean).length ? apart : first;
   } finally {
@@ -1712,7 +1742,7 @@ export function autorouteAll(board: Board, rules: DesignRules, connections: Arra
 }
 
 function routeAll(board: Board, rules: DesignRules, connections: Array<{ from: Point; to: Point; net: string }>, deadline: number, pairs: boolean): Array<MultiLayerRoute | undefined> {
-  const late = () => Date.now() > deadline;
+  const late = () => clock() > deadline;
   const base = copperItems(board);
   const routes: Array<MultiLayerRoute | undefined> = [];
   const made = new Map<number, CopperItem[]>();
@@ -2032,7 +2062,7 @@ export function fenceVias(board: Board, rules: DesignRules, net: string, fenceNe
  * Pieces of a poured net that the pour doesn't reach (an SMD pad hemmed in by tracks on its own
  * layer, a cut-off fill island): for each, a short track from one of its pads to a via that lands
  * in the net's fill on another layer, as a designer stitches them. Refill the zones afterwards.
- * `deadline` (a `Date.now()` time): no piece is started after it, and the pieces left stay apart.
+ * `deadline` (a routeClock time): no piece is started after it, and the pieces left stay apart.
  */
 export function stitchToPours(board: Board, rules: DesignRules, net: string, deadline?: number): MultiLayerRoute[] {
   const fills = board.zones.filter((z) => !z.keepout && z.net === net).flatMap((z) => z.fills);
@@ -2055,7 +2085,7 @@ export function stitchToPours(board: Board, rules: DesignRules, net: string, dea
     !board.copperLayers.some((l) => trackConflicts(others, rules, { a: v, b: v, width: cls.viaDiameter, layer: l, net }).length);
   for (const isl of islands) {
     if (isl === main) continue;
-    if (Date.now() > (deadline ?? Infinity)) break;
+    if (clock() > (deadline ?? Infinity)) break;
     const pads = isl.flatMap((q) => (q.kind === "pad" ? board.footprints.flatMap((f) => f.pads).filter((p) => p.net === net && Math.hypot(p.at.x - q.at.x, p.at.y - q.at.y) < 1e-6) : []));
     const others = [...items, ...placed];
     let best: { points: Point[]; via: Point; layer: string; d: number } | undefined;
