@@ -1,5 +1,76 @@
 # Changelog
 
+## [0.5.0](https://github.com/Crossprobe-AI/crossprobe-core/compare/v0.4.0...v0.5.0) (2026-12-09)
+
+
+### Features
+
+* **autoroute:** route USB's DP and DM as a pair ([1f33a14](https://github.com/Crossprobe-AI/crossprobe-core/commit/1f33a14d9470d464a3b79aa637e601c7c98b6ade))
+* **autoroute:** routeThrough takes an optional track width ([#219](https://github.com/Crossprobe-AI/crossprobe-core/issues/219)) ([8612db2](https://github.com/Crossprobe-AI/crossprobe-core/commit/8612db2bbd855009e0cc987ddeb267abf48fbefd))
+* **autoroute:** via fences along a net's tracks (netClasses[].viaFence) ([#230](https://github.com/Crossprobe-AI/crossprobe-core/issues/230)) ([2eb5e28](https://github.com/Crossprobe-AI/crossprobe-core/commit/2eb5e2866eca001ba6e4f8b7b4604e26990f1fe0))
+* BGA breakout design blocks: STM32H723, EPM570, ECP5 LFE5U-85F ([#169](https://github.com/Crossprobe-AI/crossprobe-core/issues/169)) ([a192a69](https://github.com/Crossprobe-AI/crossprobe-core/commit/a192a69c13b36388bf744c7ddfae3b27da0204d1))
+* BGA dogbone fan-out (fanoutBga), run by Route all and a design spec's part ([#168](https://github.com/Crossprobe-AI/crossprobe-core/issues/168)) ([3211263](https://github.com/Crossprobe-AI/crossprobe-core/commit/3211263e09a9e74a5bc7bf60a6bec5a89294d8eb))
+* **blocks:** checked status for AI-checked blocks; load sharing, TPS63001, MAX-M10S and SX1262 blocks ([#234](https://github.com/Crossprobe-AI/crossprobe-core/issues/234)) ([4b4ab52](https://github.com/Crossprobe-AI/crossprobe-core/commit/4b4ab523da0ff86eaa6debd39be18c8b32ab02ce))
+* **blocks:** TMC2209 stepper motor driver block ([#210](https://github.com/Crossprobe-AI/crossprobe-core/issues/210)) ([1f33a14](https://github.com/Crossprobe-AI/crossprobe-core/commit/1f33a14d9470d464a3b79aa637e601c7c98b6ade))
+* **blocks:** TMC2226 stepper driver block, isolated groups (groups[].isolate), fan-out keep-out fix ([#232](https://github.com/Crossprobe-AI/crossprobe-core/issues/232)) ([b75a2d3](https://github.com/Crossprobe-AI/crossprobe-core/commit/b75a2d322c635554a03a04f2c9b083cf41017bb4))
+* design spec parts on the back (place.side) ([#184](https://github.com/Crossprobe-AI/crossprobe-core/issues/184)) ([75aad93](https://github.com/Crossprobe-AI/crossprobe-core/commit/75aad93ab6e9d38f178a649875f4e080081ec70b))
+* design spec silkscreen items (board.silkscreen) ([#187](https://github.com/Crossprobe-AI/crossprobe-core/issues/187)) ([424b7dd](https://github.com/Crossprobe-AI/crossprobe-core/commit/424b7ddedcf62c3b36251adc48f412386f3d0c73))
+* **design-spec:** currents per net (board.currents) become track widths ([b6935dc](https://github.com/Crossprobe-AI/crossprobe-core/commit/b6935dca42a239126ba0c223fb6c3b63b6d80632))
+* **design-spec:** fab build-up (board.stackup) and net classes by impedance ([#228](https://github.com/Crossprobe-AI/crossprobe-core/issues/228)) ([b53abd9](https://github.com/Crossprobe-AI/crossprobe-core/commit/b53abd90b3b42412fe1cb5912aa72d9a3af492f9))
+* **design-spec:** groups kept apart (spec.groups[].awayFrom); TMC2209 block corrections ([#229](https://github.com/Crossprobe-AI/crossprobe-core/issues/229)) ([928ea4b](https://github.com/Crossprobe-AI/crossprobe-core/commit/928ea4bdf8c0647be2f654b987ec7d51cc713068))
+* **design-spec:** Kelvin connections on a part (part.kelvin), written out as net ties ([#225](https://github.com/Crossprobe-AI/crossprobe-core/issues/225)) ([9618b2c](https://github.com/Crossprobe-AI/crossprobe-core/commit/9618b2ce55648ce4f17759e8c62e93f4fd7ffbd6))
+* **design-spec:** place.within, schematic symbols, pin types, outer pours, copper weights ([#207](https://github.com/Crossprobe-AI/crossprobe-core/issues/207)) ([67509ed](https://github.com/Crossprobe-AI/crossprobe-core/commit/67509eda2eb448f4cf85710ec569e7935bc08885))
+* **design-spec:** read KiCad 5 symbol libraries (.lib) ([#218](https://github.com/Crossprobe-AI/crossprobe-core/issues/218)) ([8b92e1f](https://github.com/Crossprobe-AI/crossprobe-core/commit/8b92e1f22649e990fe7f44cd581e4cd46fcbd24c))
+* **design-spec:** repeated channels (spec.repeat) ([#208](https://github.com/Crossprobe-AI/crossprobe-core/issues/208)) ([0ca859a](https://github.com/Crossprobe-AI/crossprobe-core/commit/0ca859ac8378db39aa8341921327b5edc480f6e3))
+* **design-spec:** report labels that run across a gap inside a symbol ([#212](https://github.com/Crossprobe-AI/crossprobe-core/issues/212)) ([c92042a](https://github.com/Crossprobe-AI/crossprobe-core/commit/c92042a817e195f3a20f4aeb9b18eac0dd39a283))
+* **design-spec:** stitching vias between a net's pours (board.stitch) ([#221](https://github.com/Crossprobe-AI/crossprobe-core/issues/221)) ([39b3d34](https://github.com/Crossprobe-AI/crossprobe-core/commit/39b3d344c73ca406b6cd96de2340ce13cb566ff9))
+* **design-spec:** the board's own rules (board.rules) ([b6935dc](https://github.com/Crossprobe-AI/crossprobe-core/commit/b6935dca42a239126ba0c223fb6c3b63b6d80632))
+* **design-spec:** working voltages (board.voltages) and rule-area clearances the router keeps ([#226](https://github.com/Crossprobe-AI/crossprobe-core/issues/226)) ([70002e8](https://github.com/Crossprobe-AI/crossprobe-core/commit/70002e89c62ea7b5a36eaac99e2db9fb840339a4))
+* **edit:** stitchPours takes the nets to stitch and a deadline ([b6935dc](https://github.com/Crossprobe-AI/crossprobe-core/commit/b6935dca42a239126ba0c223fb6c3b63b6d80632))
+* **erc:** the checks of a net's pins say which net (ErcViolation.net) ([b6935dc](https://github.com/Crossprobe-AI/crossprobe-core/commit/b6935dca42a239126ba0c223fb6c3b63b6d80632))
+* **placer:** repeated channels laid out alike (spec.repeat pitch) ([#233](https://github.com/Crossprobe-AI/crossprobe-core/issues/233)) ([9dea399](https://github.com/Crossprobe-AI/crossprobe-core/commit/9dea3999c2945edb2e488c8cbf4e578878f3b065))
+* **placer:** signal chains (spec.chains) ([#231](https://github.com/Crossprobe-AI/crossprobe-core/issues/231)) ([5637312](https://github.com/Crossprobe-AI/crossprobe-core/commit/5637312cad26eb9590747e4ac297644429a43d02))
+* power planes in the design spec (board.planes) ([#170](https://github.com/Crossprobe-AI/crossprobe-core/issues/170)) ([2649ef3](https://github.com/Crossprobe-AI/crossprobe-core/commit/2649ef312dbcbc41f79e50b25323abe3c3877f78))
+* rounded meander corners, as KiCad draws them by default ([#173](https://github.com/Crossprobe-AI/crossprobe-core/issues/173)) ([d090dfd](https://github.com/Crossprobe-AI/crossprobe-core/commit/d090dfdb9503383494dcbae8768252a1d8dd13ac))
+* the autorouter keeps the ground plane whole under fast signals ([#180](https://github.com/Crossprobe-AI/crossprobe-core/issues/180)) ([b7dec7c](https://github.com/Crossprobe-AI/crossprobe-core/commit/b7dec7c27301b4be15df0429172394dcedf8fb4d))
+
+
+### Bug Fixes
+
+* a footprint's rule areas and dimensions in board coordinates; its keep-outs count on the board ([#175](https://github.com/Crossprobe-AI/crossprobe-core/issues/175)) ([495b6ea](https://github.com/Crossprobe-AI/crossprobe-core/commit/495b6eab4e091da9c679f35540b202d1bf91dbf8))
+* Add block brings a block's layer count, planes, net classes and rule minimums ([#179](https://github.com/Crossprobe-AI/crossprobe-core/issues/179)) ([a356e13](https://github.com/Crossprobe-AI/crossprobe-core/commit/a356e13d853e00fe452aac6b94ac534827eb0a60))
+* Add block puts a rule area over a BGA block's fan-out, with a custom rule for its minimums ([#182](https://github.com/Crossprobe-AI/crossprobe-core/issues/182)) ([d25c94d](https://github.com/Crossprobe-AI/crossprobe-core/commit/d25c94d2e90ddf0a8e4fba4896f948341c0422e4))
+* **autoroute:** a fan-out via between two pins of a wide net keeps one of their ways out ([#211](https://github.com/Crossprobe-AI/crossprobe-core/issues/211)) ([efcc5dc](https://github.com/Crossprobe-AI/crossprobe-core/commit/efcc5dc0137fa18ce39fc123a571f4edc3a0a904))
+* **autoroute:** a pour's fan-out (fanoutPours, and stitchToPours through viaBeside) keeps its pad-to-via tracks out of rule areas that keep tracks out. ([b75a2d3](https://github.com/Crossprobe-AI/crossprobe-core/commit/b75a2d322c635554a03a04f2c9b083cf41017bb4))
+* **autoroute:** a route by hand leaves a fine-pitch pad as Route all does ([#204](https://github.com/Crossprobe-AI/crossprobe-core/issues/204)) ([b6935dc](https://github.com/Crossprobe-AI/crossprobe-core/commit/b6935dca42a239126ba0c223fb6c3b63b6d80632))
+* **autoroute:** fan-out keeps fine-pitch pins' ways out free ([#202](https://github.com/Crossprobe-AI/crossprobe-core/issues/202)) ([bffed90](https://github.com/Crossprobe-AI/crossprobe-core/commit/bffed90676b1cf948f744c4f559444c6dd8ce4cb))
+* **autoroute:** fan-out lanes beside thermal vias, a dog-leg past a part in front; vias clear plane-layer tracks ([#214](https://github.com/Crossprobe-AI/crossprobe-core/issues/214)) ([495a8e3](https://github.com/Crossprobe-AI/crossprobe-core/commit/495a8e35a9ae0b2865f43148db05822f4fd12870))
+* **autoroute:** route again with pairs apart when pairing leaves connections open ([1f33a14](https://github.com/Crossprobe-AI/crossprobe-core/commit/1f33a14d9470d464a3b79aa637e601c7c98b6ade))
+* **autoroute:** slotted holes keep their clearance from the slot, not a circle as long as it ([#216](https://github.com/Crossprobe-AI/crossprobe-core/issues/216)) ([4c58114](https://github.com/Crossprobe-AI/crossprobe-core/commit/4c581147c6b25a9c84c7ef1748af7127ebaa2d81))
+* **autoroute:** smaller fan-out via at fine pitch, route ends on the pad's layer, plane areas keep tracks out, exact via check in rip-up ([#223](https://github.com/Crossprobe-AI/crossprobe-core/issues/223)) ([169582c](https://github.com/Crossprobe-AI/crossprobe-core/commit/169582c05cd883ebc50179b52864056c9bc60542))
+* **blocks:** AP2112K-3.3 input range for regulation ([#222](https://github.com/Crossprobe-AI/crossprobe-core/issues/222)) ([d1eff92](https://github.com/Crossprobe-AI/crossprobe-core/commit/d1eff920035295a68cebadb4950d005cf70c775b))
+* **blocks:** put checkedBy and checkedAt in the committed manifests ([#236](https://github.com/Crossprobe-AI/crossprobe-core/issues/236)) ([4ad0db3](https://github.com/Crossprobe-AI/crossprobe-core/commit/4ad0db339d5e2279ee7ff3bef6f966071b5a1018))
+* **blocks:** regenerate the three BGA blocks after the fan-out change ([#217](https://github.com/Crossprobe-AI/crossprobe-core/issues/217)) ([e72118f](https://github.com/Crossprobe-AI/crossprobe-core/commit/e72118fdb32e8c64b7970150a3319d114bf38a9b))
+* **cleanup:** a track wholly inside another of its net dangles, as KiCad counts it ([#224](https://github.com/Crossprobe-AI/crossprobe-core/issues/224)) ([e9aedaf](https://github.com/Crossprobe-AI/crossprobe-core/commit/e9aedafab69fb9a69cb39831e6b36c98bbe956f0))
+* **compat:** no I2C pull-up finding for an SCL or SDA pin on its own ([b6935dc](https://github.com/Crossprobe-AI/crossprobe-core/commit/b6935dca42a239126ba0c223fb6c3b63b6d80632))
+* **design-repeat:** a copy's reference number is found by a scan from the end instead of a backtracking regular expression (quadratic on long runs of digits). ([9dea399](https://github.com/Crossprobe-AI/crossprobe-core/commit/9dea3999c2945edb2e488c8cbf4e578878f3b065))
+* **design-spec:** an overhang is measured on the part's body, not its courtyard ([#200](https://github.com/Crossprobe-AI/crossprobe-core/issues/200)) ([3e6b283](https://github.com/Crossprobe-AI/crossprobe-core/commit/3e6b283e950d1d9ac4ee21fb0069f1fe30258fe3))
+* **design-spec:** stacked pins are named by any of their pads ([b6935dc](https://github.com/Crossprobe-AI/crossprobe-core/commit/b6935dca42a239126ba0c223fb6c3b63b6d80632))
+* keep footprints and pads out of rule areas that forbid them, in DRC and placement ([#176](https://github.com/Crossprobe-AI/crossprobe-core/issues/176)) ([89524fe](https://github.com/Crossprobe-AI/crossprobe-core/commit/89524fea6f2c6b66c773fca988c986de20250a9f))
+* projectFileName trims the name's end in linear time ([#186](https://github.com/Crossprobe-AI/crossprobe-core/issues/186)) ([d47832c](https://github.com/Crossprobe-AI/crossprobe-core/commit/d47832c6541afb93773701766da5fca6b166371a))
+* **requirements:** min_track_width does not count a neck out of a pad ([b6935dc](https://github.com/Crossprobe-AI/crossprobe-core/commit/b6935dca42a239126ba0c223fb6c3b63b6d80632))
+* Route all orders fast nets first only over a pour, and knows slow nets named like fast ones ([#188](https://github.com/Crossprobe-AI/crossprobe-core/issues/188)) ([d730187](https://github.com/Crossprobe-AI/crossprobe-core/commit/d730187ab39c59c1cf819a8e06bd4c5c5cb43640))
+* Route all puts no via on a pad ([#161](https://github.com/Crossprobe-AI/crossprobe-core/issues/161)) ([d3fc091](https://github.com/Crossprobe-AI/crossprobe-core/commit/d3fc091fa55cbb1c86bb30066cd6b51d42c250cb))
+* **ui:** the edit hint's select gets compact padding; its height test waits for the app's fonts ([#213](https://github.com/Crossprobe-AI/crossprobe-core/issues/213)) ([cb46fb3](https://github.com/Crossprobe-AI/crossprobe-core/commit/cb46fb3c82ccab1796202501bb9842bfd93ee1cb))
+* **viewport:** the finger left down after a pinch pans ([#198](https://github.com/Crossprobe-AI/crossprobe-core/issues/198)) ([db733bc](https://github.com/Crossprobe-AI/crossprobe-core/commit/db733bcfcdc0b28aaa89b608e8a379f98e2be479))
+* withDruRule trims the rules file's end in linear time ([#185](https://github.com/Crossprobe-AI/crossprobe-core/issues/185)) ([a2953f5](https://github.com/Crossprobe-AI/crossprobe-core/commit/a2953f5ad4d271ed4cb02eef0b792a54129e5330))
+* zone fill covers the drill of a same-net pad it joins solidly, as KiCad's filler does ([#189](https://github.com/Crossprobe-AI/crossprobe-core/issues/189)) ([9fb46a5](https://github.com/Crossprobe-AI/crossprobe-core/commit/9fb46a5ba3b4fe2a117ee863300f3cd9a3b5d74a))
+
+
+### Performance Improvements
+
+* design blocks parse each symbol library once ([#190](https://github.com/Crossprobe-AI/crossprobe-core/issues/190)) ([909c402](https://github.com/Crossprobe-AI/crossprobe-core/commit/909c402f099d1de08763fe1fec3e3af5e1ae4d33))
+
 ## [0.4.0](https://github.com/Crossprobe-AI/crossprobe-core/compare/v0.3.0...v0.4.0) (2026-11-30)
 
 
