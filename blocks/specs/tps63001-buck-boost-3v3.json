@@ -1,7 +1,7 @@
 {
   "id": "tps63001-buck-boost-3v3",
   "title": "3.3 V buck-boost from a Li-ion cell or USB (TPS63001)",
-  "description": "TPS63001 fixed 3.3 V buck-boost converter with the 2.2 uH inductor, input and output capacitors and the VINA filter of the datasheet's typical application. Holds 3.3 V from 1.8 to 5.5 V in: a single Li-ion cell from full to empty, or 5 V through a load-sharing diode. Up to 1200 mA in step-down and 800 mA in boost mode (input above 2.4 V). Power-save mode on for light loads.",
+  "description": "TPS63001 fixed 3.3 V buck-boost converter with a 2.2 uH inductor rated 1.6 A, input and output capacitors and the VINA filter of the datasheet's typical application. Holds 3.3 V from 1.8 to 5.5 V in: a single Li-ion cell from full to empty, or 5 V through a load-sharing diode. Up to 1200 mA in step-down and 800 mA in boost mode (input above 2.4 V). Power-save mode on for light loads.",
   "keywords": [
     "TPS63001",
     "TPS63000",
@@ -70,7 +70,7 @@
     {
       "ref": "L1",
       "symbol": "Device:L",
-      "value": "2.2uH",
+      "value": "2.2uH 1.6A",
       "footprint": "Inductor_SMD:L_Taiyo-Yuden_NR-30xx",
       "at": [
         127,
@@ -87,7 +87,7 @@
         "page": 10,
         "where": "Table 1, L1; typical application p. 1; inductor series Table 2, p. 11"
       },
-      "note": "2.2 uH, low DC resistance, saturation current above the peak of Equation 4 plus 20% (p. 12). The footprint fits Taiyo Yuden's NR3015 series from Table 2; TDK VLF4012-2R2 is the inductor of Table 1."
+      "note": "2.2 uH, saturation current 1.6 A or more (the checklist works it out from Equation 4, p. 12), low DC resistance. The footprint is Taiyo Yuden's NR30xx (3 x 3 mm), the size of the NR3015 series in Table 2; the datasheet gives no current ratings, so check that the 2.2 uH part you buy reaches 1.6 A, or use a 4 x 4 mm part such as Table 1's TDK VLF4012-2R2 and change the footprint."
     },
     {
       "ref": "C1",
@@ -149,9 +149,9 @@
       "source": {
         "doc": "ds",
         "page": 1,
-        "where": "Typical Application Schematic, C4 0.1 uF; Table 1 (as C3), p. 10"
+        "where": "Typical Application Schematic, C4 0.1 uF; listed as C3 in Table 1, p. 10"
       },
-      "note": "X7R."
+      "note": "X7R. Table 1 calls this capacitor C3; in this block C3 is an output capacitor."
     },
     {
       "ref": "C2",

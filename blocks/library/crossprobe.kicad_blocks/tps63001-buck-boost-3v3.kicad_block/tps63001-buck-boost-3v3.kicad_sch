@@ -1869,7 +1869,7 @@
 				)
 			)
 		)
-		(property "Value" "2.2uH"
+		(property "Value" "2.2uH 1.6A"
 			(at 127 76.9012 90)
 			(show_name no)
 			(do_not_autoplace no)

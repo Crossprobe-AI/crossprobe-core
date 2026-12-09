@@ -43,9 +43,9 @@
     {
       "id": "ipd",
       "title": "0900FM15K0039001E 862-928 MHz Impedance-matched Filter for Semtech SX126x, datasheet Revision 2.0 (2023)",
-      "url": "https://www.johansontechnology.com/datasheets/0900FM15K0039/0900FM15K0039.pdf",
+      "url": "https://www.johansontechnology.com/part/0900FM15K0039001E/",
       "publisher": "Johanson Technology",
-      "note": "Legacy P/N 0900FM15K0039."
+      "note": "Legacy P/N 0900FM15K0039. The copy checked is Revision 2.0 (8 pages, 2023); Johanson's part page serves the current revision, which may be newer."
     },
     {
       "id": "jan",
@@ -73,12 +73,12 @@
       },
       {
         "severity": "recommended",
-        "text": "Four layers as in Semtech's SX1262 designs: components and RF routing on top, layer 2 the ground reference for all RF circuits, layer 3 control routing, bottom solid ground. Solder the exposed pad to ground and spread its heat (AN1200.37).",
+        "text": "Four layers as in Semtech's SX1262 designs: components and RF routing on top, layer 2 the ground reference for all RF circuits, layer 3 control routing, bottom solid ground. Solder the exposed pad to ground and spread its heat: the datasheet refers to Semtech's AN1200.37 for heat dissipation techniques.",
         "basis": "guideline",
         "source": {
           "doc": "an",
           "page": 10,
-          "where": "2.2.2 E428V03A PCB; heat dissipation note, datasheet p. 101"
+          "where": "2.2.2 E428V03A PCB (four layers); heat dissipation, datasheet pp. 23 and 101"
         }
       },
       {
@@ -863,6 +863,16 @@
         "doc": "ds",
         "page": 24,
         "where": "4.1.4 TCXO Control Block; VTCXO and ATCXO, p. 18; SetDIO3AsTcxoCtrl, pp. 81-82"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "Semtech's reference design also has a ferrite bead (FB1) in the TCXO's supply from DIO3; this block leaves it out. Add one if the TCXO's supply needs more filtering.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 13,
+        "where": "Figure 10, FB1"
       }
     },
     {

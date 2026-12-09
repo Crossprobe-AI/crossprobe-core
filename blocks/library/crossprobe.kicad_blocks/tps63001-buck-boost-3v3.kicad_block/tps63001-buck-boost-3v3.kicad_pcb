@@ -498,7 +498,7 @@
 				)
 			)
 		)
-		(property "Value" "2.2uH"
+		(property "Value" "2.2uH 1.6A"
 			(at 0 3 0)
 			(layer "F.Fab")
 			(uuid "390ec940-f097-47f4-a95e-8177e0c77fc3")

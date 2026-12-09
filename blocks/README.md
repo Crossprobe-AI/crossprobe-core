@@ -84,8 +84,8 @@ then numbers them. Items that touch existing wires join their nets, so
 | `esp32-s3-wroom-1-minimal`: ESP32-S3-WROOM-1 module with decoupling, EN reset network and button, USB, UART, JTAG and boot header | reviewed | Espressif ESP32-S3-WROOM-1 & WROOM-1U datasheet v1.8 |
 | `esp32-c3-wroom-02-minimal`: ESP32-C3-WROOM-02 module with decoupling, EN reset network and button, boot-strap pull-ups, USB, UART, JTAG and boot header | reviewed | Espressif ESP32-C3-WROOM-02 & WROOM-02U datasheet v1.7 |
 | `rp2040-minimal`: RP2040 with decoupling, internal regulator capacitors, W25Q128JVS flash, 12 MHz crystal, USB and BOOTSEL | draft | Raspberry Pi, Hardware design with RP2040; MIT design files R3-S1 |
-| `ap2112k-3v3-ldo`: 3.3 V, 600 mA LDO from 5 V | reviewed | Diodes AP2112 datasheet, DS39724 Rev. 2-2 |
-| `mcp73831-li-ion-charger`: single-cell Li-ion charger, 500 mA | reviewed | Microchip MCP73831/2 datasheet, DS20001984H |
+| `ap2112k-3v3-ldo`: 3.3 V LDO from 5 V, rated 600 mA (about 300 mA from 5 V in SOT25 without extra copper) | reviewed | Diodes AP2112 datasheet, DS39724 Rev. 2-2 |
+| `mcp73831-li-ion-charger`: single-cell Li-ion charger, 500 mA (add an input transient suppressor for a hot-pluggable input) | reviewed | Microchip MCP73831/2 datasheet, DS20001984H |
 | `usb-c-power-input`: USB-C receptacle as a 5 V sink with USB 2.0 data | reviewed | USB Type-C Cable and Connector Specification, Release 2.0 (August 2019) |
 | `stm32h723-tfbga100-minimal`: STM32H723 (TFBGA-100, 0.8 mm) on one 3.3 V supply, LDO mode, no crystal: decoupling, VDDA filter, VCAP, NRST and BOOT0; every I/O ball labelled | draft | ST DS13313 Rev 5; AN5419 Rev 3 |
 | `epm570-bga256-minimal`: MAX II EPM570 CPLD (FineLine BGA-256, 1.0 mm) on one 3.3 V supply: decoupling, JTAG pull-up and pull-down; every I/O ball labelled | draft | Altera MAX II Device Handbook, Section I; AN 428 |

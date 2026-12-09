@@ -1848,6 +1848,18 @@
 				)
 			)
 		)
+		(property "Power" "1W"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "df0f926e-1db8-4adc-8479-59fd86ce814f")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/5496afda-4cf2-4ad3-98a5-2a0140c12f08")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
@@ -1892,7 +1904,7 @@
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "df0f926e-1db8-4adc-8479-59fd86ce814f")
+			(uuid "96d95adc-a498-4ba8-9f48-d492ed09a5e6")
 			(effects
 				(font
 					(size 0.8 0.8)
@@ -1929,14 +1941,14 @@
 	)
 	(footprint "Resistor_SMD:R_1206_3216Metric"
 		(layer "F.Cu")
-		(uuid "96d95adc-a498-4ba8-9f48-d492ed09a5e6")
+		(uuid "4413d3ea-4ffa-4fcc-842d-bc794fc4c05f")
 		(at 12.6 16.4 180)
 		(descr "Resistor SMD 1206 (3216 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R2"
 			(at 0 -1.83 0)
 			(layer "F.Fab")
-			(uuid "4413d3ea-4ffa-4fcc-842d-bc794fc4c05f")
+			(uuid "2113e4f7-c463-4c88-a5cc-c69340bcaeec")
 			(effects
 				(font
 					(size 1 1)
@@ -1947,7 +1959,7 @@
 		(property "Value" "150m"
 			(at 0 1.83 0)
 			(layer "F.Fab")
-			(uuid "2113e4f7-c463-4c88-a5cc-c69340bcaeec")
+			(uuid "3ddb423e-97c6-4544-a0ab-78478ab6cf3d")
 			(effects
 				(font
 					(size 1 1)
@@ -1958,7 +1970,7 @@
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
 			(at 0 0 0)
 			(layer "F.SilkS")
-			(uuid "3ddb423e-97c6-4544-a0ab-78478ab6cf3d")
+			(uuid "f7f5ebd1-72da-4583-9c8a-30c119a50e93")
 			(hide yes)
 			(effects
 				(font
@@ -1971,7 +1983,19 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "f7f5ebd1-72da-4583-9c8a-30c119a50e93")
+			(uuid "23a11d6d-b802-489e-a546-7439fee5b1ca")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "Power" "1W"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "e504ae28-3017-45af-92ca-81dfc7d9ea58")
 			(effects
 				(font
 					(size 1 1)
@@ -2023,7 +2047,7 @@
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "23a11d6d-b802-489e-a546-7439fee5b1ca")
+			(uuid "f08fd2e6-b06d-4037-aa52-bbf26ab08923")
 			(effects
 				(font
 					(size 0.8 0.8)
@@ -2060,14 +2084,14 @@
 	)
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
-		(uuid "e504ae28-3017-45af-92ca-81dfc7d9ea58")
+		(uuid "1588ac82-160d-42d1-8d9f-252f8e1a8b7c")
 		(at 26 23.4)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R3"
 			(at 0 -1.43 0)
 			(layer "F.Fab")
-			(uuid "f08fd2e6-b06d-4037-aa52-bbf26ab08923")
+			(uuid "ec524e31-3f44-404f-9de9-ae570eff1029")
 			(effects
 				(font
 					(size 1 1)
@@ -2078,7 +2102,7 @@
 		(property "Value" "1k"
 			(at 0 1.43 0)
 			(layer "F.Fab")
-			(uuid "1588ac82-160d-42d1-8d9f-252f8e1a8b7c")
+			(uuid "7beb5184-8c9f-4f75-8e4f-6fc1793b8130")
 			(effects
 				(font
 					(size 1 1)
@@ -2089,7 +2113,7 @@
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
 			(at 0 0 0)
 			(layer "F.SilkS")
-			(uuid "ec524e31-3f44-404f-9de9-ae570eff1029")
+			(uuid "743d5e32-2201-43d4-9d68-6cd00b540136")
 			(hide yes)
 			(effects
 				(font
@@ -2102,7 +2126,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "7beb5184-8c9f-4f75-8e4f-6fc1793b8130")
+			(uuid "f40b3b3d-8a4b-41ca-a5ef-4cba9bafa64d")
 			(effects
 				(font
 					(size 1 1)
@@ -2154,7 +2178,7 @@
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "743d5e32-2201-43d4-9d68-6cd00b540136")
+			(uuid "2e241938-0871-480c-adf3-07800ba6d6b4")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -2191,14 +2215,14 @@
 	)
 	(footprint "Resistor_SMD:R_0603_1608Metric"
 		(layer "F.Cu")
-		(uuid "f40b3b3d-8a4b-41ca-a5ef-4cba9bafa64d")
+		(uuid "64789daf-6fbd-4c56-a5b2-9d9d2e77cc64")
 		(at 12.4 23.2 180)
 		(descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R4"
 			(at 0 -1.43 0)
 			(layer "F.Fab")
-			(uuid "2e241938-0871-480c-adf3-07800ba6d6b4")
+			(uuid "6acc6310-26db-421d-a8eb-f107a4fc200a")
 			(effects
 				(font
 					(size 1 1)
@@ -2209,7 +2233,7 @@
 		(property "Value" "10k"
 			(at 0 1.43 0)
 			(layer "F.Fab")
-			(uuid "64789daf-6fbd-4c56-a5b2-9d9d2e77cc64")
+			(uuid "d61658ed-f00c-4b6b-9c26-715dfa3c62db")
 			(effects
 				(font
 					(size 1 1)
@@ -2220,7 +2244,7 @@
 		(property "KiLib_Generator" "SMD_2terminal_chip_molded"
 			(at 0 0 0)
 			(layer "F.SilkS")
-			(uuid "6acc6310-26db-421d-a8eb-f107a4fc200a")
+			(uuid "1ed0f4bf-99e9-4b1d-a1f3-cdace6caa20e")
 			(hide yes)
 			(effects
 				(font
@@ -2233,7 +2257,7 @@
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "d61658ed-f00c-4b6b-9c26-715dfa3c62db")
+			(uuid "56dde571-f1ce-46bd-8994-fecaae874d06")
 			(effects
 				(font
 					(size 1 1)
@@ -2285,7 +2309,7 @@
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "1ed0f4bf-99e9-4b1d-a1f3-cdace6caa20e")
+			(uuid "b9c3b131-2762-4651-9fcb-67c8816af0a8")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -2322,14 +2346,14 @@
 	)
 	(footprint "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical"
 		(layer "F.Cu")
-		(uuid "56dde571-f1ce-46bd-8994-fecaae874d06")
+		(uuid "b7e73142-fc56-45c1-a72a-0543ec9b91c0")
 		(at 37 19 -90)
 		(descr "JST XH series connector, B4B-XH-A (http://www.jst-mfg.com/product/pdf/eng/eXH.pdf)")
 		(tags "connector JST XH vertical")
 		(property "Reference" "J1"
 			(at 3.75 -3.55 90)
 			(layer "F.Fab")
-			(uuid "b9c3b131-2762-4651-9fcb-67c8816af0a8")
+			(uuid "8f23a4f0-f04b-4284-84aa-44513bc26225")
 			(effects
 				(font
 					(size 1 1)
@@ -2340,7 +2364,7 @@
 		(property "Value" "Motor"
 			(at 3.75 4.6 90)
 			(layer "F.Fab")
-			(uuid "b7e73142-fc56-45c1-a72a-0543ec9b91c0")
+			(uuid "62d59b1e-59b8-482c-b630-b2d78d5d61e5")
 			(effects
 				(font
 					(size 1 1)
@@ -2351,7 +2375,7 @@
 		(property "KiLib_Generator" "connector/JST"
 			(at 0 0 90)
 			(layer "F.SilkS")
-			(uuid "8f23a4f0-f04b-4284-84aa-44513bc26225")
+			(uuid "0769cc5c-5ec5-43d4-9ef5-09144759a69c")
 			(hide yes)
 			(effects
 				(font
@@ -2364,7 +2388,7 @@
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
-			(uuid "62d59b1e-59b8-482c-b630-b2d78d5d61e5")
+			(uuid "b4520c0b-17b5-46af-98c4-de227b235486")
 			(effects
 				(font
 					(size 1 1)
@@ -2528,7 +2552,7 @@
 		(fp_text user "${REFERENCE}"
 			(at 3.75 2.7 90)
 			(layer "F.Fab")
-			(uuid "0769cc5c-5ec5-43d4-9ef5-09144759a69c")
+			(uuid "2ef15c0b-9be8-4e26-8fcf-d7707ad6255d")
 			(effects
 				(font
 					(size 1 1)

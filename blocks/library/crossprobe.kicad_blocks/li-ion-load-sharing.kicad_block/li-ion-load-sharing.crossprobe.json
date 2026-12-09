@@ -28,7 +28,7 @@
       "title": "AN1149, Design A Load Sharing System Power Path Management with Microchip's Stand-Alone Li-Ion Battery Charger, DS01149A (2007)",
       "url": "https://ww1.microchip.com/downloads/en/AppNotes/01149a.pdf",
       "publisher": "Microchip Technology",
-      "note": "Values are quoted as facts, with page numbers; the circuit is drawn here, not copied. The application note names no MOSFET or diode part: AO3401A and the diode's rating are this block's choice."
+      "note": "Values are quoted as facts, with page numbers; the circuit is drawn here, not copied. The application note names no MOSFET or diode part: AO3401A and the diode's rating are this block's choice. AN1149 pairs the circuit with the dual-input MCP73837; pairing it with the MCP73831 block is this block's choice."
     }
   ],
   "layout": {
@@ -152,15 +152,15 @@
     {
       "ref": "R1",
       "symbol": "Device:R",
-      "value": "100k",
+      "value": "10k",
       "footprint": "Resistor_SMD:R_0603_1608Metric",
       "basis": "guideline",
       "source": {
         "doc": "an",
         "page": 4,
-        "where": "Select The Pull Down Resistor"
+        "where": "Select The Pull Down Resistor: any reasonable value, not too small; 100 kOhm (about 50 uA from 5 V) in the note's design"
       },
-      "note": "Pulls Q1's gate to ground when the input is removed. 100 kOhm is the note's value: about 50 uA from 5 V. Not much smaller, or it wastes input current."
+      "note": "Pulls Q1's gate to ground when the input is removed. Here the gate shares VBUS with the charger's 4.7 uF input capacitor, so R1 also has to discharge it: 100 kOhm, the note's value, would take about 0.5 s (calculated), with the load on Q1's body diode meanwhile. 10 kOhm makes it about 50 ms and draws 0.5 mA from 5 V, and keeps D1's reverse leakage from holding the gate up (see the checklist)."
     }
   ],
   "checklist": [
@@ -201,8 +201,18 @@
     },
     {
       "severity": "recommended",
-      "text": "R1 sets how fast Q1 turns on when the input goes away, with Q1's gate capacitance; keep the system's bulk capacitance on VSYS so it rides through the changeover.",
+      "text": "R1 sets how fast Q1 turns on when the input goes away: the gate is on VBUS, so R1 discharges the charger's input capacitor too (4.7 uF with 10 kOhm: about 50 ms, calculated here). Until Q1 is on, the system runs from the cell through Q1's body diode, about 0.7 V lower. Keep the system's bulk capacitance on VSYS so it rides through the changeover, and do not raise R1 much without moving the gate off the charger's input capacitor.",
       "basis": "convention"
+    },
+    {
+      "severity": "required",
+      "text": "On battery, D1's reverse leakage flows from VSYS into VBUS and back to ground through R1, lifting Q1's gate by the leakage times R1. Choose a Schottky whose reverse leakage at the highest board temperature keeps that well under 1 V (under about 100 uA with 10 kOhm): Schottky leakage rises steeply with temperature. AN1149 recommends a Schottky for its low drop and choosing the diode to keep leakage low.",
+      "basis": "guideline",
+      "source": {
+        "doc": "an",
+        "page": 5,
+        "where": "Select The Diode (the gate-voltage arithmetic is calculated here)"
+      }
     },
     {
       "severity": "info",

@@ -1315,7 +1315,7 @@
 				)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "10k"
 			(at 88.9 106.68 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1556,7 +1556,7 @@
 		)
 		(uuid "73ef898d-4982-42d3-8ac5-a9e730a812b9")
 	)
-	(text "Input removed: R1 pulls Q1's gate low, Q1 connects VBAT to VSYS (p. 5)."
+	(text "Input removed: R1 pulls Q1's gate low, Q1 connects VBAT to VSYS (p. 4)."
 		(exclude_from_sim no)
 		(at 63.5 62.23 0)
 		(effects

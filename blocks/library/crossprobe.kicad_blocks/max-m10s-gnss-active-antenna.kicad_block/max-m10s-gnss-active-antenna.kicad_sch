@@ -1962,7 +1962,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+		(property "Footprint" "Resistor_SMD:R_2512_6332Metric"
 			(at 155.702 78.74 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1993,6 +1993,15 @@
 				(font
 					(size 1.27 1.27)
 				)
+			)
+		)
+		(property "Power" "1W"
+			(at 157.48 78.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
 			)
 		)
 		(pin "1"
@@ -2415,7 +2424,7 @@
 		)
 		(uuid "4ae5020b-f24c-4996-b14b-f5e8c9e23e75")
 	)
-	(text "Antenna supply from VCC_RF (VCC - 0.1 V): R8 10 ohm, L3 27 nH, C14 10 nF (Figure 28, p. 80; Tables 52-54, p. 98)"
+	(text "Antenna supply from VCC_RF (VCC - 0.1 V): R8 10 ohm 1 W, L3 27 nH, C14 10 nF (Figure 28, p. 80; Tables 52-54, p. 98)"
 		(exclude_from_sim no)
 		(at 101.6 58.42 0)
 		(effects

@@ -73,7 +73,7 @@
       "ref": "R8",
       "symbol": "Device:R",
       "value": "10",
-      "footprint": "Resistor_SMD:R_1206_3216Metric",
+      "footprint": "Resistor_SMD:R_2512_6332Metric",
       "at": [
         157.48,
         78.74
@@ -86,9 +86,12 @@
       "source": {
         "doc": "im",
         "page": 98,
-        "where": "Table 53, R8: antenna supply current limiter, 10 ohm, 5%, 0.25 W; Figure 28, p. 80"
+        "where": "Table 53, R8: antenna supply current limiter/shunt resistor, 10 ohm, 5%, 0.25 W; purpose and short-circuit rating, 4.3.4, p. 79; Figure 28, p. 80"
       },
-      "note": "Limits the short-circuit current. 1206 for the 0.25 W rating (the size is a choice here)."
+      "note": "Limits the short-circuit current (p. 79). Table 53's 0.25 W goes with the antenna supervisor of Figure 37, which switches the supply off on a short. Without it a short holds about 3.2 V across R8, about 1 W (calculated), and the manual says R8 must stand the short-circuit current, so 1 W in a 2512 here.",
+      "fields": {
+        "Power": "1W"
+      }
     },
     {
       "ref": "C14",
@@ -130,7 +133,7 @@
         "page": 98,
         "where": "Table 54, L3: RF bias-T inductor, 27 nH, 5%, Murata LQG15H or LQW15A, Johanson L-07W; Figure 28, p. 80"
       },
-      "note": "Any inductor with more than 500 ohm impedance at the GNSS frequency and a current rating above 300 mA (p. 98). LQG15H and LQW15A are 0402."
+      "note": "Any inductor with more than 500 ohm impedance at the GNSS frequency and a current rating above 300 mA (p. 98). LQG15H and LQW15A are 0402. Without the antenna supervisor a short drives about 0.32 A through it: choose a part rated 0.35 A or more, and check the 0402 part you pick."
     },
     {
       "ref": "J1",
@@ -180,7 +183,7 @@
         101.6,
         58.42
       ],
-      "text": "Antenna supply from VCC_RF (VCC - 0.1 V): R8 10 ohm, L3 27 nH, C14 10 nF (Figure 28, p. 80; Tables 52-54, p. 98)"
+      "text": "Antenna supply from VCC_RF (VCC - 0.1 V): R8 10 ohm 1 W, L3 27 nH, C14 10 nF (Figure 28, p. 80; Tables 52-54, p. 98)"
     },
     {
       "at": [
@@ -223,12 +226,32 @@
     },
     {
       "severity": "required",
-      "text": "L3 needs more than 500 ohm impedance at GNSS L1 (its self-resonance there) and a current rating above 300 mA; R8 and L3 must both stand the short-circuit current. A short at the antenna puts about 3.2 V across R8: 0.32 A, and 1 W in R8 while it lasts (calculated here). To switch the supply off on a short, use the antenna supervisor of Figure 37 (p. 96).",
+      "text": "L3 needs more than 500 ohm impedance at GNSS L1 (its self-resonance there) and a current rating above 300 mA; R8 and L3 must both stand the short-circuit current. A short at the antenna puts about 3.2 V across R8: 0.32 A, and 1 W in R8 while it lasts (calculated here), so R8 is a 1 W part and L3 should be rated 0.35 A or more. VCC_RF is VCC through a ferrite bead inside the module, and the manual states no current limit on it. To switch the supply off on a short, use the antenna supervisor of Figure 37 (p. 96); with it, Table 53's 0.25 W R8 is enough.",
       "basis": "datasheet",
       "source": {
         "doc": "im",
         "page": 79,
-        "where": "4.3.4 Antenna power supply; Table 54, p. 98; Figure 37, p. 96 (the arithmetic is a convention)"
+        "where": "4.3.4 Antenna power supply: R8 limits the short-circuit current, R8 and L3 must withstand it; VCC_RF, Table 1, p. 8; Table 53 and Table 54, p. 98; Figure 37, p. 96 (the arithmetic is calculated here)"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "No DC-blocking capacitor is needed at RF_IN: the module blocks DC on the RF line internally, so the bias network can sit straight on the RF line.",
+      "basis": "datasheet",
+      "source": {
+        "doc": "im",
+        "page": 7,
+        "where": "Table 1, RF_IN; 4.3, p. 77"
+      }
+    },
+    {
+      "severity": "info",
+      "text": "The manual's supply examples and its typical 3.3 V design show no decoupling capacitors on VCC or V_IO; it asks only for no more than 0.2 ohm in series with the supply. Decouple the supply as your regulator needs, close to the module (common practice).",
+      "basis": "datasheet",
+      "source": {
+        "doc": "im",
+        "page": 73,
+        "where": "4.1.1 VCC; Figures 22 and 23, p. 74; Figure 35, p. 94"
       }
     },
     {
@@ -324,8 +347,8 @@
       },
       "R8": {
         "at": [
-          28.6,
-          17.2
+          30.6,
+          15.6
         ]
       }
     },
