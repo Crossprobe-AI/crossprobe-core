@@ -18,6 +18,8 @@
   ],
   "category": "RF / GNSS",
   "status": "checked",
+  "checkedBy": "Claude (AI assistant): every value, pin and claim checked against the cited pages of the listed source revisions",
+  "checkedAt": "2026-12-08",
   "license": "Apache-2.0",
   "seo": {
     "title": "u-blox MAX-M10S GNSS with active antenna, KiCad schematic",

@@ -16,6 +16,8 @@
   ],
   "category": "Power",
   "status": "checked",
+  "checkedBy": "Claude (AI assistant): every value, pin and claim checked against the cited pages of the listed source revisions",
+  "checkedAt": "2026-12-08",
   "license": "Apache-2.0",
   "seo": {
     "title": "TPS63001 3.3 V buck-boost reference schematic for KiCad",
